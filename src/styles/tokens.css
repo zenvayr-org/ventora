@@ -1,0 +1,21 @@
+/* VENTORA design tokens — from design-package/04_documentation/design_tokens.json */
+:root {
+  --ventora-background: #0b0d14;
+  --ventora-surface: #171b26;
+  --ventora-surface-raised: #202532;
+  --ventora-border: #343a49;
+  --ventora-text-primary: #f5f5f7;
+  --ventora-text-secondary: #c1c3cf;
+  --ventora-primary: #8055ff;
+  --ventora-primary-hover: #7143ea;
+  --ventora-primary-text: #ffffff;
+  --ventora-accent: #d0c3ff;
+  --ventora-focus: #d0c3ff;
+  --ventora-success: #3ae59b;
+  --ventora-warning: #f9be58;
+  --ventora-error: #ff737d;
+  --ventora-seat-vip: #8055ff;
+  --ventora-seat-standard: #367cf3;
+  --ventora-seat-unavailable: #5c616e;
+  --ventora-seat-selected: #3fe2c5;
+}

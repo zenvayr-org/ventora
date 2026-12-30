@@ -1,0 +1,58 @@
+import Image from "next/image";
+import Link from "next/link";
+import { CalendarDays, MapPin } from "lucide-react";
+import type { CatalogEvent } from "@/services/contracts";
+import { fromPrice } from "@/lib/catalog";
+import { formatEventDate, formatMoney } from "@/lib/format";
+import { routes } from "@/lib/routes";
+import { SaveButton } from "@/components/events/save-button";
+
+export function EventCard({ event }: { event: CatalogEvent }) {
+  const price = fromPrice(event);
+  return (
+    <article className="group relative flex flex-col overflow-hidden rounded-card border border-border bg-surface transition-colors duration-200 hover:border-primary/60">
+      <SaveButton eventId={event.id} eventTitle={event.title} />
+      <Link href={routes.event(event.slug)} className="flex flex-1 flex-col">
+        <span className="relative block aspect-[16/10] overflow-hidden">
+          <Image
+            src={event.image.src}
+            alt={event.image.alt}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            style={{ objectPosition: event.image.focalPoint }}
+          />
+          {event.availability === "low" ? (
+            <span className="absolute left-3 top-3 rounded-full bg-background/85 px-3 py-1 text-xs font-semibold text-warning backdrop-blur">
+              Selling fast (demo)
+            </span>
+          ) : null}
+        </span>
+        <span className="flex flex-1 flex-col p-5">
+          <span className="font-display text-lg font-bold leading-snug text-text-primary">
+            {event.title}
+          </span>
+          <span className="mt-1 text-sm text-text-secondary">{event.categoryLabel}</span>
+          <span className="mt-4 flex items-end justify-between gap-3">
+            <span className="space-y-1.5 text-sm text-text-secondary">
+              <span className="flex items-center gap-2">
+                <CalendarDays aria-hidden="true" className="h-4 w-4 shrink-0 text-accent" />
+                {formatEventDate(event.startsAtUtc, event.timeZone)}
+              </span>
+              <span className="flex items-center gap-2">
+                <MapPin aria-hidden="true" className="h-4 w-4 shrink-0 text-accent" />
+                {event.venue.name}
+              </span>
+            </span>
+            <span className="shrink-0 border-l border-border pl-3 text-right">
+              <span className="block text-xs text-text-secondary">From</span>
+              <span className="font-display text-lg font-bold text-accent">
+                {formatMoney(price)}
+              </span>
+            </span>
+          </span>
+        </span>
+      </Link>
+    </article>
+  );
+}

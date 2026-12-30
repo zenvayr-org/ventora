@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+@theme inline {
+  --color-background: var(--ventora-background);
+  --color-surface: var(--ventora-surface);
+  --color-surface-raised: var(--ventora-surface-raised);
+  --color-border: var(--ventora-border);
+  --color-text-primary: var(--ventora-text-primary);
+  --color-text-secondary: var(--ventora-text-secondary);
+  --color-primary: var(--ventora-primary);
+  --color-primary-hover: var(--ventora-primary-hover);
+  --color-accent: var(--ventora-accent);
+  --color-success: var(--ventora-success);
+  --color-warning: var(--ventora-warning);
+  --color-error: var(--ventora-error);
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --radius-small: 6px;
+  --radius-button: 10px;
+  --radius-card: 12px;
+  --radius-large: 16px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--ventora-background);
+  color: var(--ventora-text-primary);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible keyboard focus everywhere, on dark surfaces. */
+:focus-visible {
+  outline: 2px solid var(--ventora-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
