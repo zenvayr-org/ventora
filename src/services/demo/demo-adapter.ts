@@ -63,4 +63,20 @@ export const demoCatalogService: CatalogService = {
     if (!event) return null;
     return { ...resolveCard(event), occurrences: resolveOccurrences(event) };
   },
+  async getVenueBySlug(slug) {
+    const venue = demoVenues.find((v) => v.slug === slug);
+    if (!venue) return null;
+    const events = demoEvents
+      .map(resolveCard)
+      .filter((card) =>
+        demoOccurrences.some((o) => o.eventId === card.id && o.venueId === venue.id),
+      );
+    return { ...venue, events };
+  },
+  async getOrganizerBySlug(slug) {
+    const organizer = demoOrganizers.find((o) => o.slug === slug);
+    if (!organizer) return null;
+    const events = demoEvents.filter((e) => e.organizerId === organizer.id).map(resolveCard);
+    return { ...organizer, events };
+  },
 };

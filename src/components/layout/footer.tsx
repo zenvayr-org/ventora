@@ -26,7 +26,7 @@ const columns: { heading: string; links: { label: string; href: string }[] }[] =
     heading: "Organizers",
     links: [
       { label: "Become an organizer", href: routes.becomeOrganizer },
-      { label: "Studio overview", href: routes.becomeOrganizer },
+      { label: "Studio overview", href: routes.studio },
     ],
   },
 ];

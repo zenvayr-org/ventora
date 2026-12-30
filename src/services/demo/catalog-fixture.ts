@@ -27,7 +27,7 @@ export const demoCategories: Category[] = [
 
 const TZ = "America/Los_Angeles";
 
-export const demoVenues: Venue[] = [
+const demoVenueBase: Omit<Venue, "description" | "capacityLabel" | "accessibilityNotes">[] = [
   {
     id: "venue-rivermere",
     slug: "rivermere-concert-hall",
@@ -88,7 +88,7 @@ export const demoVenues: Venue[] = [
   },
 ];
 
-export const demoOrganizers: Organization[] = [
+const demoOrganizerBase: Omit<Organization, "description" | "contactEmail" | "city">[] = [
   { id: "org-after-hours-touring", slug: "after-hours-touring", name: "After Hours Touring", status: "ACTIVE" },
   { id: "org-city-sports", slug: "city-sports-group", name: "City Sports Group", status: "ACTIVE" },
   { id: "org-lantern-presents", slug: "lantern-presents", name: "Lantern Presents", status: "ACTIVE" },
@@ -103,7 +103,7 @@ const usd = (dollars: number) => ({ amountMinor: dollars * 100, currency: "USD" 
  * (01_ARCHITECTURE.md: inventory is per occurrence). Each demo event has a
  * single occurrence for now; the model already supports several.
  */
-export const demoEvents: Event[] = [
+const demoEventBase: Omit<Event, "description" | "policies">[] = [
   {
     id: "evt-after-hours-live",
     slug: "after-hours-live",
@@ -202,6 +202,22 @@ export const demoOccurrences: Occurrence[] = [
     ],
   },
   {
+    id: "occ-after-hours-live-2",
+    eventId: "evt-after-hours-live",
+    venueId: "venue-rivermere",
+    layoutVersionId: "layout-rivermere-v1",
+    startsAtUtc: "2027-02-22T03:00:00Z", // Sun 21 Feb 2027, 7:00 PM local (second demo date)
+    endsAtUtc: "2027-02-22T05:30:00Z",
+    timeZone: TZ,
+    currency: "USD",
+    salesStatus: "ON_SALE",
+    availability: "low",
+    ticketTypes: [
+      { id: "tier-ahl2-standard", name: "Standard", kind: "RESERVED", unitPrice: usd(60), availableQuantity: null },
+      { id: "tier-ahl2-vip", name: "VIP", kind: "RESERVED", unitPrice: usd(120), availableQuantity: null },
+    ],
+  },
+  {
     id: "occ-city-arena-finals",
     eventId: "evt-city-arena-finals",
     venueId: "venue-grand-city-arena",
@@ -282,3 +298,42 @@ export const demoOccurrences: Occurrence[] = [
     ],
   },
 ];
+
+/** Fictional descriptive copy merged into the base fixture records. */
+const venueDetails: Record<string, Pick<Venue, "description" | "capacityLabel" | "accessibilityNotes">> = {
+  "rivermere-concert-hall": { description: "A fictional mid-size concert hall with a raked floor, centre aisle and violet-lit glass foyer, created for the VENTORA demo catalog.", capacityLabel: "160 seats in the demo layout (rows A–H × 20)", accessibilityNotes: ["Step-free foyer entry (demo venue)", "Accessible seating can be requested from the organizer (demo)"] },
+  "grand-city-arena": { description: "A fictional indoor arena used for the demo sports final, with general-admission zones rather than assigned seats.", capacityLabel: "General admission zones (demo)", accessibilityNotes: ["Step-free concourse (demo venue)"] },
+  "the-lantern-house": { description: "A fictional intimate performance room for comedy and small gigs in the demo catalog.", capacityLabel: "General admission (demo)", accessibilityNotes: ["Ground-floor entry (demo venue)"] },
+  "summit-convention-center": { description: "A fictional conference venue with a main stage and workshop rooms for the demo Design Forward event.", capacityLabel: "Conference passes (demo)", accessibilityNotes: ["Lift access to all floors (demo venue)"] },
+  "the-velvet-room": { description: "A fictional late-night jazz club with reserved table seating in the demo catalog.", capacityLabel: "Reserved seating, demo layout rows A–H × 20", accessibilityNotes: ["Step-free entry via side door (demo venue)"] },
+  "aurora-gallery": { description: "A fictional gallery space hosting the demo Aurora Art Week exhibition.", capacityLabel: "Timed day/week passes (demo)", accessibilityNotes: ["Step-free galleries (demo venue)"] },
+};
+export const demoVenues: Venue[] = demoVenueBase.map((venue) => ({ ...venue, ...venueDetails[venue.slug] }));
+
+const organizerDetails: Record<string, Pick<Organization, "description" | "contactEmail" | "city">> = {
+  "after-hours-touring": { description: "Fictional touring promoter behind the After Hours Live demo shows.", contactEmail: "hello@after-hours-touring.example.com", city: "Lakeview" },
+  "city-sports-group": { description: "Fictional sports events group behind the City Arena Finals demo.", contactEmail: "events@city-sports.example.com", city: "Lakeview" },
+  "lantern-presents": { description: "Fictional small-venue promoter for comedy and jazz demo nights.", contactEmail: "bookings@lantern-presents.example.com", city: "Lakeview" },
+  "design-forward-collective": { description: "Fictional design conference collective behind Design Forward.", contactEmail: "team@design-forward.example.com", city: "Northgate" },
+  "aurora-arts-trust": { description: "Fictional arts trust behind the Aurora Art Week demo exhibition.", contactEmail: "visit@aurora-arts.example.com", city: "Northgate" },
+};
+export const demoOrganizers: Organization[] = demoOrganizerBase.map((org) => ({ ...org, ...organizerDetails[org.slug] }));
+
+const demoPolicies = {
+  refund: "Demo policy: in a live deployment, refunds follow the organizer policy shown before payment. No real tickets or refunds exist in this demo.",
+  transfer: "Demo policy: ticket transfer rules would be set by the organizer and enforced by the backend. Nothing can be transferred in this demo.",
+  entry: "Demo policy: doors open one hour before the listed start time. Demo tickets are not valid for entry anywhere.",
+};
+const eventDescriptions: Record<string, string> = {
+  "after-hours-live": "A captivating live performance blending indie, electronic and soul, as After Hours brings their signature sound to Rivermere for two demo nights. Reserved seating: VIP rows A–B, Standard rows C–H.",
+  "city-arena-finals": "The fictional City Arena Finals: a championship night under the lights with general-admission zones and a premium viewing deck. No assigned seats for this demo event.",
+  "the-comedy-room": "A fictional stand-up night at The Lantern House — four demo comedians, one brick wall, general admission with a front-row ticket type.",
+  "design-forward": "A fictional one-day design conference on product, brand and AI-assisted workflows, with standard and pro demo passes.",
+  "midnight-jazz": "A fictional late set at The Velvet Room: reserved seats, low light and a quartet that only exists in this demo catalog.",
+  "aurora-art-week": "A fictional week of large-scale abstract painting at Aurora Gallery, with day and week demo passes.",
+};
+export const demoEvents: Event[] = demoEventBase.map((event) => ({
+  ...event,
+  description: eventDescriptions[event.slug],
+  policies: demoPolicies,
+}));

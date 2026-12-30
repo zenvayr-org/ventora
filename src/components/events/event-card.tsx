@@ -7,13 +7,26 @@ import { formatEventDate, formatMoney } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { SaveButton } from "@/components/events/save-button";
 
-export function EventCard({ event }: { event: EventCardData }) {
+const stateBadge: Record<string, string> = {
+  low: "Selling fast (demo)",
+  "sold-out": "Sold out (demo)",
+  "not-on-sale": "Not on sale yet (demo)",
+};
+
+export function EventCard({
+  event,
+  fromPath,
+}: {
+  event: EventCardData;
+  /** Discovery URL to return to, preserving filters (validated on detail). */
+  fromPath?: string;
+}) {
   const occurrence = event.nextOccurrence;
   const price = fromPrice(event);
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-card border border-border bg-surface transition-colors duration-200 hover:border-primary/60">
       <SaveButton eventId={event.id} eventTitle={event.title} />
-      <Link href={routes.event(event.slug)} className="flex flex-1 flex-col">
+      <Link href={fromPath ? `${routes.event(event.slug)}?from=${encodeURIComponent(fromPath)}` : routes.event(event.slug)} className="flex flex-1 flex-col">
         <span className="relative block aspect-[16/10] overflow-hidden">
           <Image
             src={event.image.src}
@@ -23,9 +36,13 @@ export function EventCard({ event }: { event: EventCardData }) {
             className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             style={{ objectPosition: event.image.focalPoint }}
           />
-          {occurrence.availability === "low" ? (
+          {occurrence.salesStatus === "CANCELLED" ? (
+            <span className="absolute left-3 top-3 rounded-full bg-background/85 px-3 py-1 text-xs font-semibold text-error backdrop-blur">
+              Cancelled (demo)
+            </span>
+          ) : stateBadge[occurrence.availability] ? (
             <span className="absolute left-3 top-3 rounded-full bg-background/85 px-3 py-1 text-xs font-semibold text-warning backdrop-blur">
-              Selling fast (demo)
+              {stateBadge[occurrence.availability]}
             </span>
           ) : null}
         </span>

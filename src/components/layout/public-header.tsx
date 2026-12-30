@@ -9,7 +9,7 @@ import { useDemoSession } from "@/stores/demo-session";
 import { Wordmark } from "@/components/layout/wordmark";
 
 const navItems = [
-  { label: "Discover", href: routes.events() },
+  { label: "Discover", href: routes.home },
   { label: "Events", href: routes.events() },
   { label: "Venues", href: routes.venues },
   { label: "Become an organizer", href: routes.becomeOrganizer },
@@ -38,7 +38,7 @@ export function PublicHeader() {
         <Wordmark />
         <nav aria-label="Primary" className="mx-auto hidden items-center gap-1 lg:flex">
           {navItems.map((item) => {
-            const active = pathname === item.href.split("?")[0] && item.label !== "Discover";
+            const active = pathname === item.href.split("?")[0];
             return (
               <Link
                 key={item.label}

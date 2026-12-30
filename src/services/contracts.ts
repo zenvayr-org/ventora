@@ -42,6 +42,10 @@ export interface Venue {
   address: string;
   countryCode: string;
   timeZone: string;
+  description: string;
+  /** Human capacity note for the demo layout, e.g. "160 seats (demo layout)". */
+  capacityLabel: string;
+  accessibilityNotes: string[];
   image?: { src: string; alt: string };
 }
 
@@ -51,6 +55,10 @@ export interface Organization {
   slug: string;
   name: string;
   status: "PENDING" | "ACTIVE" | "SUSPENDED";
+  description: string;
+  /** Fictional demo contact — always example.com in fixtures. */
+  contactEmail: string;
+  city: string;
 }
 
 export type Organizer = Organization;
@@ -93,6 +101,12 @@ export interface Occurrence {
   ticketTypes: TicketType[];
 }
 
+export interface EventPolicies {
+  refund: string;
+  transfer: string;
+  entry: string;
+}
+
 /** Event listing only — no date, venue or prices (those are occurrence data). */
 export interface Event {
   id: string;
@@ -101,6 +115,8 @@ export interface Event {
   categoryId: EventCategoryId;
   organizerId: string;
   image: { src: string; alt: string; focalPoint: string };
+  description: string;
+  policies: EventPolicies;
   /** Lower = more prominent on the homepage. Editorial ordering, not sales data. */
   trendingRank: number;
 }
@@ -136,9 +152,138 @@ export type CatalogEvent = EventCard;
  * Implemented today by the demo adapter (src/services/demo/); the backend
  * phase adds an HTTP adapter implementing this same interface.
  */
+export interface VenueDetail extends Venue {
+  events: EventCard[];
+}
+
+export interface OrganizerDetail extends Organization {
+  events: EventCard[];
+}
+
 export interface CatalogService {
   listCategories(): Promise<Category[]>;
   listEvents(): Promise<EventCard[]>;
   listVenues(): Promise<Venue[]>;
   getEventBySlug(slug: string): Promise<EventDetail | null>;
+  getVenueBySlug(slug: string): Promise<VenueDetail | null>;
+  getOrganizerBySlug(slug: string): Promise<OrganizerDetail | null>;
+}
+
+/* ---------------- Booking (OpenAPI Hold/Order/Inventory) ---------------- */
+
+export type SeatState = "AVAILABLE" | "HELD" | "HELD_BY_YOU" | "SOLD" | "BLOCKED";
+
+/** OpenAPI `Seat`. */
+export interface Seat {
+  id: string;
+  sectionId: string;
+  rowLabel: string;
+  seatLabel: string;
+  x: number;
+  y: number;
+  accessible: boolean;
+  ticketTypeId: string;
+  state: SeatState;
+}
+
+/** OpenAPI `LineItem`. */
+export interface LineItem {
+  ticketTypeId: string;
+  seatId: string | null;
+  label: string;
+  quantity: number;
+  unitPriceMinor: number;
+}
+
+/** OpenAPI `Quote` — server-derived in production, fixture-derived in demo. */
+export interface Quote {
+  currency: string;
+  subtotalMinor: number;
+  feeMinor: number;
+  taxMinor: number;
+  discountMinor: number;
+  totalMinor: number;
+}
+
+export type HoldState = "ACTIVE" | "PAYMENT_PENDING" | "CONSUMED" | "RELEASED" | "EXPIRED";
+
+/** OpenAPI `Hold` plus the occurrence summary the checkout UI needs. */
+export interface Hold {
+  id: string;
+  occurrenceId: string;
+  state: HoldState;
+  expiresAt: string;
+  serverTime: string;
+  items: LineItem[];
+  quote: Quote;
+  /** True only for the local simulated hold — never a real reservation. */
+  simulated: boolean;
+}
+
+export type OrderStatus =
+  | "PENDING" | "PAYMENT_PENDING" | "PAID" | "FAILED" | "EXPIRED" | "CANCELLED"
+  | "PAYMENT_REVIEW" | "REFUND_PENDING" | "PARTIALLY_REFUNDED" | "REFUNDED";
+
+/** OpenAPI `Order` plus demo labelling. */
+export interface Order {
+  id: string;
+  holdId: string;
+  occurrenceId: string;
+  bookingReference: string;
+  status: OrderStatus;
+  items: LineItem[];
+  quote: Quote;
+  ticketCount: number;
+  contactName: string;
+  contactEmail: string;
+  createdAt: string;
+  simulated: boolean;
+}
+
+export interface InventorySnapshot {
+  occurrence: ResolvedOccurrence;
+  event: { id: string; slug: string; title: string; image: Event["image"] };
+  version: number;
+  serverTime: string;
+  /** Empty for general-admission occurrences. */
+  seats: Seat[];
+  /** GA remaining capacity per ticket type id (demo-labelled in demo mode). */
+  gaRemaining: Record<string, number>;
+  simulated: boolean;
+}
+
+export type BookingErrorCode =
+  | "NOT_FOUND" | "CONFLICT" | "EXPIRED" | "VALIDATION" | "API_UNAVAILABLE" | "INVALID_STATE";
+
+export class BookingError extends Error {
+  code: BookingErrorCode;
+  constructor(code: BookingErrorCode, message: string) {
+    super(message);
+    this.code = code;
+  }
+}
+
+export type PaymentOutcome = "success" | "failure" | "pending";
+
+/**
+ * Booking service boundary. Demo adapter simulates locally and labels every
+ * result simulated; API adapter must call the real contract and report
+ * explicit errors — never silently fall back to demo data.
+ */
+export interface BookingService {
+  readonly mode: "demo" | "api";
+  getInventory(occurrenceId: string): Promise<InventorySnapshot>;
+  createHold(
+    occurrenceId: string,
+    selection: { seatIds?: string[]; quantities?: Record<string, number> },
+    idempotencyKey: string,
+  ): Promise<Hold>;
+  getHold(holdId: string): Promise<Hold>;
+  releaseHold(holdId: string): Promise<Hold>;
+  findActiveHold(occurrenceId: string): Promise<Hold | null>;
+  createOrder(holdId: string, contact: { name: string; email: string }): Promise<Order>;
+  /** Demo-only simulated provider result; API mode uses hosted checkout + webhooks. */
+  simulatePayment(orderId: string, outcome: PaymentOutcome): Promise<Order>;
+  getOrder(orderId: string): Promise<Order>;
+  getOccurrenceSummary(occurrenceId: string): Promise<InventorySnapshot>;
 }

@@ -30,9 +30,34 @@ Premium event discovery and ticketing platform — ZENVAYR's flagship portfolio 
     targets, reduced motion), `next/image` sizing/priority.
   - `/events` route shell honouring validated search params (occurrence-local
     month filtering); honest placeholder pages for later milestones.
-- Next milestones (owner-approved scope only): discovery + event/venue/organizer
-  pages; booking (seat map, demo hold, checkout, confirmation, ticket wallet);
-  auth + account; Organizer Studio; Admin; hardening sweep.
+- **Milestone 4.2 — Discovery, event details, venues, organizers: complete
+  locally.** `/events` with keyword/category/city/month/max-price/availability
+  filters, URL-synced state, clear/reset, sort, result count, load-more,
+  mobile filter drawer, truthful results and validation errors; event detail
+  with breadcrumb, back-to-results query preservation, timezone, description,
+  organizer/venue links, policies, occurrence + ticket-type selection,
+  save/share, reserved vs general-admission CTA; `/venues`, `/venues/[slug]`,
+  `/organizers/[slug]`, `/become-an-organizer`. Duplicate Discover/Events nav
+  resolved (Discover → home, Events → discovery). After Hours Live gained a
+  second demo occurrence for date selection.
+- **Milestone 4.3 — Seat selection, checkout, confirmation: complete
+  locally.** Canonical routes `/booking/occurrences/[occurrenceId]/seats`,
+  `/booking/holds/[holdId]/checkout`, `/booking/orders/[orderId]/confirmation`.
+  Seat map rows A–H × 20 (aisle after 10, VIP A–B $120 / Standard C–H $60 for
+  After Hours Live), deterministic labelled demo inventory (sold/held/blocked),
+  click/keyboard selection, zoom/pan/reset, legend, accessible list
+  alternative, live minor-unit totals, GA quantity path with demo remaining
+  capacity, explicit demo hold (8-minute countdown only after reserving,
+  conflict/expiry/release/resume states, localStorage persistence), checkout
+  contact validation, derived subtotal/fee/tax/total, no card fields,
+  labelled simulated payment success/failure/pending with duplicate-submit
+  prevention, confirmation stating "Test booking — simulated" with no email
+  claim and an .ics calendar download. Booking service interface with demo
+  adapter isolated in `src/services/demo/demo-booking.ts`;
+  `NEXT_PUBLIC_VENTORA_MODE=api` selects API adapters that fail explicitly
+  (no silent demo fallback) until the backend exists.
+- Next milestones (owner-approved scope only): auth + account + ticket
+  wallet; Organizer Studio; Admin; hardening sweep.
 
 Backend (modular monolith), native mobile app, live payments and cloud
 provisioning are deliberately out of scope until their own phases.
