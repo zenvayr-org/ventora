@@ -1,13 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays, MapPin } from "lucide-react";
-import type { CatalogEvent } from "@/services/contracts";
+import type { EventCard as EventCardData } from "@/services/contracts";
 import { fromPrice } from "@/lib/catalog";
 import { formatEventDate, formatMoney } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { SaveButton } from "@/components/events/save-button";
 
-export function EventCard({ event }: { event: CatalogEvent }) {
+export function EventCard({ event }: { event: EventCardData }) {
+  const occurrence = event.nextOccurrence;
   const price = fromPrice(event);
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-card border border-border bg-surface transition-colors duration-200 hover:border-primary/60">
@@ -22,7 +23,7 @@ export function EventCard({ event }: { event: CatalogEvent }) {
             className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             style={{ objectPosition: event.image.focalPoint }}
           />
-          {event.availability === "low" ? (
+          {occurrence.availability === "low" ? (
             <span className="absolute left-3 top-3 rounded-full bg-background/85 px-3 py-1 text-xs font-semibold text-warning backdrop-blur">
               Selling fast (demo)
             </span>
@@ -37,11 +38,11 @@ export function EventCard({ event }: { event: CatalogEvent }) {
             <span className="space-y-1.5 text-sm text-text-secondary">
               <span className="flex items-center gap-2">
                 <CalendarDays aria-hidden="true" className="h-4 w-4 shrink-0 text-accent" />
-                {formatEventDate(event.startsAtUtc, event.timeZone)}
+                {formatEventDate(occurrence.startsAtUtc, occurrence.timeZone)}
               </span>
               <span className="flex items-center gap-2">
                 <MapPin aria-hidden="true" className="h-4 w-4 shrink-0 text-accent" />
-                {event.venue.name}
+                {occurrence.venue.name}
               </span>
             </span>
             <span className="shrink-0 border-l border-border pl-3 text-right">

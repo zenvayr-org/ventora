@@ -1,0 +1,66 @@
+import type {
+  CatalogService,
+  Event,
+  EventCard,
+  EventDetail,
+  ResolvedOccurrence,
+} from "@/services/contracts";
+import { nextOccurrence, occurrenceFromPrice } from "@/lib/catalog";
+import {
+  demoCategories,
+  demoEvents,
+  demoOccurrences,
+  demoOrganizers,
+  demoVenues,
+} from "@/services/demo/catalog-fixture";
+
+/**
+ * Demo adapter: implements the service contracts against the canonical
+ * fixture. This is the ONLY place fixture data enters the app. Swap this
+ * module for an HTTP adapter in the backend phase; components and pages
+ * do not change. Nothing here is real inventory, pricing, or availability.
+ */
+function resolveOccurrences(event: Event): ResolvedOccurrence[] {
+  return demoOccurrences
+    .filter((occurrence) => occurrence.eventId === event.id)
+    .map((occurrence) => {
+      const venue = demoVenues.find((v) => v.id === occurrence.venueId);
+      if (!venue) {
+        throw new Error(`Fixture integrity error: occurrence ${occurrence.id} venue`);
+      }
+      return { ...occurrence, venue };
+    });
+}
+
+function resolveCard(event: Event): EventCard {
+  const organizer = demoOrganizers.find((o) => o.id === event.organizerId);
+  const category = demoCategories.find((c) => c.id === event.categoryId);
+  if (!organizer || !category) {
+    throw new Error(`Fixture integrity error for event ${event.id}`);
+  }
+  const next = nextOccurrence(resolveOccurrences(event));
+  return {
+    ...event,
+    categoryLabel: category.label,
+    organizer,
+    nextOccurrence: next,
+    minPrice: occurrenceFromPrice(next),
+  };
+}
+
+export const demoCatalogService: CatalogService = {
+  async listCategories() {
+    return demoCategories;
+  },
+  async listEvents() {
+    return demoEvents.map(resolveCard);
+  },
+  async listVenues() {
+    return demoVenues;
+  },
+  async getEventBySlug(slug): Promise<EventDetail | null> {
+    const event = demoEvents.find((e) => e.slug === slug);
+    if (!event) return null;
+    return { ...resolveCard(event), occurrences: resolveOccurrences(event) };
+  },
+};

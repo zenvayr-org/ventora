@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { CalendarDays, MapPin } from "lucide-react";
@@ -9,9 +10,27 @@ import { ButtonLink } from "@/components/ui/button";
 import { routes } from "@/lib/routes";
 
 /**
- * Milestone 1 shell: real demo event summary so card navigation is honest.
- * Full event details and booking arrive in Milestones 2–3.
+ * Event summary shell: real demo data so card navigation is honest.
+ * Full event details and booking arrive in later milestones.
  */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const event = await catalogService.getEventBySlug(slug);
+  if (!event) return { title: "Event not found" };
+  const occurrence = event.nextOccurrence;
+  return {
+    title: event.title,
+    description: `${event.title} at ${occurrence.venue.name}, ${formatEventDate(occurrence.startsAtUtc, occurrence.timeZone)}. VENTORA demo event — no real tickets are sold.`,
+    openGraph: {
+      title: `${event.title} | VENTORA.`,
+      images: [{ url: event.image.src, alt: event.image.alt }],
+    },
+  };
+}
 export default async function EventPage({
   params,
 }: {
@@ -20,10 +39,11 @@ export default async function EventPage({
   const { slug } = await params;
   const event = await catalogService.getEventBySlug(slug);
   if (!event) notFound();
+  const occurrence = event.nextOccurrence;
 
   return (
     <section className="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8">
-      <DemoBadge label="Milestone 2 preview — full event page coming" />
+      <DemoBadge label="Event preview — full event page coming" />
       <div className="mt-6 grid gap-8 lg:grid-cols-2">
         <div className="relative aspect-[16/10] overflow-hidden rounded-card border border-border">
           <Image
@@ -45,12 +65,12 @@ export default async function EventPage({
           <ul className="mt-5 space-y-2 text-base text-text-secondary">
             <li className="flex items-center gap-2">
               <CalendarDays aria-hidden="true" className="h-5 w-5 text-accent" />
-              {formatEventDate(event.startsAtUtc, event.timeZone)} ·{" "}
-              {formatEventTime(event.startsAtUtc, event.timeZone)} ({event.timeZone})
+              {formatEventDate(occurrence.startsAtUtc, occurrence.timeZone)} ·{" "}
+              {formatEventTime(occurrence.startsAtUtc, occurrence.timeZone)} ({occurrence.timeZone})
             </li>
             <li className="flex items-center gap-2">
               <MapPin aria-hidden="true" className="h-5 w-5 text-accent" />
-              {event.venue.name}, {event.venue.address}
+              {occurrence.venue.name}, {occurrence.venue.address}
             </li>
           </ul>
           <p className="mt-5 text-base text-text-secondary">
@@ -61,7 +81,7 @@ export default async function EventPage({
             · organized by {event.organizer.name} (demo).
           </p>
           <p className="mt-4 max-w-xl text-sm leading-6 text-text-secondary">
-            Full event details, ticket tiers and seat selection arrive in Milestones 2–3.
+            Full event details, ticket types and seat selection arrive in later milestones.
             This is fictional demo data — no real tickets are sold.
           </p>
           <div className="mt-8">

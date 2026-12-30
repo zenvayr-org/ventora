@@ -3,6 +3,7 @@ import { catalogService } from "@/services";
 import { SearchBar } from "@/components/events/search-bar";
 import { HomeSections } from "@/components/events/home-sections";
 import { DemoBadge } from "@/components/ui/badge";
+import { catalogMonths } from "@/lib/catalog";
 
 export default async function HomePage() {
   const [events, categories, venues] = await Promise.all([
@@ -44,7 +45,7 @@ export default async function HomePage() {
             Discover remarkable live experiences near you.
           </p>
           <div className="mt-9 max-w-4xl">
-            <SearchBar cities={cities} />
+            <SearchBar cities={cities} months={catalogMonths(events)} />
           </div>
         </div>
       </section>

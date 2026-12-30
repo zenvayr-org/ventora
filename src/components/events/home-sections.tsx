@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Building2, MapPin } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
-import type { CatalogEvent, EventCategory, Venue } from "@/services/contracts";
+import type { EventCard as EventCardData, EventCategory, Venue } from "@/services/contracts";
 import { filterByCategory, trendingEvents, upcomingEvents } from "@/lib/catalog";
 import { routes } from "@/lib/routes";
 import { CategoryTabs, type CategorySelection } from "@/components/events/category-tabs";
@@ -15,15 +15,17 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 
 function SectionHeading({
+  id,
   title,
   viewAllHref,
 }: {
+  id?: string;
   title: string;
   viewAllHref?: string;
 }) {
   return (
     <div className="mb-6 flex items-end justify-between gap-4">
-      <h2 className="font-display text-3xl font-bold tracking-tight text-text-primary sm:text-4xl">
+      <h2 id={id} className="font-display text-3xl font-bold tracking-tight text-text-primary sm:text-4xl">
         {title}
       </h2>
       {viewAllHref ? (
@@ -43,7 +45,7 @@ export function HomeSections({
   categories,
   venues,
 }: {
-  events: CatalogEvent[];
+  events: EventCardData[];
   categories: EventCategory[];
   venues: Venue[];
 }) {
@@ -120,7 +122,7 @@ export function HomeSections({
         aria-labelledby="venues-heading"
         className="mx-auto w-full max-w-[1440px] px-4 pt-20 sm:px-6 lg:px-8"
       >
-        <SectionHeading title="Venues" viewAllHref={routes.venues} />
+        <SectionHeading id="venues-heading" title="Venues" viewAllHref={routes.venues} />
         <div className="grid gap-5 lg:grid-cols-2">
           {featuredVenue?.image ? (
             <Link
@@ -148,7 +150,7 @@ export function HomeSections({
           ) : null}
           <ul className="grid gap-5 sm:grid-cols-2">
             {otherVenues.map((venue) => {
-              const count = events.filter((e) => e.venueId === venue.id).length;
+              const count = events.filter((e) => e.nextOccurrence.venueId === venue.id).length;
               return (
                 <li key={venue.id}>
                   <Link

@@ -5,3 +5,5 @@ out/
 design-package/
 *.tsbuildinfo
 next-env.d.ts
+architecture-package/
+ARCHITECTURE_REVIEW.md

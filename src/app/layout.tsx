@@ -17,10 +17,41 @@ const inter = Inter({
   display: "swap",
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://ventora-ivory.vercel.app";
+const description =
+  "Premium event discovery and ticketing by ZENVAYR. Portfolio demo with fictional events — no real tickets are sold.";
+
 export const metadata: Metadata = {
-  title: "VENTORA. — Experience more. Be there.",
-  description:
-    "Premium event discovery and ticketing by ZENVAYR. Portfolio demo with fictional events.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "VENTORA. — Experience more. Be there.",
+    template: "%s | VENTORA.",
+  },
+  description,
+  applicationName: "VENTORA",
+  keywords: ["events", "tickets", "concerts", "event discovery", "VENTORA", "ZENVAYR"],
+  openGraph: {
+    type: "website",
+    siteName: "VENTORA.",
+    title: "VENTORA. — Experience more. Be there.",
+    description,
+    url: "/",
+    images: [
+      {
+        url: "/images/hero-concert-1280.webp",
+        width: 1280,
+        height: 550,
+        alt: "Concert crowd under violet stage lights",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "VENTORA. — Experience more. Be there.",
+    description,
+    images: ["/images/hero-concert-1280.webp"],
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
