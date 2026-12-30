@@ -1,6 +1,14 @@
 import { demoCatalogService } from "@/services/demo/demo-adapter";
 import { demoBookingService } from "@/services/demo/demo-booking";
-import { apiBookingService, apiCatalogService } from "@/services/api-adapter";
+import { demoAccountService, demoIdentityService } from "@/services/demo/demo-account";
+import { demoStudioService } from "@/services/demo/demo-studio";
+import {
+  apiAccountService,
+  apiBookingService,
+  apiCatalogService,
+  apiIdentityService,
+  apiStudioService,
+} from "@/services/api-adapter";
 
 /**
  * Single switch point between demo fixtures and the future API.
@@ -13,3 +21,6 @@ export const VENTORA_MODE: "demo" | "api" =
 export const IS_DEMO = VENTORA_MODE === "demo";
 export const catalogService = IS_DEMO ? demoCatalogService : apiCatalogService;
 export const bookingService = IS_DEMO ? demoBookingService : apiBookingService;
+export const identityService = IS_DEMO ? demoIdentityService : apiIdentityService;
+export const accountService = IS_DEMO ? demoAccountService : apiAccountService;
+export const studioService = IS_DEMO ? demoStudioService : apiStudioService;

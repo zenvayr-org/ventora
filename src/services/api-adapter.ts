@@ -1,7 +1,10 @@
 import {
   BookingError,
+  type AccountService,
   type BookingService,
   type CatalogService,
+  type IdentityService,
+  type StudioService,
 } from "@/services/contracts";
 
 /**
@@ -36,4 +39,37 @@ export const apiBookingService: BookingService = {
   simulatePayment: async () => unavailable(),
   getOrder: async () => unavailable(),
   getOccurrenceSummary: async () => unavailable(),
+};
+
+export const apiIdentityService: IdentityService = {
+  mode: "api",
+  signInDemo: async () => unavailable(),
+  registerDemo: async () => unavailable(),
+  requestPasswordReset: async () => unavailable(),
+  resetPasswordDemo: async () => unavailable(),
+  verifyEmailDemo: async () => unavailable(),
+};
+
+export const apiAccountService: AccountService = {
+  mode: "api",
+  getProfile: async () => unavailable(),
+  updateProfile: async () => unavailable(),
+  listOrders: async () => unavailable(),
+  getOrder: async () => unavailable(),
+  listTickets: async () => unavailable(),
+  listNotifications: async () => unavailable(),
+  markNotificationRead: async () => unavailable(),
+  getPreferences: async () => unavailable(),
+  updatePreferences: async () => unavailable(),
+  listRefundRequests: async () => unavailable(),
+  requestRefund: async () => unavailable(),
+};
+
+export const apiStudioService: StudioService = {
+  mode: "api",
+  listOrganizations: async () => unavailable(),
+  listEvents: async () => unavailable(),
+  getMetrics: async () => unavailable(),
+  listAttendees: async () => unavailable(),
+  listOccurrences: async () => unavailable(),
 };

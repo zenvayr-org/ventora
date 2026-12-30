@@ -1,4 +1,6 @@
-import { ComingSoon } from "@/components/layout/coming-soon";
+import type { Metadata } from "next";
+import { AccountShell, TicketsClient } from "@/components/account/account-client";
+export const metadata: Metadata = { title: "My tickets" };
 export default function TicketsPage() {
-  return <ComingSoon title="My tickets" milestone="Milestone 3" description="The ticket wallet arrives with the booking flow in Milestone 3. No real tickets exist in this demo." />;
+  return <AccountShell title="My tickets" subtitle="One pass per demo ticket. Passes are not valid for entry."><TicketsClient /></AccountShell>;
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Bell, Menu, X } from "lucide-react";
+import { Bell, ChevronDown, Menu, X } from "lucide-react";
 import { routes } from "@/lib/routes";
 import { useDemoSession } from "@/stores/demo-session";
 import { Wordmark } from "@/components/layout/wordmark";
@@ -19,8 +19,11 @@ export function PublicHeader() {
   const pathname = usePathname();
   const role = useDemoSession((state) => state.role);
   const setRole = useDemoSession((state) => state.setRole);
-  const signedIn = role === "customer";
+  const signOut = useDemoSession((state) => state.signOut);
+  const displayName = useDemoSession((state) => state.displayName);
+  const signedIn = role !== "guest";
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
 
   // Close the mobile menu on Escape (links close it on click).
   useEffect(() => {
@@ -56,37 +59,66 @@ export function PublicHeader() {
           })}
         </nav>
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <button
-            type="button"
-            aria-pressed={signedIn}
-            onClick={() => setRole(signedIn ? "guest" : "customer")}
-            title="Demo only: preview the signed-in header. This is not real sign-in."
-            className="hidden min-h-11 items-center rounded-full border border-dashed border-border px-3 text-xs font-semibold text-text-secondary transition-colors hover:border-accent hover:text-accent md:inline-flex"
-          >
-            Demo preview: {signedIn ? "Customer" : "Guest"}
-          </button>
+          <label className="hidden items-center gap-2 rounded-full border border-dashed border-border px-3 py-1 text-xs font-semibold text-text-secondary md:inline-flex">
+            Demo preview
+            <select
+              aria-label="Demo role preview (not real sign-in)"
+              value={role}
+              onChange={(event) => setRole(event.target.value as typeof role)}
+              className="min-h-9 bg-transparent font-semibold text-text-primary"
+            >
+              <option value="guest">Guest</option>
+              <option value="customer">Customer</option>
+              <option value="organizer">Organizer</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
           {signedIn ? (
             <>
               <Link
-                href={routes.profile}
-                aria-label="Notifications, 1 unread demo notification"
+                href={routes.notifications}
+                aria-label="Notifications (demo)"
                 className="relative flex h-11 w-11 items-center justify-center rounded-full text-text-primary transition-colors hover:bg-surface-raised"
               >
                 <Bell aria-hidden="true" className="h-5 w-5" />
                 <span aria-hidden="true" className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-primary" />
               </Link>
-              <Link
-                href={routes.account}
-                className="flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-3 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-raised"
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-primary font-display text-sm font-bold text-white"
+              <div className="relative">
+                <button
+                  type="button"
+                  aria-expanded={accountOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setAccountOpen((open) => !open)}
+                  className="flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-3 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-raised"
                 >
-                  D
-                </span>
-                Account
-              </Link>
+                  <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-primary font-display text-sm font-bold text-white">
+                    {displayName.charAt(0) || "D"}
+                  </span>
+                  <span className="hidden sm:inline">Account</span>
+                  <ChevronDown aria-hidden="true" className="h-4 w-4" />
+                </button>
+                {accountOpen ? (
+                  <div role="menu" aria-label="Account" className="absolute right-0 top-full z-50 mt-2 w-56 rounded-card border border-border bg-surface p-2 shadow-xl">
+                    <p className="px-3 py-2 text-xs text-text-secondary">Demo identity: {displayName} ({role} preview)</p>
+                    {[
+                      ["Your account", routes.account],
+                      ["My tickets", routes.tickets],
+                      ["Booking history", routes.bookings],
+                      ["Saved events", routes.saved],
+                      ["Notifications", routes.notifications],
+                      ["Profile", routes.profile],
+                      ...(role === "organizer" ? [["Organizer Studio", routes.studio] as const] : []),
+                    ].map(([label, href]) => (
+                      <Link key={href} role="menuitem" href={href} onClick={() => setAccountOpen(false)} className="flex min-h-11 items-center rounded-button px-3 text-sm font-medium text-text-primary hover:bg-surface-raised">
+                        {label}
+                      </Link>
+                    ))}
+                    <button type="button" role="menuitem" onClick={() => { signOut(); setAccountOpen(false); }} className="flex min-h-11 w-full items-center rounded-button px-3 text-left text-sm font-medium text-error hover:bg-surface-raised">
+                      Sign out (demo)
+                    </button>
+                  </div>
+                ) : null}
+              </div>
             </>
           ) : (
             <>
@@ -150,15 +182,20 @@ export function PublicHeader() {
               </li>
             ) : null}
           </ul>
-          <button
-            type="button"
-            aria-pressed={signedIn}
-            onClick={() => setRole(signedIn ? "guest" : "customer")}
-            title="Demo only: preview the signed-in header. This is not real sign-in."
-            className="mt-3 inline-flex min-h-11 items-center rounded-full border border-dashed border-border px-3 text-xs font-semibold text-text-secondary transition-colors hover:border-accent hover:text-accent md:hidden"
-          >
-            Demo preview: {signedIn ? "Customer" : "Guest"}
-          </button>
+          <label className="mt-3 inline-flex items-center gap-2 rounded-full border border-dashed border-border px-3 py-1 text-xs font-semibold text-text-secondary md:hidden">
+            Demo preview
+            <select aria-label="Demo role preview (not real sign-in)" value={role} onChange={(event) => setRole(event.target.value as typeof role)} className="min-h-9 bg-transparent font-semibold text-text-primary">
+              <option value="guest">Guest</option>
+              <option value="customer">Customer</option>
+              <option value="organizer">Organizer</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+          {signedIn ? (
+            <button type="button" onClick={() => { signOut(); setMenuOpen(false); }} className="ml-2 inline-flex min-h-11 items-center rounded-full px-3 text-xs font-semibold text-error">
+              Sign out (demo)
+            </button>
+          ) : null}
         </nav>
       ) : null}
     </header>

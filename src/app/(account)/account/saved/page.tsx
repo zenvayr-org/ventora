@@ -1,4 +1,6 @@
-import { ComingSoon } from "@/components/layout/coming-soon";
+import type { Metadata } from "next";
+import { AccountShell, SavedClient } from "@/components/account/account-client";
+export const metadata: Metadata = { title: "Saved events" };
 export default function SavedPage() {
-  return <ComingSoon title="Saved events" milestone="Milestone 4" description="Saving events with the heart on each card already works and persists in this browser. The saved-events page arrives with the account milestone." />;
+  return <AccountShell title="Saved events"><SavedClient /></AccountShell>;
 }

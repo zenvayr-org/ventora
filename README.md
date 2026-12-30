@@ -56,8 +56,43 @@ Premium event discovery and ticketing platform — ZENVAYR's flagship portfolio 
   adapter isolated in `src/services/demo/demo-booking.ts`;
   `NEXT_PUBLIC_VENTORA_MODE=api` selects API adapters that fail explicitly
   (no silent demo fallback) until the backend exists.
-- Next milestones (owner-approved scope only): auth + account + ticket
-  wallet; Organizer Studio; Admin; hardening sweep.
+- **Milestone 4.4 — Authentication preview, customer account, ticket
+  wallet: complete locally.** Auth shell (sign-in/register/forgot/reset/
+  verify) with validation, show/hide password, loading states and a
+  session-expired preview; demo identity is explicit and passwords are
+  validated for shape only, then discarded — never stored or sent. Safe
+  internal-only return-to, auth-aware header with notifications + account
+  menu + sign-out, demo role preview (guest/customer/organizer/admin,
+  presentation only). Account overview, ticket wallet (one pass per ticket;
+  canonical VNT-2027-0148 yields Row C Seat 5 + Seat 6 passes with
+  non-scannable "Demo — not valid for entry" QR placeholder and watermarked
+  print preview), booking history + detail with labelled demo refund-request
+  dialog, saved events (real hearts, removal), profile form, notifications
+  with mark-read and draft preferences (preference endpoints are a contract
+  gap). Seeded demo transactions
+  (`src/services/demo/demo-transactions.ts`) are the one dataset behind
+  account, Studio and later Admin; all figures derive from it.
+- **Milestone 4.5 — VENTORA Studio: complete locally.** Sidebar/topbar with
+  organization selector (scoped data), mobile drawer, role-preview gating
+  labelled presentation-only. Overview + analytics with metrics/charts
+  derived from the seeded transactions (reconciling totals, no fake growth
+  or conversion), date/event scope, labelled demo CSV export, check-ins
+  shown unavailable. Events list with lifecycle filters
+  (draft/pending/published/rejected/cancelled), detail, 4-step creation
+  wizard (validation, local cover preview, draft save, unsaved guard,
+  submit-for-review ≠ publish, published sold-inventory restriction note).
+  Attendees per occurrence (search/filter/sort/paginate/detail, demo export,
+  staff scanner explained as future mobile mode). Venue designer on the same
+  A–H × 20 layout model as the seat map (sections/rows, add/remove/rename,
+  seat counts, accessibility flags, inspector, zoom/pan, undo/redo,
+  duplicate/overlap/capacity validation, customer preview, save-version
+  demo; published in-use layout never mutated). Settings with members/
+  permissions preview and an honest contract-gap list (invitations,
+  onboarding, promo admin, upload signing, cancellation, email verification,
+  AI/push). Studio service interface + demo adapter separated; API mode
+  fails explicitly.
+- Next milestones (owner-approved scope only): Admin console; integration
+  review/hardening + screenshots.
 
 Backend (modular monolith), native mobile app, live payments and cloud
 provisioning are deliberately out of scope until their own phases.

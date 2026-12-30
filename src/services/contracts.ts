@@ -287,3 +287,153 @@ export interface BookingService {
   getOrder(orderId: string): Promise<Order>;
   getOccurrenceSummary(occurrenceId: string): Promise<InventorySnapshot>;
 }
+
+/* ------------- Identity / account (OpenAPI User/Ticket/Notification) ------------- */
+
+export type DemoRolePreview = "guest" | "customer" | "organizer" | "admin";
+
+export interface UserProfile {
+  id: string;
+  displayName: string;
+  email: string;
+  city: string;
+  /** Demo identity is a local preview only — never a server session. */
+  simulated: boolean;
+}
+
+export interface AccountNotification {
+  id: string;
+  title: string;
+  body: string;
+  createdAt: string;
+  read: boolean;
+  href?: string;
+  simulated: boolean;
+}
+
+/** One issued ticket pass, derived from an order line item (quantity expands). */
+export interface TicketPass {
+  id: string;
+  orderId: string;
+  bookingReference: string;
+  occurrenceId: string;
+  eventTitle: string;
+  eventSlug: string;
+  image: Event["image"];
+  startsAtUtc: string;
+  timeZone: string;
+  venueName: string;
+  venueCity: string;
+  ticketTypeName: string;
+  seatLabel: string | null;
+  status: OrderStatus;
+  simulated: boolean;
+}
+
+export interface RefundRequest {
+  id: string;
+  orderId: string;
+  bookingReference: string;
+  reason: string;
+  status: "REQUESTED_DEMO";
+  createdAt: string;
+  simulated: boolean;
+}
+
+export interface NotificationPreferences {
+  bookingUpdates: boolean;
+  eventReminders: boolean;
+  savedEventAlerts: boolean;
+  organizerNews: boolean;
+}
+
+/**
+ * Identity boundary. Demo implementation switches an explicit local preview
+ * identity and never processes/stores passwords; API implementation must use
+ * the reviewed session contract and fails explicitly until backend exists.
+ */
+export interface IdentityService {
+  readonly mode: "demo" | "api";
+  signInDemo(email: string): Promise<UserProfile>;
+  registerDemo(name: string, email: string): Promise<UserProfile>;
+  requestPasswordReset(email: string): Promise<{ simulated: boolean; message: string }>;
+  resetPasswordDemo(): Promise<{ simulated: boolean; message: string }>;
+  verifyEmailDemo(code: string): Promise<{ simulated: boolean; message: string }>;
+}
+
+export interface AccountService {
+  readonly mode: "demo" | "api";
+  getProfile(): Promise<UserProfile>;
+  updateProfile(profile: Pick<UserProfile, "displayName" | "city">): Promise<UserProfile>;
+  listOrders(): Promise<Order[]>;
+  getOrder(orderId: string): Promise<Order | null>;
+  listTickets(): Promise<TicketPass[]>;
+  listNotifications(): Promise<AccountNotification[]>;
+  markNotificationRead(id: string): Promise<AccountNotification[]>;
+  getPreferences(): Promise<NotificationPreferences>;
+  updatePreferences(prefs: NotificationPreferences): Promise<NotificationPreferences>;
+  listRefundRequests(): Promise<RefundRequest[]>;
+  requestRefund(orderId: string, reason: string): Promise<RefundRequest>;
+}
+
+/* ---------------- Studio (OpenAPI StudioEvent/Attendee/Report/Layout) ---------------- */
+
+export type EventLifecycle = "DRAFT" | "PENDING_REVIEW" | "PUBLISHED" | "REJECTED" | "CANCELLED";
+
+export interface StudioEventSummary {
+  id: string;
+  slug: string;
+  title: string;
+  categoryId: EventCategoryId;
+  categoryLabel: string;
+  organizationId: string;
+  lifecycle: EventLifecycle;
+  image: Event["image"];
+  nextOccurrence: ResolvedOccurrence | null;
+  ticketsSold: number;
+  revenueMinor: number;
+  currency: string;
+  simulated: boolean;
+}
+
+export interface Attendee {
+  ticketId: string;
+  orderId: string;
+  bookingReference: string;
+  attendeeName: string;
+  attendeeEmail: string;
+  occurrenceId: string;
+  eventTitle: string;
+  ticketTypeName: string;
+  seatLabel: string | null;
+  orderStatus: OrderStatus;
+  checkInStatus: "NOT_CHECKED_IN" | "CHECKED_IN" | "REFUNDED" | "UNKNOWN";
+  purchasedAt: string;
+  amountMinor: number;
+  currency: string;
+  simulated: boolean;
+}
+
+export interface StudioMetrics {
+  currency: string;
+  grossRevenueMinor: number;
+  refundedMinor: number;
+  netRevenueMinor: number;
+  ticketsSold: number;
+  orders: number;
+  activeEvents: number;
+  checkIns: number | null;
+  salesByDay: { date: string; revenueMinor: number; tickets: number }[];
+  byTicketType: { name: string; tickets: number; revenueMinor: number }[];
+  byEvent: { eventId: string; title: string; tickets: number; revenueMinor: number; refundedMinor: number }[];
+  simulated: boolean;
+}
+
+export interface StudioService {
+  readonly mode: "demo" | "api";
+  listOrganizations(): Promise<Organization[]>;
+  listEvents(organizationId: string): Promise<StudioEventSummary[]>;
+  getMetrics(organizationId: string, scope?: { eventId?: string; from?: string; to?: string }): Promise<StudioMetrics>;
+  listAttendees(occurrenceId: string): Promise<Attendee[]>;
+  listOccurrences(organizationId: string): Promise<{ occurrence: ResolvedOccurrence; eventTitle: string; eventId: string }[]>;
+}

@@ -22,7 +22,7 @@ export function MobileBottomNav() {
     >
       <ul className="grid grid-cols-4">
         {items.map(({ label, href, icon: Icon }) => {
-          const active = pathname === href;
+          const active = pathname === href || (href !== routes.home && pathname.startsWith(href));
           return (
             <li key={label}>
               <Link

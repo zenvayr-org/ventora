@@ -1,4 +1,7 @@
-import { ComingSoon } from "@/components/layout/coming-soon";
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { AuthShell, RegisterForm } from "@/components/auth/auth-forms";
+export const metadata: Metadata = { title: "Create account" };
 export default function RegisterPage() {
-  return <ComingSoon title="Create account" milestone="Milestone 4" description="Registration arrives in Milestone 4, and real accounts arrive with the backend. No account can be created in this demo yet." />;
+  return <AuthShell title="Create your account"><Suspense fallback={<p className="text-text-secondary">Loading…</p>}><RegisterForm /></Suspense></AuthShell>;
 }

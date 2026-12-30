@@ -1,4 +1,6 @@
-import { ComingSoon } from "@/components/layout/coming-soon";
+import type { Metadata } from "next";
+import { AccountShell, ProfileClient } from "@/components/account/account-client";
+export const metadata: Metadata = { title: "Profile" };
 export default function ProfilePage() {
-  return <ComingSoon title="Profile" milestone="Milestone 4" description="Profile, preferences and notifications arrive with the account milestone." />;
+  return <AccountShell title="Profile"><ProfileClient /></AccountShell>;
 }

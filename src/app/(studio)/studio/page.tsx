@@ -1,4 +1,11 @@
-import { ComingSoon } from "@/components/layout/coming-soon";
+import type { Metadata } from "next";
+import { StudioShell } from "@/components/studio/studio-shell";
+import { StudioOverviewClient } from "@/components/studio/studio-overview";
+export const metadata: Metadata = { title: "Studio overview" };
 export default function StudioPage() {
-  return <ComingSoon title="Organizer Studio" milestone="Milestone 5" description="Event creation, the venue designer, attendee management and analytics arrive in Milestone 5. Nothing here is live yet." />;
+  return (
+    <StudioShell title="Overview" subtitle="Derived from seeded demo transactions for the selected organization.">
+      <StudioOverviewClient />
+    </StudioShell>
+  );
 }

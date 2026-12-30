@@ -1,4 +1,6 @@
-import { ComingSoon } from "@/components/layout/coming-soon";
+import type { Metadata } from "next";
+import { AccountOverviewClient, AccountShell } from "@/components/account/account-client";
+export const metadata: Metadata = { title: "Your account" };
 export default function AccountPage() {
-  return <ComingSoon title="Your account" milestone="Milestone 4" description="The customer account overview arrives in Milestone 4. The header demo preview only switches the header variant — it is not sign-in." />;
+  return <AccountShell title="Your account"><AccountOverviewClient /></AccountShell>;
 }
