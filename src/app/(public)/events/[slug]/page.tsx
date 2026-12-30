@@ -107,10 +107,12 @@ export default async function EventPage({
             </li>
             <li className="flex items-center gap-2">
               <MapPin aria-hidden="true" className="h-5 w-5 text-accent" />
-              <Link href={routes.venue(occurrence.venue.slug)} className="hover:text-accent hover:underline">
-                {occurrence.venue.name}
-              </Link>
-              , {occurrence.venue.city}
+              <span>
+                <Link href={routes.venue(occurrence.venue.slug)} className="hover:text-accent hover:underline">
+                  {occurrence.venue.name}
+                </Link>
+                {`, ${occurrence.venue.city}`}
+              </span>
             </li>
           </ul>
 
