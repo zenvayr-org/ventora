@@ -38,4 +38,12 @@ export const routes = {
   studioVenueEdit: (id: string) => `/studio/venues/${id}/edit`,
   studioAnalytics: "/studio/analytics",
   studioSettings: "/studio/settings",
+  admin: "/admin",
+  adminEvents: "/admin/events",
+  adminOrganizers: "/admin/organizers",
+  adminUsers: "/admin/users",
+  adminTransactions: "/admin/transactions",
+  adminRefunds: "/admin/refunds",
+  adminAudit: "/admin/audit",
+  adminSettings: "/admin/settings",
 } as const;

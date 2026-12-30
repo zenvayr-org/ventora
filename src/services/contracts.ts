@@ -437,3 +437,101 @@ export interface StudioService {
   listAttendees(occurrenceId: string): Promise<Attendee[]>;
   listOccurrences(organizationId: string): Promise<{ occurrence: ResolvedOccurrence; eventTitle: string; eventId: string }[]>;
 }
+
+/* ---------------- Admin (OpenAPI admin moderation/audit) ---------------- */
+
+export type ModerationDecision = "APPROVE" | "REJECT" | "UNPUBLISH";
+
+export interface AdminEventReview {
+  id: string;
+  title: string;
+  categoryLabel: string;
+  organizationId: string;
+  organizationName: string;
+  lifecycle: EventLifecycle;
+  submittedAt: string;
+  description: string;
+  venueName: string;
+  occurrenceLabel: string;
+  policies: EventPolicies;
+  image: Event["image"];
+  simulated: boolean;
+}
+
+export interface AdminUser {
+  id: string;
+  displayName: string;
+  maskedEmail: string;
+  role: "customer" | "organizer" | "admin";
+  status: "ACTIVE" | "SUSPENDED";
+  orders: number;
+  tickets: number;
+  firstSeenAt: string | null;
+  simulated: boolean;
+}
+
+export interface AdminTransaction {
+  orderId: string;
+  bookingReference: string;
+  eventTitle: string;
+  organizationName: string;
+  buyerName: string;
+  status: OrderStatus;
+  currency: string;
+  totalMinor: number;
+  ticketCount: number;
+  createdAt: string;
+  /** Redacted demo provider reference — never a real payment identifier. */
+  providerRefRedacted: string;
+  simulated: boolean;
+}
+
+export type AdminRefundStatus = "PENDING" | "APPROVED_DEMO" | "REJECTED_DEMO" | "COMPLETED_DEMO";
+
+export interface AdminRefund {
+  id: string;
+  orderId: string;
+  bookingReference: string;
+  eventTitle: string;
+  amountMinor: number;
+  currency: string;
+  reason: string;
+  status: AdminRefundStatus;
+  createdAt: string;
+  simulated: boolean;
+}
+
+export interface AuditEntry {
+  id: string;
+  action: string;
+  actor: string;
+  scope: string;
+  outcome: string;
+  createdAt: string;
+  simulated: boolean;
+}
+
+export interface AdminOverview {
+  publishedEvents: number;
+  pendingReviews: number;
+  activeOrganizations: number;
+  confirmedBookings: number;
+  grossMinor: number;
+  refundedMinor: number;
+  pendingRefunds: number;
+  currency: string;
+  simulated: boolean;
+}
+
+export interface AdminService {
+  readonly mode: "demo" | "api";
+  getOverview(): Promise<AdminOverview>;
+  listModeration(): Promise<AdminEventReview[]>;
+  moderate(eventId: string, decision: ModerationDecision, reason: string): Promise<AdminEventReview[]>;
+  listOrganizers(): Promise<Organization[]>;
+  listUsers(): Promise<AdminUser[]>;
+  listTransactions(): Promise<AdminTransaction[]>;
+  listRefunds(): Promise<AdminRefund[]>;
+  decideRefund(refundId: string, decision: "APPROVE" | "REJECT", reason: string): Promise<AdminRefund[]>;
+  listAudit(): Promise<AuditEntry[]>;
+}

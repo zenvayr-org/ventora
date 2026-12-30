@@ -17,9 +17,10 @@ const base =
 export function Button({
   variant = "primary",
   className = "",
+  type = "button",
   ...props
 }: ComponentProps<"button"> & { variant?: Variant }) {
-  return <button className={`${base} ${variantClasses[variant]} ${className}`} {...props} />;
+  return <button type={type} className={`${base} ${variantClasses[variant]} ${className}`} {...props} />;
 }
 
 export function ButtonLink({

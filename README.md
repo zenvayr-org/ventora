@@ -91,8 +91,28 @@ Premium event discovery and ticketing platform — ZENVAYR's flagship portfolio 
   onboarding, promo admin, upload signing, cancellation, email verification,
   AI/push). Studio service interface + demo adapter separated; API mode
   fails explicitly.
-- Next milestones (owner-approved scope only): Admin console; integration
-  review/hardening + screenshots.
+- **Milestone 4.6 — Admin console: complete locally.** Dedicated shell
+  distinct from Studio, role-preview gating labelled presentation-only.
+  Overview counts derived from the seeded dataset (published 6, pending
+  reviews 3, active organizers 5, confirmed bookings = paid seeded orders;
+  mockup figures not copied) and service health shown honestly as
+  "Unknown — not checked". Event moderation with review drawer and
+  approve/reject/unpublish dialogs (reason required for reject/unpublish,
+  simulated local state + audit preview entries), organizers/users tables
+  (masked emails, no sensitive data), transactions with
+  status/currency/month/search filters and redacted provider references,
+  refund approve/reject preview (no provider refund ever sent), audit log
+  preview, draft settings. Admin service interface + demo adapter; API mode
+  fails explicitly.
+- **Milestone 4.7 — Integration review + final verification: complete
+  locally.** Whole-product code/CSS audit against the 15 references (no
+  browser on the VM — screenshots pending parent live-browser capture),
+  dead-action and demo-honesty sweep automated in tests, WCAG contrast
+  verified from tokens (white on primary #8055FF = 4.51:1, AA pass, brand
+  kept), route-integrity tests for all 40 canonical route patterns, root
+  error boundary, dead component removed. Final report:
+  `docs/FINAL_FRONTEND_HANDOFF.md`. Tests 41/41, typecheck/lint/build clean,
+  production smoke 37×200 + invalid slugs 404.
 
 Backend (modular monolith), native mobile app, live payments and cloud
 provisioning are deliberately out of scope until their own phases.
@@ -116,11 +136,12 @@ npm run build
 - Next.js App Router + TypeScript (strict) + Tailwind CSS v4, Framer Motion
   (restrained, reduced-motion aware), Lucide icons, Zustand for client-only
   state (saved events, demo session preview).
-- `src/app/` route groups: `(public)`, `(auth)`, `(account)`, `(studio)`
-  (booking/admin groups join in their milestones).
-- `src/components/` — `ui/` primitives, `layout/` shells, `events/` domain components.
-- `src/lib/` — pure derivations (`catalog.ts`: next occurrence, from-price,
-  filtering, local month) and search validation (`search.ts`), unit-tested.
+- `src/app/` route groups: `(public)`, `(auth)`, `(booking)`, `(account)`,
+  `(studio)`, `(admin)` — 40 route patterns (see handoff doc).
+- `src/components/` — `ui/` primitives, `layout/` shells, domain components
+  (`events/`, `booking/`, `auth/`, `account/`, `studio/`, `admin/`).
+- `src/lib/` — pure derivations (catalog, discovery, booking, account,
+  studio, admin, search validation), unit-tested.
 - `src/services/contracts.ts` — typed service interfaces mirroring the OpenAPI
   contract. `src/services/index.ts` is the single switch point.
   **Demo data is isolated in `src/services/demo/`** (`catalog-fixture.ts` +
@@ -149,8 +170,9 @@ March 2025 date for After Hours Live are not used).
 ## Known limitations
 
 - No backend, real auth, payments, reservations or email; demo preview
-  toggle is not sign-in. `/events` and event pages are shells until the
-  discovery milestone; saved-events/account/studio pages are placeholders.
+  toggle is not sign-in. All customer/Studio/Admin flows are labelled
+  simulations over one seeded demo dataset; decisions persist only in this
+  browser's localStorage.
 - Desktop/tablet/mobile screenshots still pending owner/browser review;
   responsive behaviour is CSS-audited, not yet visually verified.
 - The 12 WebP images are in the Vercel deployment but not yet in the GitHub

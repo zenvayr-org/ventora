@@ -2,12 +2,14 @@ import { demoCatalogService } from "@/services/demo/demo-adapter";
 import { demoBookingService } from "@/services/demo/demo-booking";
 import { demoAccountService, demoIdentityService } from "@/services/demo/demo-account";
 import { demoStudioService } from "@/services/demo/demo-studio";
+import { demoAdminService } from "@/services/demo/demo-admin";
 import {
   apiAccountService,
   apiBookingService,
   apiCatalogService,
   apiIdentityService,
   apiStudioService,
+  apiAdminService,
 } from "@/services/api-adapter";
 
 /**
@@ -24,3 +26,4 @@ export const bookingService = IS_DEMO ? demoBookingService : apiBookingService;
 export const identityService = IS_DEMO ? demoIdentityService : apiIdentityService;
 export const accountService = IS_DEMO ? demoAccountService : apiAccountService;
 export const studioService = IS_DEMO ? demoStudioService : apiStudioService;
+export const adminService = IS_DEMO ? demoAdminService : apiAdminService;

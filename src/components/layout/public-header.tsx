@@ -108,6 +108,7 @@ export function PublicHeader() {
                       ["Notifications", routes.notifications],
                       ["Profile", routes.profile],
                       ...(role === "organizer" ? [["Organizer Studio", routes.studio] as const] : []),
+                      ...(role === "admin" ? [["Admin console", routes.admin] as const] : []),
                     ].map(([label, href]) => (
                       <Link key={href} role="menuitem" href={href} onClick={() => setAccountOpen(false)} className="flex min-h-11 items-center rounded-button px-3 text-sm font-medium text-text-primary hover:bg-surface-raised">
                         {label}

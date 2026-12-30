@@ -1,6 +1,7 @@
 import {
   BookingError,
   type AccountService,
+  type AdminService,
   type BookingService,
   type CatalogService,
   type IdentityService,
@@ -72,4 +73,17 @@ export const apiStudioService: StudioService = {
   getMetrics: async () => unavailable(),
   listAttendees: async () => unavailable(),
   listOccurrences: async () => unavailable(),
+};
+
+export const apiAdminService: AdminService = {
+  mode: "api",
+  getOverview: async () => unavailable(),
+  listModeration: async () => unavailable(),
+  moderate: async () => unavailable(),
+  listOrganizers: async () => unavailable(),
+  listUsers: async () => unavailable(),
+  listTransactions: async () => unavailable(),
+  listRefunds: async () => unavailable(),
+  decideRefund: async () => unavailable(),
+  listAudit: async () => unavailable(),
 };
