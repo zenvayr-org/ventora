@@ -125,9 +125,12 @@ def seed(db: Session) -> dict:
                            state="PUBLISHED", cover_url=f"/images/events/{slug}.webp",
                            policy_text="Demo policy: fictional event, test bookings only."))
     db.flush()
-    sales_open = datetime(2027, 1, 1, tzinfo=timezone.utc)
+    # Demo sales already open (past date) so booking flows are testable now.
+    sales_open = datetime(2026, 12, 1, tzinfo=timezone.utc)
     for key, event_slug, venue_slug, layout_key, start, end, tiers in OCCURRENCES:
         occ = db.get(m.EventOccurrence, uid(key))
+        if occ is not None and occ.sales_open_at > sales_open:
+            occ.sales_open_at = sales_open
         if occ is None:
             occ = m.EventOccurrence(
                 id=uid(key), event_id=uid(f"event:{event_slug}"), venue_id=uid(f"venue:{venue_slug}"),
