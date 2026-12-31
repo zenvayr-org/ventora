@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: ventora-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: services/api
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: VENTORA_ENVIRONMENT
+        value: demo
+      - key: VENTORA_COOKIE_SECURE
+        value: "true"
+      - key: VENTORA_PAYMENT_PROVIDER
+        value: test_double
+      - key: VENTORA_FREE_ORDERS_ENABLED
+        value: "true"
+      - key: VENTORA_MAIL_ADAPTER
+        value: local
+      - key: VENTORA_PUSH_ADAPTER
+        value: local
+      - key: VENTORA_TRUSTED_ORIGINS
+        value: https://ventora-ivory.vercel.app
+      - key: VENTORA_DATABASE_URL
+        sync: false
+      - key: VENTORA_SECRET_KEY
+        sync: false
+      - key: VENTORA_PAYMENT_WEBHOOK_SECRET
+        sync: false
+      - key: VENTORA_TICKET_SIGNING_KEYS
+        sync: false
