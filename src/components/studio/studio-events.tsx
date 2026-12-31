@@ -6,28 +6,32 @@ import { useEffect, useMemo, useState } from "react";
 import type { EventLifecycle, StudioEventSummary } from "@/services/contracts";
 import { formatEventDate, formatEventTime, formatMoney } from "@/lib/format";
 import { routes } from "@/lib/routes";
-import { catalogService, studioService } from "@/services";
+import { IS_DEMO, catalogService, studioService } from "@/services";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StudioError, StudioLoading, useStudioOrg } from "./studio-shell";
 import { deleteDraft, loadDrafts, type StoredDraft } from "./studio-drafts";
 
 export const lifecycleLabel: Record<EventLifecycle, string> = {
-  DRAFT: "Draft (demo)",
-  PENDING_REVIEW: "Pending review (demo)",
-  PUBLISHED: "Published (demo)",
-  REJECTED: "Rejected (demo)",
-  CANCELLED: "Cancelled (demo)",
+  DRAFT: "Draft",
+  PENDING_REVIEW: "Pending review",
+  APPROVED: "Approved",
+  PUBLISHED: "Published",
+  REJECTED: "Rejected",
+  CANCELLED: "Cancelled",
+  ARCHIVED: "Archived",
 };
 const lifecycleClass: Record<EventLifecycle, string> = {
   DRAFT: "bg-surface-raised text-text-secondary",
   PENDING_REVIEW: "bg-warning/15 text-warning",
+  APPROVED: "bg-accent/15 text-accent",
   PUBLISHED: "bg-success/15 text-success",
+  ARCHIVED: "bg-surface-raised text-text-secondary",
   REJECTED: "bg-error/15 text-error",
   CANCELLED: "bg-error/15 text-error",
 };
 export function LifecycleBadge({ lifecycle }: { lifecycle: EventLifecycle }) {
-  return <span className={`rounded-full px-3 py-1 text-xs font-semibold ${lifecycleClass[lifecycle]}`}>{lifecycleLabel[lifecycle]}</span>;
+  return <span className={`rounded-full px-3 py-1 text-xs font-semibold ${lifecycleClass[lifecycle]}`}>{lifecycleLabel[lifecycle]}{IS_DEMO ? " (demo)" : ""}</span>;
 }
 
 export function StudioEventsClient() {
@@ -45,7 +49,7 @@ export function StudioEventsClient() {
     return () => { active = false; };
   }, [orgId]);
   const rows = useMemo(() => {
-    const local: StudioEventSummary[] = drafts
+    const local: StudioEventSummary[] = (IS_DEMO ? drafts : [])
       .filter((d) => d.organizationId === orgId)
       .map((d) => ({
         id: d.id, slug: d.input.slug, title: d.input.title || "Untitled draft",
@@ -75,9 +79,9 @@ export function StudioEventsClient() {
         </label>
         <ButtonLink href={routes.studioEventNew} className="ml-auto">Create event</ButtonLink>
       </div>
-      <p aria-live="polite" className="text-sm text-text-secondary">{rows.length} event{rows.length === 1 ? "" : "s"} in scope (demo)</p>
+      <p aria-live="polite" className="text-sm text-text-secondary">{rows.length} event{rows.length === 1 ? "" : "s"} in scope{IS_DEMO ? " (demo)" : ""}</p>
       {rows.length === 0
-        ? <EmptyState title="No events match" description="Try another status or search, or create a demo draft." action={<ButtonLink href={routes.studioEventNew}>Create event</ButtonLink>} />
+        ? <EmptyState title="No events match" description={IS_DEMO ? "Try another status or search, or create a demo draft." : "Try another status or search, or create an event."} action={<ButtonLink href={routes.studioEventNew}>Create event</ButtonLink>} />
         : (
           <div className="overflow-x-auto rounded-card border border-border bg-surface">
             <table className="w-full min-w-[820px] text-left text-sm">
@@ -107,7 +111,7 @@ export function StudioEventsClient() {
                         <Link href={routes.studioEvent(event.id)} className="inline-flex min-h-11 items-center font-semibold text-accent underline">Details</Link>
                         <Link href={routes.studioEventEdit(event.id)} className="inline-flex min-h-11 items-center font-semibold text-accent underline">Edit</Link>
                         {event.lifecycle === "PUBLISHED" ? <Link href={routes.event(event.slug)} className="inline-flex min-h-11 items-center font-semibold text-accent underline">Preview</Link> : null}
-                        {drafts.some((d) => d.id === event.id) ? (
+                        {IS_DEMO && drafts.some((d) => d.id === event.id) ? (
                           <button type="button" onClick={() => setDrafts(deleteDraft(event.id))} className="inline-flex min-h-11 items-center font-semibold text-error underline">Delete draft</button>
                         ) : null}
                       </span>
@@ -125,7 +129,7 @@ export function StudioEventsClient() {
 export function StudioEventDetailClient({ eventId }: { eventId: string }) {
   const { orgId } = useStudioOrg();
   const [event, setEvent] = useState<StudioEventSummary | null>(null);
-  const [draft] = useState<StoredDraft | null>(() => (typeof window !== "undefined" ? loadDrafts().find((d) => d.id === eventId) ?? null : null));
+  const [draft] = useState<StoredDraft | null>(() => (IS_DEMO && typeof window !== "undefined" ? loadDrafts().find((d) => d.id === eventId) ?? null : null));
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -171,10 +175,10 @@ export function StudioEventDetailClient({ eventId }: { eventId: string }) {
             <p className="mt-2 text-text-secondary">
               {formatEventDate(event.nextOccurrence.startsAtUtc, event.nextOccurrence.timeZone)} · {formatEventTime(event.nextOccurrence.startsAtUtc, event.nextOccurrence.timeZone)} ({event.nextOccurrence.timeZone}) · {event.nextOccurrence.venue.name}
             </p>
-          ) : <p className="mt-2 text-text-secondary">No occurrence scheduled in demo data.</p>}
+          ) : <p className="mt-2 text-text-secondary">{IS_DEMO ? "No occurrence scheduled in demo data." : "No occurrence scheduled yet."}</p>}
           <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-3">
-            <div><dt className="text-text-secondary">Tickets sold (demo)</dt><dd className="font-display text-2xl font-bold text-text-primary">{event.ticketsSold}</dd></div>
-            <div><dt className="text-text-secondary">Gross revenue (demo)</dt><dd className="font-display text-2xl font-bold text-text-primary">{formatMoney({ amountMinor: event.revenueMinor, currency: event.currency })}</dd></div>
+            <div><dt className="text-text-secondary">Tickets sold{IS_DEMO ? " (demo)" : " (test mode)"}</dt><dd className="font-display text-2xl font-bold text-text-primary">{event.ticketsSold}</dd></div>
+            <div><dt className="text-text-secondary">Gross revenue{IS_DEMO ? " (demo)" : " (test mode)"}</dt><dd className="font-display text-2xl font-bold text-text-primary">{formatMoney({ amountMinor: event.revenueMinor, currency: event.currency })}</dd></div>
             <div><dt className="text-text-secondary">Ticket types</dt><dd className="font-semibold text-text-primary">{event.nextOccurrence?.ticketTypes.map((t) => `${t.name} ${formatMoney(t.unitPrice)}`).join(" · ") ?? "—"}</dd></div>
           </dl>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -184,8 +188,11 @@ export function StudioEventDetailClient({ eventId }: { eventId: string }) {
             <ButtonLink href={routes.studioEvents} variant="ghost">Back to events</ButtonLink>
           </div>
           {event.lifecycle === "PUBLISHED" ? (
-            <p className="mt-4 text-sm text-text-secondary">Published demo event with sold inventory: destructive edits (deleting ticket types/seats already sold) are restricted in the editor preview.</p>
+            <p className="mt-4 text-sm text-text-secondary">{IS_DEMO
+              ? "Published demo event with sold inventory: destructive edits (deleting ticket types/seats already sold) are restricted in the editor preview."
+              : "Published event: ticket types and seats already sold cannot be destructively edited; layout versions in use are immutable."}</p>
           ) : null}
+          {!IS_DEMO ? <EventLifecycleActions event={event} /> : null}
         </div>
       </div>
     </div>
@@ -204,4 +211,44 @@ export function useCatalogVenues() {
 
 export function DraftDeleteButton({ id, onDone }: { id: string; onDone: () => void }) {
   return <Button type="button" variant="secondary" onClick={() => { deleteDraft(id); onDone(); }}>Delete local draft</Button>;
+}
+
+/** API-mode lifecycle actions; the server state machine decides validity. */
+function EventLifecycleActions({ event }: { event: StudioEventSummary }) {
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  async function act(action: "submit" | "publish" | "cancel" | "archive") {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const next = await studioService.eventAction(event.id, action);
+      setMessage(`Event is now ${next.replaceAll("_", " ")}. Refresh to see the updated list.`);
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Action failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  const actions: { action: "submit" | "publish" | "cancel" | "archive"; label: string; show: boolean }[] = [
+    { action: "submit", label: "Submit for review", show: event.lifecycle === "DRAFT" || event.lifecycle === "REJECTED" },
+    { action: "publish", label: "Publish", show: event.lifecycle === "APPROVED" },
+    { action: "cancel", label: "Cancel event", show: ["DRAFT", "PENDING_REVIEW", "APPROVED", "PUBLISHED"].includes(event.lifecycle) },
+    { action: "archive", label: "Archive", show: ["DRAFT", "REJECTED", "CANCELLED"].includes(event.lifecycle) },
+  ];
+  return (
+    <div className="mt-6 border-t border-border pt-5">
+      <h3 className="font-display text-lg font-bold text-text-primary">Lifecycle</h3>
+      <p className="mt-1 text-sm text-text-secondary">
+        Draft → submit → platform review → approved → publish. The server enforces every transition.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-3">
+        {actions.filter((a) => a.show).map(({ action, label }) => (
+          <Button key={action} type="button" variant="secondary" disabled={busy} onClick={() => void act(action)}>
+            {label}
+          </Button>
+        ))}
+      </div>
+      {message ? <p role="status" className="mt-3 text-sm font-medium text-accent">{message}</p> : null}
+    </div>
+  );
 }

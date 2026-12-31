@@ -167,6 +167,11 @@ export interface CatalogService {
   getEventBySlug(slug: string): Promise<EventDetail | null>;
   getVenueBySlug(slug: string): Promise<VenueDetail | null>;
   getOrganizerBySlug(slug: string): Promise<OrganizerDetail | null>;
+  /** API mode: server favorites. Demo mode: local saved ids. */
+  listFavoriteEventIds(): Promise<string[]>;
+  setFavorite(eventId: string, favorite: boolean): Promise<void>;
+  /** Deterministic rules-based recommendations — explicitly not AI. */
+  listRecommendations(eventSlug?: string): Promise<{ event: EventCard; reasons: string[] }[]>;
 }
 
 /* ---------------- Booking (OpenAPI Hold/Order/Inventory) ---------------- */
@@ -284,6 +289,15 @@ export interface BookingService {
   createOrder(holdId: string, contact: { name: string; email: string }): Promise<Order>;
   /** Demo-only simulated provider result; API mode uses hosted checkout + webhooks. */
   simulatePayment(orderId: string, outcome: PaymentOutcome): Promise<Order>;
+  /**
+   * API mode: create/reuse the durable payment attempt and return the
+   * hosted-checkout handoff. With the test-double provider this is
+   * labelled test mode; the order is paid only after a verified webhook.
+   * Demo mode rejects explicitly (use simulatePayment there).
+   */
+  checkout(orderId: string): Promise<{
+    order: Order; hostedCheckoutUrl: string | null; testMode: boolean; freeOrder: boolean;
+  }>;
   getOrder(orderId: string): Promise<Order>;
   getOccurrenceSummary(occurrenceId: string): Promise<InventorySnapshot>;
 }
@@ -299,6 +313,9 @@ export interface UserProfile {
   city: string;
   /** Demo identity is a local preview only — never a server session. */
   simulated: boolean;
+  /** API mode only: server platform roles + organization memberships. */
+  roles?: string[];
+  organizations?: { id: string; name: string; role: string }[];
 }
 
 export interface AccountNotification {
@@ -335,7 +352,8 @@ export interface RefundRequest {
   orderId: string;
   bookingReference: string;
   reason: string;
-  status: "REQUESTED_DEMO";
+  /** Demo: REQUESTED_DEMO. API: server refund status (REQUESTED, PROCESSING, …). */
+  status: string;
   createdAt: string;
   simulated: boolean;
 }
@@ -359,6 +377,16 @@ export interface IdentityService {
   requestPasswordReset(email: string): Promise<{ simulated: boolean; message: string }>;
   resetPasswordDemo(): Promise<{ simulated: boolean; message: string }>;
   verifyEmailDemo(code: string): Promise<{ simulated: boolean; message: string }>;
+  /** Real session contract (API mode). Demo mode simulates and labels it. */
+  signIn(email: string, password: string): Promise<UserProfile>;
+  register(name: string, email: string, password: string): Promise<{ simulated: boolean; message: string }>;
+  verifyEmail(token: string): Promise<{ simulated: boolean; message: string }>;
+  resetPassword(token: string, password: string): Promise<{ simulated: boolean; message: string }>;
+  signOut(): Promise<void>;
+  /** Current server session profile, or null when signed out (API mode). */
+  me(): Promise<UserProfile | null>;
+  /** Organizer onboarding: create an organization (API mode; PENDING review). */
+  createOrganization(name: string, slug: string): Promise<Organization>;
 }
 
 export interface AccountService {
@@ -378,7 +406,8 @@ export interface AccountService {
 
 /* ---------------- Studio (OpenAPI StudioEvent/Attendee/Report/Layout) ---------------- */
 
-export type EventLifecycle = "DRAFT" | "PENDING_REVIEW" | "PUBLISHED" | "REJECTED" | "CANCELLED";
+export type EventLifecycle =
+  | "DRAFT" | "PENDING_REVIEW" | "APPROVED" | "PUBLISHED" | "REJECTED" | "CANCELLED" | "ARCHIVED";
 
 export interface StudioEventSummary {
   id: string;
@@ -429,13 +458,52 @@ export interface StudioMetrics {
   simulated: boolean;
 }
 
+export interface StudioMember {
+  userId: string;
+  email: string;
+  displayName: string;
+  role: string;
+  status: string;
+  simulated: boolean;
+}
+
+export interface StudioEventDraftInput {
+  title: string;
+  slug: string;
+  categoryId: string;
+  description: string;
+  venueId: string;
+  layoutVersionId: string;
+  startsAtLocal: string;
+  endsAtLocal: string;
+  timeZone: string;
+  salesStartLocal: string;
+  salesEndLocal: string;
+  ticketTypes: { name: string; kind: "RESERVED" | "GENERAL_ADMISSION"; priceDollars: string; quantity: string }[];
+}
+
 export interface StudioService {
   readonly mode: "demo" | "api";
   listOrganizations(): Promise<Organization[]>;
   listEvents(organizationId: string): Promise<StudioEventSummary[]>;
   getMetrics(organizationId: string, scope?: { eventId?: string; from?: string; to?: string }): Promise<StudioMetrics>;
-  listAttendees(occurrenceId: string): Promise<Attendee[]>;
+  listAttendees(occurrenceId: string, organizationId?: string): Promise<Attendee[]>;
   listOccurrences(organizationId: string): Promise<{ occurrence: ResolvedOccurrence; eventTitle: string; eventId: string }[]>;
+  /** API mode lifecycle + team + venue/layout writes. Demo simulates locally. */
+  createEventFromDraft(organizationId: string, draft: StudioEventDraftInput): Promise<{ eventId: string; lifecycle: EventLifecycle }>;
+  eventAction(eventId: string, action: "submit" | "publish" | "cancel" | "archive"): Promise<EventLifecycle>;
+  listMembers(organizationId: string): Promise<StudioMember[]>;
+  inviteMember(organizationId: string, email: string, role: "MANAGER" | "STAFF"): Promise<{ delivery: string }>;
+  updateOrganization(organizationId: string, name: string): Promise<Organization>;
+  listOrgVenues(organizationId: string): Promise<Venue[]>;
+  createVenue(organizationId: string, input: {
+    name: string; slug: string; address: string; city: string; countryCode: string; timeZone: string;
+  }): Promise<Venue>;
+  saveLayoutDraft(venueId: string, sections: {
+    name: string;
+    seats: { rowLabel: string; seatLabel: string; x: number; y: number; accessible: boolean }[];
+  }[], publish: boolean): Promise<{ layoutId: string; version: number; state: string }>;
+  listLayouts(venueId: string): Promise<{ id: string; version: number; state: string; seatCount: number }[]>;
 }
 
 /* ---------------- Admin (OpenAPI admin moderation/audit) ---------------- */
@@ -462,7 +530,7 @@ export interface AdminUser {
   id: string;
   displayName: string;
   maskedEmail: string;
-  role: "customer" | "organizer" | "admin";
+  role: "customer" | "organizer" | "admin" | "support";
   status: "ACTIVE" | "SUSPENDED";
   orders: number;
   tickets: number;
@@ -486,7 +554,7 @@ export interface AdminTransaction {
   simulated: boolean;
 }
 
-export type AdminRefundStatus = "PENDING" | "APPROVED_DEMO" | "REJECTED_DEMO" | "COMPLETED_DEMO";
+export type AdminRefundStatus = string; // demo: *_DEMO; API: REQUESTED/PROCESSING/SUCCEEDED/…
 
 export interface AdminRefund {
   id: string;
@@ -521,6 +589,12 @@ export interface AdminOverview {
   pendingRefunds: number;
   currency: string;
   simulated: boolean;
+  /** API mode only: actual health checks (unknown stays unknown). */
+  health?: {
+    database: string; redis: string; paymentProvider: string;
+    paymentProviderVerified: boolean; mailAdapter: string; mailVerified: boolean;
+    outbox: Record<string, number>; holdMinutes?: number;
+  };
 }
 
 export interface AdminService {
@@ -534,4 +608,6 @@ export interface AdminService {
   listRefunds(): Promise<AdminRefund[]>;
   decideRefund(refundId: string, decision: "APPROVE" | "REJECT", reason: string): Promise<AdminRefund[]>;
   listAudit(): Promise<AuditEntry[]>;
+  setOrganizationStatus(organizationId: string, status: string, reason?: string): Promise<void>;
+  setUserStatus(userId: string, status: string, reason?: string): Promise<void>;
 }

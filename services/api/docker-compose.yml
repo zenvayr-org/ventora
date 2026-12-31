@@ -1,0 +1,9 @@
+# Optional local dev stack for machines WITH Docker (not used on build VM).
+services:
+  postgres:
+    image: postgres:16
+    environment: { POSTGRES_USER: ventora, POSTGRES_PASSWORD: ventora, POSTGRES_DB: ventora }
+    ports: ["5432:5432"]
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]

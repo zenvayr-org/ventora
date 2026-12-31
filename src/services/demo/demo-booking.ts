@@ -367,6 +367,10 @@ export function createDemoBookingService(options?: {
       return order;
     },
 
+    async checkout() {
+      throw new BookingError("INVALID_STATE",
+        "Hosted checkout exists only in API mode; demo mode simulates the provider result.");
+    },
     async getOrder(orderId) {
       const state = reconcile(load());
       const order = state.orders.find((o) => o.id === orderId);

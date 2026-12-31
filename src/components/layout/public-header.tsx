@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { Bell, ChevronDown, Menu, X } from "lucide-react";
 import { routes } from "@/lib/routes";
 import { useDemoSession } from "@/stores/demo-session";
+import { IS_DEMO } from "@/services";
+import { signOutEverywhere, useApiSessionSync } from "@/stores/api-session";
 import { Wordmark } from "@/components/layout/wordmark";
 
 const navItems = [
@@ -19,7 +21,8 @@ export function PublicHeader() {
   const pathname = usePathname();
   const role = useDemoSession((state) => state.role);
   const setRole = useDemoSession((state) => state.setRole);
-  const signOut = useDemoSession((state) => state.signOut);
+  const signOut = () => { void signOutEverywhere(); };
+  useApiSessionSync();
   const displayName = useDemoSession((state) => state.displayName);
   const signedIn = role !== "guest";
   const [menuOpen, setMenuOpen] = useState(false);
@@ -59,6 +62,7 @@ export function PublicHeader() {
           })}
         </nav>
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          {IS_DEMO ? (
           <label className="hidden items-center gap-2 rounded-full border border-dashed border-border px-3 py-1 text-xs font-semibold text-text-secondary md:inline-flex">
             Demo preview
             <select
@@ -73,11 +77,12 @@ export function PublicHeader() {
               <option value="admin">Admin</option>
             </select>
           </label>
+          ) : null}
           {signedIn ? (
             <>
               <Link
                 href={routes.notifications}
-                aria-label="Notifications (demo)"
+                aria-label={IS_DEMO ? "Notifications (demo)" : "Notifications"}
                 className="relative flex h-11 w-11 items-center justify-center rounded-full text-text-primary transition-colors hover:bg-surface-raised"
               >
                 <Bell aria-hidden="true" className="h-5 w-5" />
@@ -99,7 +104,7 @@ export function PublicHeader() {
                 </button>
                 {accountOpen ? (
                   <div role="menu" aria-label="Account" className="absolute right-0 top-full z-50 mt-2 w-56 rounded-card border border-border bg-surface p-2 shadow-xl">
-                    <p className="px-3 py-2 text-xs text-text-secondary">Demo identity: {displayName} ({role} preview)</p>
+                    <p className="px-3 py-2 text-xs text-text-secondary">{IS_DEMO ? `Demo identity: ${displayName} (${role} preview)` : displayName}</p>
                     {[
                       ["Your account", routes.account],
                       ["My tickets", routes.tickets],
@@ -115,7 +120,7 @@ export function PublicHeader() {
                       </Link>
                     ))}
                     <button type="button" role="menuitem" onClick={() => { signOut(); setAccountOpen(false); }} className="flex min-h-11 w-full items-center rounded-button px-3 text-left text-sm font-medium text-error hover:bg-surface-raised">
-                      Sign out (demo)
+                      {IS_DEMO ? "Sign out (demo)" : "Sign out"}
                     </button>
                   </div>
                 ) : null}
@@ -183,6 +188,7 @@ export function PublicHeader() {
               </li>
             ) : null}
           </ul>
+          {IS_DEMO ? (
           <label className="mt-3 inline-flex items-center gap-2 rounded-full border border-dashed border-border px-3 py-1 text-xs font-semibold text-text-secondary md:hidden">
             Demo preview
             <select aria-label="Demo role preview (not real sign-in)" value={role} onChange={(event) => setRole(event.target.value as typeof role)} className="min-h-9 bg-transparent font-semibold text-text-primary">
@@ -192,6 +198,7 @@ export function PublicHeader() {
               <option value="admin">Admin</option>
             </select>
           </label>
+          ) : null}
           {signedIn ? (
             <button type="button" onClick={() => { signOut(); setMenuOpen(false); }} className="ml-2 inline-flex min-h-11 items-center rounded-full px-3 text-xs font-semibold text-error">
               Sign out (demo)

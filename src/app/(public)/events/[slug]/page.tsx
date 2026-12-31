@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { IS_DEMO } from "@/services";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,13 +10,23 @@ import { routes } from "@/lib/routes";
 import { DemoBadge } from "@/components/ui/badge";
 import { BackToResults, SaveInlineButton, ShareButton } from "@/components/events/event-actions";
 import { TicketSelector } from "@/components/events/ticket-selector";
+import { EventCard } from "@/components/events/event-card";
+
+// Catalog data is live in API mode; never prerender against the backend.
+export const dynamic = "force-dynamic";
 
 /** Demo catalog slugs are known at build time; unknown slugs 404. API mode revisits this. */
-export const dynamicParams = false;
+// Demo slugs are known at build time; API mode renders new slugs on demand.
+export const dynamicParams = true; // API mode: slugs come from backend; unknown slug 404s in page
 
 export async function generateStaticParams() {
-  const items = await catalogService.listEvents();
-  return items.map((item) => ({ slug: item.slug }));
+  if (!IS_DEMO) return []; // API mode: live backend data, render on demand
+  try {
+    const items = await catalogService.listEvents();
+    return items.map((item) => ({ slug: item.slug }));
+  } catch {
+    return []; // API mode without backend at build: render on demand
+  }
 }
 
 export async function generateMetadata({
@@ -47,6 +58,7 @@ export default async function EventPage({
   const event = await catalogService.getEventBySlug(slug);
   if (!event) notFound();
   const occurrence = event.nextOccurrence;
+  const recommendations = await catalogService.listRecommendations(slug).catch(() => []);
 
   return (
     <section className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
@@ -89,7 +101,7 @@ export default async function EventPage({
           </div>
           <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
             <div>
-              <DemoBadge label="Demo event — fictional" />
+              <DemoBadge label={IS_DEMO ? "Demo event — fictional" : "Test-mode checkout"} />
               <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-text-primary sm:text-5xl">
                 {event.title}
               </h1>
@@ -144,7 +156,7 @@ export default async function EventPage({
                 <ChevronRight aria-hidden="true" className="h-5 w-5" />
               </Link>
               <p className="mt-2 text-sm leading-6 text-text-secondary">
-                {occurrence.venue.address} (fictional demo address — no map link)
+                {occurrence.venue.address}{IS_DEMO ? " (fictional demo address — no map link)" : ""}
               </p>
             </div>
           </div>
@@ -179,6 +191,27 @@ export default async function EventPage({
           </p>
         </div>
       </div>
+
+      {recommendations.length > 0 ? (
+        <section aria-labelledby="recommendations-heading" className="mt-16 border-t border-border pt-10">
+          <h2 id="recommendations-heading" className="font-display text-3xl font-bold text-text-primary">
+            You may also like
+          </h2>
+          <p className="mt-2 text-sm text-text-secondary">
+            Rules-based suggestions (same category / organizer, upcoming) — not AI.
+          </p>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {recommendations.slice(0, 3).map(({ event: rec, reasons }) => (
+              <div key={rec.id} className="space-y-2">
+                <EventCard event={rec} />
+                <p className="text-xs text-text-secondary">
+                  {reasons.map((r) => r.replaceAll("_", " ")).join(" · ")}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </section>
   );
 }

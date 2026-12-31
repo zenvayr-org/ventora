@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { IS_DEMO } from "@/services";
 import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Users } from "lucide-react";
@@ -6,6 +7,9 @@ import { catalogService } from "@/services";
 import { routes } from "@/lib/routes";
 import { DemoBadge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
+
+// Catalog data is live in API mode; never prerender against the backend.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Venues",
@@ -16,13 +20,13 @@ export default async function VenuesPage() {
   const venues = await catalogService.listVenues();
   return (
     <section className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
-      <DemoBadge label="Demo venues — fictional" />
+      <DemoBadge label={IS_DEMO ? "Demo venues — fictional" : "Venues"} />
       <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-text-primary sm:text-5xl">Venues</h1>
       <p aria-live="polite" className="mt-3 text-text-secondary">
-        {venues.length} fictional demo venues. Addresses are invented for the portfolio demo — no map links.
+        {IS_DEMO ? `${venues.length} fictional demo venues. Addresses are invented for the portfolio demo — no map links.` : `${venues.length} venues.`}
       </p>
       {venues.length === 0 ? (
-        <div className="mt-8"><EmptyState title="No venues yet" description="The demo catalog has no venues to show." /></div>
+        <div className="mt-8"><EmptyState title="No venues yet" description={IS_DEMO ? "The demo catalog has no venues to show." : "No venues have been published yet."} /></div>
       ) : (
         <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {venues.map((venue) => (

@@ -5,12 +5,12 @@ import { useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { AdminEventReview, ModerationDecision } from "@/services/contracts";
-import { adminService } from "@/services";
+import { IS_DEMO, adminService } from "@/services";
 import { queryModeration } from "@/lib/admin";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AdminError, AdminLoading, StatusPill, formatAdminDate, lifecycleTone, prettyStatus } from "./admin-shell";
 
-const LIFECYCLES = ["ALL", "PENDING_REVIEW", "PUBLISHED", "DRAFT", "REJECTED", "CANCELLED"];
+const LIFECYCLES = ["ALL", "PENDING_REVIEW", "APPROVED", "PUBLISHED", "DRAFT", "REJECTED", "CANCELLED", "ARCHIVED"];
 
 export function AdminModerationClient() {
   const searchParams = useSearchParams();
@@ -56,7 +56,7 @@ export function AdminModerationClient() {
     try {
       const updated = await adminService.moderate(reviewing.id, decision, reason);
       setRows(updated);
-      setNotice(`Simulated: “${reviewing.title}” ${decision.toLowerCase()} applied to demo state only, with an audit preview entry. Nothing was published or unpublished for real.`);
+      setNotice(IS_DEMO ? `Simulated: “${reviewing.title}” ${decision.toLowerCase()} applied to demo state only, with an audit preview entry. Nothing was published or unpublished for real.` : `“${reviewing.title}”: ${decision.toLowerCase()} applied on the server and recorded in the audit log.`);
       setReviewing(null);
       setDecision(null);
       setReason("");
@@ -83,15 +83,15 @@ export function AdminModerationClient() {
           </select>
         </label>
       </div>
-      <p aria-live="polite" className="text-sm text-text-secondary">{visible.length} event{visible.length === 1 ? "" : "s"} in demo moderation data.</p>
+      <p aria-live="polite" className="text-sm text-text-secondary">{visible.length} event{visible.length === 1 ? "" : "s"} in {IS_DEMO ? "demo moderation data" : "the moderation queue"}.</p>
       {notice ? <p role="status" className="rounded-button border border-accent/50 bg-accent/10 px-4 py-3 text-sm font-medium text-text-primary">{notice}</p> : null}
 
       {visible.length === 0 ? (
-        <EmptyState title="No events match" description="Try clearing the search or lifecycle filter. This is demo moderation data only." />
+        <EmptyState title="No events match" description={IS_DEMO ? "Try clearing the search or lifecycle filter. This is demo moderation data only." : "Try clearing the search or lifecycle filter."} />
       ) : (
         <div className="overflow-x-auto rounded-card border border-border bg-surface">
           <table className="w-full min-w-[760px] text-left text-sm">
-            <caption className="sr-only">Event moderation queue (demo)</caption>
+            <caption className="sr-only">Event moderation queue{IS_DEMO ? " (demo)" : ""}</caption>
             <thead>
               <tr className="border-b border-border text-text-secondary">
                 <th scope="col" className="px-5 py-3 font-semibold">Event</th>
@@ -166,7 +166,7 @@ export function AdminModerationClient() {
             </div>
 
             <fieldset className="mt-6">
-              <legend className="text-sm font-semibold text-text-primary">Moderation decision (simulated)</legend>
+              <legend className="text-sm font-semibold text-text-primary">{IS_DEMO ? "Moderation decision (simulated)" : "Moderation decision"}</legend>
               <div className="mt-3 flex flex-wrap gap-3">
                 {reviewing.lifecycle === "PENDING_REVIEW" ? (
                   <>
@@ -187,7 +187,7 @@ export function AdminModerationClient() {
                   </button>
                 ) : null}
                 {reviewing.lifecycle !== "PENDING_REVIEW" && reviewing.lifecycle !== "PUBLISHED" ? (
-                  <p className="text-sm text-text-secondary">No moderation action is available for a {prettyStatus(reviewing.lifecycle).toLowerCase()} event in this preview.</p>
+                  <p className="text-sm text-text-secondary">No moderation action is available for a {prettyStatus(reviewing.lifecycle).toLowerCase()} event{IS_DEMO ? " in this preview" : ""}.</p>
                 ) : null}
               </div>
             </fieldset>
@@ -200,21 +200,21 @@ export function AdminModerationClient() {
                 <textarea id="moderation-reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={3}
                   aria-invalid={reasonRequired && reason.trim().length < 3}
                   className="mt-2 w-full rounded-button border border-border bg-surface-raised px-3 py-2 text-sm text-text-primary"
-                  placeholder="Recorded in the demo audit preview only" />
+                  placeholder={IS_DEMO ? "Recorded in the demo audit preview only" : "Recorded in the audit log (redacted)"} />
                 {reasonRequired && reason.trim().length < 3 ? (
                   <p role="alert" className="mt-2 text-sm font-medium text-error">A reason of at least 3 characters is required.</p>
                 ) : null}
                 <div className="mt-4 flex flex-wrap gap-3">
                   <button type="button" disabled={busy || (reasonRequired && reason.trim().length < 3)} onClick={applyDecision}
                     className="inline-flex min-h-11 items-center rounded-button bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50">
-                    {busy ? "Applying…" : `Apply simulated ${decision.toLowerCase()}`}
+                    {busy ? "Applying…" : IS_DEMO ? `Apply simulated ${decision.toLowerCase()}` : `Apply ${decision.toLowerCase()}`}
                   </button>
                   <button type="button" onClick={() => setDecision(null)}
                     className="inline-flex min-h-11 items-center rounded-button border border-border px-5 text-sm font-semibold text-text-primary">
                     Cancel
                   </button>
                 </div>
-                <p className="mt-3 text-xs text-text-secondary">Demo only: this updates local preview state and the audit preview. No production publication changes.</p>
+                <p className="mt-3 text-xs text-text-secondary">{IS_DEMO ? "Demo only: this updates local preview state and the audit preview. No production publication changes." : "This changes the server lifecycle and writes a redacted audit entry. Support accounts are read-only."}</p>
               </div>
             ) : null}
           </div>

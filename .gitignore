@@ -7,3 +7,9 @@ design-package/
 next-env.d.ts
 architecture-package/
 ARCHITECTURE_REVIEW.md
+
+# Python backend
+services/api/.venv/
+__pycache__/
+*.pyc
+services/api/.env

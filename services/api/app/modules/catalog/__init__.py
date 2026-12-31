@@ -1,0 +1,1 @@
+"""VENTORA catalog domain module."""

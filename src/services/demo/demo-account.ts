@@ -123,6 +123,24 @@ export function createDemoAccountService(options?: { storage?: DemoStorage; now?
       if (code.trim() !== "123456") throw new Error("That demo code is not correct. Try 123456.");
       return { simulated: true, message: "Demo email verified (simulated). No real address was checked." };
     },
+    async signIn() { return profile(load()); },
+    async register(name) {
+      const state = load();
+      state.profile.displayName = name.trim() || state.profile.displayName;
+      save(state);
+      return { simulated: true, message: "Demo account preview created. No real account or email exists." };
+    },
+    async verifyEmail(token) { return identity.verifyEmailDemo(token); },
+    async resetPassword() { return identity.resetPasswordDemo(); },
+    async signOut() { /* demo role preview is cleared by the session store */ },
+    async me() { return null; },
+    async createOrganization(name, slug) {
+      return {
+        id: `org-demo-${slug}`, slug, name, status: "PENDING" as const,
+        description: "Demo organization preview — not registered on a server.",
+        contactEmail: "organizer@example.com", city: "",
+      };
+    },
   };
 
   const account: AccountService = {

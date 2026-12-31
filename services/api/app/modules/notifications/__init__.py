@@ -1,0 +1,1 @@
+"""VENTORA notifications domain module."""

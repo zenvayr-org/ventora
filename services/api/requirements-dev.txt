@@ -1,0 +1,7 @@
+-r requirements.txt
+pytest==9.2.0
+httpx==0.29.0
+pgserver==0.1.4
+fakeredis==2.42.1
+zxing-cpp==3.2.3
+pillow==13.0.0

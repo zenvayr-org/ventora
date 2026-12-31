@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IS_DEMO } from "@/services";
 import { routes } from "@/lib/routes";
 import { Wordmark } from "@/components/layout/wordmark";
 import { DemoBadge } from "@/components/ui/badge";
@@ -27,7 +28,7 @@ const columns: { heading: string; links: { label: string; href: string }[] }[] =
     links: [
       { label: "Become an organizer", href: routes.becomeOrganizer },
       { label: "Studio overview", href: routes.studio },
-      { label: "Admin console (demo)", href: routes.admin },
+      { label: IS_DEMO ? "Admin console (demo)" : "Admin console", href: routes.admin },
     ],
   },
 ];
@@ -42,7 +43,7 @@ export function Footer() {
             Experience more. Be there. Premium event discovery and ticketing by ZENVAYR.
           </p>
           <div className="mt-4">
-            <DemoBadge label="Portfolio demo — fictional events" />
+            <DemoBadge label={IS_DEMO ? "Portfolio demo — fictional events" : "Test mode — seeded catalog, no real charges"} />
           </div>
         </div>
         {columns.map((column) => (
@@ -67,8 +68,9 @@ export function Footer() {
       </div>
       <div className="border-t border-border/60">
         <p className="mx-auto w-full max-w-[1440px] px-4 py-5 text-xs leading-5 text-text-secondary sm:px-6 lg:px-8">
-          VENTORA is a ZENVAYR portfolio project in development. Events, venues, prices and
-          availability shown here are fictional demo data — no real tickets are sold.
+          {IS_DEMO
+            ? "VENTORA is a ZENVAYR portfolio project in development. Events, venues, prices and availability shown here are fictional demo data — no real tickets are sold."
+            : "VENTORA is a ZENVAYR project in development. Payments run through an isolated test double and email is local capture — no real charges or messages yet."}
         </p>
       </div>
     </footer>

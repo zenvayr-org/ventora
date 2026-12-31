@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Check, Plus, Trash2, Upload } from "lucide-react";
 import { slugify, validateWizardStep, type EventDraftInput } from "@/lib/studio";
 import { routes } from "@/lib/routes";
-import { catalogService, studioService } from "@/services";
+import { IS_DEMO, catalogService, studioService } from "@/services";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { StudioError, StudioLoading, useStudioOrg } from "./studio-shell";
 import { loadDrafts, saveDraft, type StoredDraft } from "./studio-drafts";
@@ -18,7 +18,7 @@ const labelClass = "text-sm font-semibold text-text-primary";
 
 const emptyDraft: EventDraftInput = {
   title: "", slug: "", categoryId: "music", description: "",
-  venueId: "venue-rivermere", layoutVersionId: "layout-rivermere-v1",
+  venueId: IS_DEMO ? "venue-rivermere" : "", layoutVersionId: IS_DEMO ? "layout-rivermere-v1" : "",
   startsAtLocal: "", endsAtLocal: "", timeZone: "America/Los_Angeles",
   salesStartLocal: "", salesEndLocal: "",
   ticketTypes: [{ name: "Standard", kind: "RESERVED", priceDollars: "60", quantity: "120" }],
@@ -50,13 +50,34 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
   const [coverName, setCoverName] = useState<string | undefined>(() => storedDraft?.coverName);
   const [venues, setVenues] = useState<{ id: string; name: string; city: string }[]>([]);
+  const [layouts, setLayouts] = useState<{ id: string; version: number; state: string; seatCount: number }[]>([]);
+  const [busy, setBusy] = useState(false);
   const [categories, setCategories] = useState<{ id: string; label: string }[]>([]);
   const coverInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    catalogService.listVenues().then(setVenues).catch(() => {});
+    const loadVenues = IS_DEMO
+      ? catalogService.listVenues()
+      : studioService.listOrgVenues(orgId).catch(() => catalogService.listVenues());
+    loadVenues.then((list) => {
+      setVenues(list);
+      if (!IS_DEMO && list.length) {
+        setDraft((d) => (d.venueId ? d : { ...d, venueId: list[0].id }));
+      }
+    }).catch(() => {});
     catalogService.listCategories().then(setCategories).catch(() => {});
-  }, []);
+  }, [orgId]);
+
+  useEffect(() => {
+    if (IS_DEMO || !draft.venueId) return;
+    studioService.listLayouts(draft.venueId)
+      .then((list) => {
+        const published = list.filter((l) => l.state === "PUBLISHED");
+        setLayouts(published);
+        setDraft((d) => (d.layoutVersionId ? d : { ...d, layoutVersionId: published[0]?.id ?? "" }));
+      })
+      .catch(() => setLayouts([]));
+  }, [draft.venueId]);
 
   useEffect(() => {
     if (!eventId) return;
@@ -83,7 +104,9 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
             priceDollars: String(t.unitPrice.amountMinor / 100), quantity: "120",
           })) ?? emptyDraft.ticketTypes,
         });
-        if (event.lifecycle === "PUBLISHED" && event.ticketsSold > 0) {
+        if (!IS_DEMO) {
+          setPublishedNote(`Lifecycle: ${event.lifecycle}. Saving here creates a new server draft event; the existing listing is not mutated. Use lifecycle actions on the event page to submit/publish.`);
+        } else if (event.lifecycle === "PUBLISHED" && event.ticketsSold > 0) {
           setPublishedNote(`Published demo event with ${event.ticketsSold} tickets sold: ticket types already sold cannot be deleted or repriced destructively in this preview. Saving creates a local draft copy — the published listing is not changed.`);
         } else if (event.lifecycle !== "DRAFT") {
           setPublishedNote(`Lifecycle: ${event.lifecycle}. Saving here creates a local demo draft; no server state changes.`);
@@ -114,9 +137,22 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
     setDirty(false);
     return stored;
   }
-  function onSaveDraft() {
-    persist("DRAFT");
-    setMessage("Draft saved on this device (demo). Nothing was sent to a server.");
+  async function onSaveDraft() {
+    if (IS_DEMO) {
+      persist("DRAFT");
+      setMessage("Draft saved on this device (demo). Nothing was sent to a server.");
+      return;
+    }
+    if (allErrors.length > 0) { setMessage("Fix the highlighted steps before saving."); return; }
+    setBusy(true);
+    try {
+      const created = await studioService.createEventFromDraft(orgId, draft);
+      setDirty(false);
+      setMessage(`Server draft created (${created.lifecycle}). Opening it…`);
+      setTimeout(() => router.push(routes.studioEvent(created.eventId)), 600);
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Could not create the server draft.");
+    } finally { setBusy(false); }
   }
   function onNext(event: FormEvent) {
     event.preventDefault();
@@ -125,11 +161,24 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
     if (Object.keys(stepErrors).length > 0) return;
     setStep((s) => Math.min(3, s + 1));
   }
-  function onSubmitReview() {
+  async function onSubmitReview() {
     if (allErrors.length > 0) { setMessage("Fix the highlighted steps before submitting for review."); return; }
-    const stored = persist("PENDING_REVIEW");
-    setMessage("Submitted for review (simulated). This is not publishing — an admin would review it in production.");
-    setTimeout(() => router.push(routes.studioEvent(stored.id)), 700);
+    if (IS_DEMO) {
+      const stored = persist("PENDING_REVIEW");
+      setMessage("Submitted for review (simulated). This is not publishing — an admin would review it in production.");
+      setTimeout(() => router.push(routes.studioEvent(stored.id)), 700);
+      return;
+    }
+    setBusy(true);
+    try {
+      const created = await studioService.createEventFromDraft(orgId, draft);
+      const next = await studioService.eventAction(created.eventId, "submit");
+      setDirty(false);
+      setMessage(`Submitted for platform review (${next}). This is not publishing — an admin approves before it can go live.`);
+      setTimeout(() => router.push(routes.studioEvent(created.eventId)), 700);
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Could not submit for review.");
+    } finally { setBusy(false); }
   }
 
   if (!loaded) return <StudioLoading />;
@@ -172,7 +221,7 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
             </div>
             <div className="rounded-card border border-border bg-surface p-6 xl:self-start">
               <h2 className="font-display text-xl font-bold text-text-primary">Event poster</h2>
-              <p className="mt-2 text-sm text-text-secondary">Local preview only — upload signing is a backend contract gap, so the file never leaves this device.</p>
+              <p className="mt-2 text-sm text-text-secondary">{IS_DEMO ? "Local preview only — the file never leaves this device." : "Local preview only — poster upload is not wired yet, so the file never leaves this device."}</p>
               <input ref={coverInput} type="file" accept="image/*" className="sr-only" aria-label="Upload poster (local preview)"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
@@ -191,7 +240,7 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
                 {coverUrl
                   // eslint-disable-next-line @next/next/no-img-element
                   ? <img src={coverUrl} alt="Poster preview (local file)" className="h-full w-full object-cover" />
-                  : <Image src="/images/events/after-hours-live.webp" alt="Demo poster preview" fill sizes="360px" className="object-cover" />}
+                  : <Image src="/images/events/after-hours-live.webp" alt="Poster preview" fill sizes="360px" className="object-cover" />}
               </div>
             </div>
           </div>
@@ -206,8 +255,16 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
             </Field>
             <Field id="layout" label="Venue layout version">
               <select id="layout" value={draft.layoutVersionId} onChange={(e) => update({ layoutVersionId: e.target.value })} className={inputClass}>
-                <option value="layout-rivermere-v1">Rivermere published v1 (A–H × 20)</option>
-                <option value="layout-velvet-room-v1">Velvet Room published v1</option>
+                {IS_DEMO ? (
+                  <>
+                    <option value="layout-rivermere-v1">Rivermere published v1 (A–H × 20)</option>
+                    <option value="layout-velvet-room-v1">Velvet Room published v1</option>
+                  </>
+                ) : layouts.map((layout) => (
+                  <option key={layout.id} value={layout.id}>
+                    Published layout v{layout.version} ({layout.seatCount} seats)
+                  </option>
+                ))}
                 <option value="">General admission (no layout)</option>
               </select>
             </Field>
@@ -274,7 +331,7 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
             <Button type="button" variant="secondary" onClick={() => update({ ticketTypes: [...draft.ticketTypes, { name: "VIP", kind: "RESERVED", priceDollars: "120", quantity: "40" }] })}>
               <Plus aria-hidden="true" className="h-4 w-4" /> Add ticket type
             </Button>
-            <p className="text-sm text-text-secondary">Promo-code administration is an OpenAPI contract gap — not invented here.</p>
+            <p className="text-sm text-text-secondary">{IS_DEMO ? "Promo-code administration is not part of this demo." : "Reserved seats map to ticket types by layout section name (VIP/Standard), else the first reserved type. Promo codes are managed via the API."}</p>
           </div>
         ) : null}
 
@@ -289,7 +346,7 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
                 <p className="font-semibold">Fix before submitting:</p>
                 <ul className="mt-1 list-inside list-disc">{allErrors.map((e) => <li key={e}>{e}</li>)}</ul>
               </div>
-            ) : <p className="text-sm font-medium text-success">All steps validate. Submitting sends this demo draft to “pending review” locally — it does not publish.</p>}
+            ) : <p className="text-sm font-medium text-success">{IS_DEMO ? "All steps validate. Submitting sends this demo draft to “pending review” locally — it does not publish." : "All steps validate. Submitting creates the server event and sends it to platform review — it does not publish."}</p>}
             <dl className="grid gap-4 text-sm sm:grid-cols-2">
               <div><dt className="text-text-secondary">Slug / category</dt><dd className="font-semibold text-text-primary">/{draft.slug} · {draft.categoryId}</dd></div>
               <div><dt className="text-text-secondary">Venue</dt><dd className="font-semibold text-text-primary">{venues.find((v) => v.id === draft.venueId)?.name ?? draft.venueId}</dd></div>
@@ -304,15 +361,15 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {step > 0 ? <Button type="button" variant="secondary" onClick={() => setStep((s) => s - 1)}>Back</Button> : null}
-          <Button type="button" variant="secondary" onClick={onSaveDraft}>Save draft (demo)</Button>
+          <Button type="button" variant="secondary" disabled={busy} onClick={() => void onSaveDraft()}>{IS_DEMO ? "Save draft (demo)" : "Save server draft"}</Button>
           {dirty ? <span className="text-xs font-semibold text-warning">Unsaved changes</span> : null}
           <span className="ml-auto flex gap-3">
             <ButtonLink href={routes.studioEvents} variant="ghost" onClick={(e) => {
-              if (dirty && !window.confirm("Discard unsaved demo changes?")) e.preventDefault();
+              if (dirty && !window.confirm(IS_DEMO ? "Discard unsaved demo changes?" : "Discard unsaved changes?")) e.preventDefault();
             }}>Cancel</ButtonLink>
             {step < 3
               ? <Button type="submit">Continue →</Button>
-              : <Button type="button" onClick={onSubmitReview}>Submit for review (demo)</Button>}
+              : <Button type="button" disabled={busy} onClick={() => void onSubmitReview()}>{IS_DEMO ? "Submit for review (demo)" : "Submit for review"}</Button>}
           </span>
         </div>
       </form>

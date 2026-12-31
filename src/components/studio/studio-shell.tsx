@@ -10,6 +10,7 @@ import type { Organization } from "@/services/contracts";
 import { routes } from "@/lib/routes";
 import { IS_DEMO, studioService } from "@/services";
 import { useDemoSession } from "@/stores/demo-session";
+import { useApiSessionSync } from "@/stores/api-session";
 import { DemoBadge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 
@@ -29,7 +30,12 @@ export function useStudioOrg() {
   const [orgId, setOrgIdState] = useState(() => (typeof window !== "undefined" ? window.localStorage.getItem(ORG_KEY) : null) ?? "org-after-hours-touring");
   useEffect(() => {
     let active = true;
-    studioService.listOrganizations().then((list) => { if (active) setOrgs(list); }).catch(() => {});
+    studioService.listOrganizations().then((list) => {
+      if (!active) return;
+      setOrgs(list);
+      // API mode: default to the signed-in user's first organization.
+      setOrgIdState((current) => (list.some((o) => o.id === current) ? current : (list[0]?.id ?? current)));
+    }).catch(() => {});
     const onOrg = (event: Event) => setOrgIdState((event as CustomEvent<string>).detail);
     window.addEventListener("ventora-studio-org", onOrg);
     return () => { active = false; window.removeEventListener("ventora-studio-org", onOrg); };
@@ -50,6 +56,7 @@ export function StudioShell({
   const setRole = useDemoSession((s) => s.setRole);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { orgs, orgId, setOrgId } = useStudioOrg();
+  useApiSessionSync();
 
   const nav = (
     <nav aria-label="Studio">
@@ -73,10 +80,12 @@ export function StudioShell({
     <div className="mx-auto grid w-full max-w-[1440px] lg:grid-cols-[260px_1fr]">
       <aside className="hidden border-r border-border bg-surface/60 p-4 lg:block lg:min-h-[calc(100vh-4rem)]">
         <p className="px-2 pb-1 font-display text-lg font-bold text-text-primary">VENTORA <span className="text-accent">Studio</span></p>
-        <p className="px-2 pb-4 text-xs text-text-secondary">Organizer workspace (demo)</p>
+        <p className="px-2 pb-4 text-xs text-text-secondary">{IS_DEMO ? "Organizer workspace (demo)" : "Organizer workspace"}</p>
         {nav}
         <p className="mt-6 px-2 text-xs leading-5 text-text-secondary">
-          Role preview is presentation only. Real organizer authorization is enforced server-side in the backend phase.
+          {IS_DEMO
+            ? "Role preview is presentation only. Real organizer authorization is enforced server-side in API mode."
+            : "Organization authorization is enforced server-side on every request."}
         </p>
       </aside>
       <div className="min-w-0 px-4 py-8 sm:px-6 lg:px-8">
@@ -88,13 +97,13 @@ export function StudioShell({
           </button>
           <label className="flex items-center gap-2 text-sm font-semibold text-text-secondary">
             Organization
-            <select aria-label="Organization (demo scope)" value={orgId} onChange={(e) => setOrgId(e.target.value)}
+            <select aria-label={IS_DEMO ? "Organization (demo scope)" : "Organization"} value={orgId} onChange={(e) => setOrgId(e.target.value)}
               className="min-h-11 rounded-button border border-border bg-surface px-3 text-sm font-semibold text-text-primary">
-              {orgs.length === 0 ? <option value={orgId}>After Hours Touring</option> : null}
+              {orgs.length === 0 ? <option value={orgId}>{IS_DEMO ? "After Hours Touring" : "No organization yet"}</option> : null}
               {orgs.map((org) => <option key={org.id} value={org.id}>{org.name}</option>)}
             </select>
           </label>
-          <DemoBadge label={IS_DEMO ? "Demo data — simulated Studio" : "API mode — backend not connected"} />
+          <DemoBadge label={IS_DEMO ? "Demo data — simulated Studio" : "API mode — test payments, local mail capture"} />
           <div className="ml-auto flex flex-wrap gap-3">{actions}</div>
         </div>
         {drawerOpen ? <div className="mt-4 rounded-card border border-border bg-surface p-3 lg:hidden">{nav}</div> : null}
@@ -102,15 +111,25 @@ export function StudioShell({
         {subtitle ? <p className="mt-2 max-w-3xl text-text-secondary">{subtitle}</p> : null}
         {role !== "organizer" && role !== "admin" ? (
           <div role="status" className="mt-6 rounded-card border border-warning/50 bg-warning/10 p-5">
-            <h2 className="font-display text-lg font-bold text-warning">Organizer preview</h2>
+            <h2 className="font-display text-lg font-bold text-warning">{IS_DEMO ? "Organizer preview" : "Organizer sign-in required"}</h2>
             <p className="mt-2 text-sm leading-6 text-text-secondary">
-              You are previewing as <strong className="text-text-primary">{role}</strong>. Studio is shown for
-              demonstration; in production only authorized organization members could open it, enforced by the API.
+              {IS_DEMO ? (
+                <>You are previewing as <strong className="text-text-primary">{role}</strong>. Studio is shown for
+                demonstration; in production only authorized organization members could open it, enforced by the API.</>
+              ) : (
+                <>Studio needs a signed-in organization member. The API enforces organization
+                authorization on every request — sign in, or create an organization from
+                “Become an organizer”.</>
+              )}
             </p>
-            <button type="button" onClick={() => setRole("organizer")}
-              className="mt-4 inline-flex min-h-11 items-center rounded-button bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover">
-              Switch to organizer demo preview
-            </button>
+            {IS_DEMO ? (
+              <button type="button" onClick={() => setRole("organizer")}
+                className="mt-4 inline-flex min-h-11 items-center rounded-button bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover">
+                Switch to organizer demo preview
+              </button>
+            ) : (
+              <ButtonLink href={routes.signIn} className="mt-4">Sign in</ButtonLink>
+            )}
           </div>
         ) : null}
         <div className="mt-8">{children}</div>
@@ -131,7 +150,7 @@ export function StudioError({ message }: { message: string }) {
 
 /** Accessible SVG line/area chart derived from data points. */
 export function SalesChart({ points, formatValue }: { points: { label: string; value: number }[]; formatValue: (v: number) => string }) {
-  if (points.length === 0) return <p className="text-sm text-text-secondary">No paid demo sales in this scope yet.</p>;
+  if (points.length === 0) return <p className="text-sm text-text-secondary">No paid sales in this scope yet.</p>;
   const width = 640; const height = 220; const pad = 36;
   const max = Math.max(...points.map((p) => p.value), 1);
   const x = (i: number) => pad + (points.length === 1 ? (width - pad * 2) / 2 : (i / (points.length - 1)) * (width - pad * 2));

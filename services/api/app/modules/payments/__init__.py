@@ -1,0 +1,1 @@
+"""VENTORA payments domain module."""

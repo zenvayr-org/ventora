@@ -7,19 +7,22 @@ import { CalendarDays, Coins, Download, ScanLine, Ticket } from "lucide-react";
 import type { StudioEventSummary, StudioMetrics } from "@/services/contracts";
 import { formatEventDate, formatMoney } from "@/lib/format";
 import { routes } from "@/lib/routes";
-import { studioService } from "@/services";
+import { IS_DEMO, studioService } from "@/services";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { BarRows, SalesChart, StudioError, StudioLoading, useStudioOrg } from "./studio-shell";
 
-const money = (minor: number) => formatMoney({ amountMinor: Math.round(minor), currency: "USD" });
+const moneyIn = (currency: string) => (minor: number) =>
+  formatMoney({ amountMinor: Math.round(minor), currency });
 
 function MetricCards({ metrics }: { metrics: StudioMetrics }) {
+  const money = moneyIn(metrics.currency);
+  const suffix = IS_DEMO ? " (demo)" : " (test mode)";
   const cards = [
-    { label: "Gross revenue (demo)", value: money(metrics.grossRevenueMinor), icon: Coins, hint: `Net ${money(metrics.netRevenueMinor)} after ${money(metrics.refundedMinor)} refunds` },
-    { label: "Tickets sold (demo)", value: String(metrics.ticketsSold), icon: Ticket, hint: `${metrics.orders} paid demo orders` },
-    { label: "Active events", value: String(metrics.activeEvents), icon: CalendarDays, hint: "With paid demo sales in scope" },
-    { label: "Check-ins", value: metrics.checkIns === null ? "Unavailable" : String(metrics.checkIns), icon: ScanLine, hint: "Events have not started; no live check-in data" },
+    { label: `Gross revenue${suffix}`, value: money(metrics.grossRevenueMinor), icon: Coins, hint: `Net ${money(metrics.netRevenueMinor)} after ${money(metrics.refundedMinor)} refunds · ${metrics.currency} only, never summed across currencies` },
+    { label: `Tickets sold${suffix}`, value: String(metrics.ticketsSold), icon: Ticket, hint: `${metrics.orders} paid orders` },
+    { label: "Active events", value: String(metrics.activeEvents), icon: CalendarDays, hint: IS_DEMO ? "With paid demo sales in scope" : "Published events for this organization" },
+    { label: "Check-ins", value: metrics.checkIns === null ? "Unavailable" : String(metrics.checkIns), icon: ScanLine, hint: IS_DEMO ? "Events have not started; no live check-in data" : "Accepted staff check-ins, exactly once" },
   ];
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -60,7 +63,7 @@ export function StudioOverviewClient() {
         <label className="flex items-center gap-2 text-sm font-semibold text-text-secondary">
           Sales month
           <select aria-label="Sales month" value={month} onChange={(e) => setMonth(e.target.value)} className="min-h-11 rounded-button border border-border bg-surface px-3 text-text-primary">
-            <option value="all">All demo sales</option>
+            <option value="all">{IS_DEMO ? "All demo sales" : "All sales"}</option>
             <option value="2027-01">January 2027</option>
             <option value="2027-02">February 2027</option>
           </select>
@@ -71,23 +74,23 @@ export function StudioOverviewClient() {
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
         <div className="rounded-card border border-border bg-surface p-6">
           <h2 className="font-display text-xl font-bold text-text-primary">Sales</h2>
-          <p className="mb-4 text-xs text-text-secondary">Derived from seeded demo orders by purchase date. No growth badges — there is no prior-period baseline.</p>
-          <SalesChart points={metrics.salesByDay.map((d) => ({ label: d.date.slice(5), value: d.revenueMinor }))} formatValue={money} />
+          <p className="mb-4 text-xs text-text-secondary">{IS_DEMO ? "Derived from seeded demo orders by purchase date. No growth badges — there is no prior-period baseline." : "Derived from actual paid orders by purchase date, per currency. No growth badges — there is no prior-period baseline."}</p>
+          <SalesChart points={metrics.salesByDay.map((d) => ({ label: d.date.slice(5), value: d.revenueMinor }))} formatValue={moneyIn(metrics.currency)} />
         </div>
         <div className="rounded-card border border-border bg-surface p-6">
           <h2 className="font-display text-xl font-bold text-text-primary">Ticket sales by type</h2>
-          <p className="mb-4 text-xs text-text-secondary">Sold in scope (demo). Remaining inventory is server-owned in production.</p>
-          <BarRows rows={metrics.byTicketType.map((t) => ({ label: t.name, value: t.tickets, hint: money(t.revenueMinor) }))} formatValue={(v) => `${v}`} />
+          <p className="mb-4 text-xs text-text-secondary">{IS_DEMO ? "Sold in scope (demo). Remaining inventory is server-owned in production." : "Sold in scope. Remaining inventory is server-owned."}</p>
+          <BarRows rows={metrics.byTicketType.map((t) => ({ label: t.name, value: t.tickets, hint: moneyIn(metrics.currency)(t.revenueMinor) }))} formatValue={(v) => `${v}`} />
         </div>
       </div>
       <div className="rounded-card border border-border bg-surface p-6">
         <h2 className="font-display text-xl font-bold text-text-primary">Upcoming events</h2>
         {upcoming.length === 0
-          ? <p className="mt-3 text-sm text-text-secondary">No published upcoming events for this organization in the demo catalog.</p>
+          ? <p className="mt-3 text-sm text-text-secondary">{IS_DEMO ? "No published upcoming events for this organization in the demo catalog." : "No upcoming events for this organization yet."}</p>
           : (
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-sm">
-                <thead><tr className="text-xs uppercase tracking-wide text-text-secondary"><th scope="col" className="py-2">Event</th><th scope="col" className="py-2">Date</th><th scope="col" className="py-2">Tickets sold (demo)</th><th scope="col" className="py-2">Status</th></tr></thead>
+                <thead><tr className="text-xs uppercase tracking-wide text-text-secondary"><th scope="col" className="py-2">Event</th><th scope="col" className="py-2">Date</th><th scope="col" className="py-2">Tickets sold{IS_DEMO ? " (demo)" : ""}</th><th scope="col" className="py-2">Status</th></tr></thead>
                 <tbody>
                   {upcoming.map((event) => (
                     <tr key={event.id} className="border-t border-border">
@@ -100,7 +103,7 @@ export function StudioOverviewClient() {
                       </td>
                       <td className="py-3 text-text-secondary">{event.nextOccurrence ? formatEventDate(event.nextOccurrence.startsAtUtc, event.nextOccurrence.timeZone) : "—"}</td>
                       <td className="py-3 text-text-primary">{event.ticketsSold}</td>
-                      <td className="py-3"><span className="rounded-full bg-success/15 px-3 py-1 text-xs font-semibold text-success">On sale (demo)</span></td>
+                      <td className="py-3"><span className="rounded-full bg-success/15 px-3 py-1 text-xs font-semibold text-success">{event.lifecycle.replaceAll("_", " ")}{IS_DEMO ? " (demo)" : ""}</span></td>
                     </tr>
                   ))}
                 </tbody>
@@ -140,8 +143,8 @@ export function StudioAnalyticsClient() {
   const reportCsv = useMemo(() => {
     if (!metrics) return "";
     return [
-      "# VENTORA DEMO REPORT — simulated sales, not real revenue",
-      "event,tickets,gross_revenue_usd,refunded_usd",
+      IS_DEMO ? "# VENTORA DEMO REPORT — simulated sales, not real revenue" : `# VENTORA TEST REPORT — test-mode sales in ${metrics.currency}, not real revenue`,
+      `event,tickets,gross_revenue_${metrics.currency.toLowerCase()},refunded_${metrics.currency.toLowerCase()}`,
       ...metrics.byEvent.map((e) => `"${e.title}",${e.tickets},${(e.revenueMinor / 100).toFixed(2)},${(e.refundedMinor / 100).toFixed(2)}`),
       `TOTAL,${metrics.ticketsSold},${(metrics.grossRevenueMinor / 100).toFixed(2)},${(metrics.refundedMinor / 100).toFixed(2)}`,
     ].join("\n");
@@ -161,7 +164,7 @@ export function StudioAnalyticsClient() {
         </label>
         <label className="text-sm font-semibold text-text-secondary">Date range (purchase date)
           <select aria-label="Date range" value={range} onChange={(e) => setRange(e.target.value)} className={`${selectClass} mt-1 block`}>
-            <option value="all">All demo sales</option>
+            <option value="all">{IS_DEMO ? "All demo sales" : "All sales"}</option>
             <option value="jan">Jan 1 – Jan 31, 2027</option>
             <option value="feb">Feb 1 – Feb 28, 2027</option>
           </select>
@@ -170,17 +173,17 @@ export function StudioAnalyticsClient() {
           const blob = new Blob([reportCsv], { type: "text/csv" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
-          a.href = url; a.download = "ventora-demo-report.csv"; a.click();
+          a.href = url; a.download = IS_DEMO ? "ventora-demo-report.csv" : "ventora-test-report.csv"; a.click();
           URL.revokeObjectURL(url);
         }}>
-          <Download aria-hidden="true" className="h-4 w-4" /> Export demo report
+          <Download aria-hidden="true" className="h-4 w-4" /> {IS_DEMO ? "Export demo report" : "Export test report"}
         </Button>
       </div>
       <MetricCards metrics={metrics} />
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
         <div className="rounded-card border border-border bg-surface p-6">
           <h2 className="font-display text-xl font-bold text-text-primary">Ticket sales over time</h2>
-          <p className="mb-4 text-xs text-text-secondary">Tickets per purchase day, derived from demo orders.</p>
+          <p className="mb-4 text-xs text-text-secondary">{IS_DEMO ? "Tickets per purchase day, derived from demo orders." : "Tickets per purchase day, derived from paid orders."}</p>
           <SalesChart points={metrics.salesByDay.map((d) => ({ label: d.date.slice(5), value: d.tickets }))} formatValue={(v) => `${Math.round(v)}`} />
         </div>
         <div className="rounded-card border border-border bg-surface p-6">
@@ -188,7 +191,7 @@ export function StudioAnalyticsClient() {
           <div className="mt-4">
             <BarRows rows={metrics.byTicketType.map((t) => ({
               label: t.name, value: t.tickets,
-              hint: metrics.ticketsSold ? `${((t.tickets / metrics.ticketsSold) * 100).toFixed(1)}% · ${money(t.revenueMinor)}` : money(t.revenueMinor),
+              hint: metrics.ticketsSold ? `${((t.tickets / metrics.ticketsSold) * 100).toFixed(1)}% · ${moneyIn(metrics.currency)(t.revenueMinor)}` : moneyIn(metrics.currency)(t.revenueMinor),
             }))} formatValue={(v) => `${v}`} />
           </div>
         </div>
@@ -197,7 +200,7 @@ export function StudioAnalyticsClient() {
         <div className="rounded-card border border-border bg-surface p-6">
           <h2 className="font-display text-xl font-bold text-text-primary">Conversion</h2>
           <p className="mt-3 text-sm leading-6 text-text-secondary">
-            Unavailable in demo: there are no event-view or booking-start events in the fixture, so no
+            Unavailable: no event-view or booking-start events are collected, so no
             funnel percentages are invented. Paid orders in scope: <strong className="text-text-primary">{metrics.orders}</strong>.
           </p>
         </div>
@@ -212,19 +215,19 @@ export function StudioAnalyticsClient() {
                   {metrics.byEvent.map((e) => (
                     <tr key={e.eventId} className="border-t border-border">
                       <td className="py-3 font-semibold text-text-primary">{e.title}</td>
-                      <td className="py-3">{e.tickets}</td><td className="py-3">{money(e.revenueMinor)}</td><td className="py-3">{money(e.refundedMinor)}</td>
+                      <td className="py-3">{e.tickets}</td><td className="py-3">{moneyIn(metrics.currency)(e.revenueMinor)}</td><td className="py-3">{moneyIn(metrics.currency)(e.refundedMinor)}</td>
                     </tr>
                   ))}
                   <tr className="border-t border-border font-bold text-text-primary">
                     <td className="py-3">Total</td><td className="py-3">{metrics.ticketsSold}</td>
-                    <td className="py-3">{money(metrics.grossRevenueMinor)}</td><td className="py-3">{money(metrics.refundedMinor)}</td>
+                    <td className="py-3">{moneyIn(metrics.currency)(metrics.grossRevenueMinor)}</td><td className="py-3">{moneyIn(metrics.currency)(metrics.refundedMinor)}</td>
                   </tr>
                 </tbody>
               </table>
             )}
         </div>
       </div>
-      {metrics.ticketsSold === 0 ? <EmptyState title="No demo sales in this scope" description="Try All events / All demo sales, or another organization." /> : null}
+      {metrics.ticketsSold === 0 ? <EmptyState title={IS_DEMO ? "No demo sales in this scope" : "No sales in this scope"} description="Try All events / All sales, or another organization." /> : null}
     </div>
   );
 }

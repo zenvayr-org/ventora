@@ -10,7 +10,7 @@ import {
   type InventorySnapshot,
   type Seat,
 } from "@/services/contracts";
-import { bookingService } from "@/services";
+import { IS_DEMO, bookingService } from "@/services";
 import {
   MAX_TICKETS_PER_ORDER,
   lineItemsForQuantities,
@@ -58,7 +58,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
         );
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load demo inventory.");
+      setError(err instanceof Error ? err.message : IS_DEMO ? "Could not load demo inventory." : "Could not load inventory from the API.");
     }
   }, [occurrenceId, preferredTier]);
 
@@ -80,13 +80,43 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
       })
       .catch((err: unknown) => {
         if (active) {
-          setError(err instanceof Error ? err.message : "Could not load demo inventory.");
+          setError(err instanceof Error ? err.message : IS_DEMO ? "Could not load demo inventory." : "Could not load inventory from the API.");
         }
       });
     return () => {
       active = false;
     };
   }, [occurrenceId, preferredTier]);
+
+  // API mode: live inventory over WebSocket; any delta refetches the REST
+  // snapshot (server remains authoritative). Reconnects with backoff.
+  useEffect(() => {
+    if (IS_DEMO) return;
+    let closed = false;
+    let socket: WebSocket | null = null;
+    let retry = 0;
+    let timer: number | undefined;
+    const connect = () => {
+      const base = process.env.NEXT_PUBLIC_VENTORA_WS_URL ?? "ws://localhost:8000";
+      socket = new WebSocket(`${base}/api/v1/ws/occurrences/${occurrenceId}/inventory`);
+      socket.onmessage = () => {
+        retry = 0;
+        bookingService.getInventory(occurrenceId).then(setSnapshot).catch(() => {});
+      };
+      socket.onclose = () => {
+        if (closed) return;
+        retry = Math.min(retry + 1, 5);
+        timer = window.setTimeout(connect, 1000 * 2 ** retry);
+      };
+      socket.onerror = () => socket?.close();
+    };
+    connect();
+    return () => {
+      closed = true;
+      if (timer) window.clearTimeout(timer);
+      socket?.close();
+    };
+  }, [occurrenceId]);
 
   const reserved = (snapshot?.seats.length ?? 0) > 0;
   const selectedSeats = useMemo(
@@ -109,7 +139,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
         next.delete(seat.id);
         setAnnouncement(`Removed Row ${seat.rowLabel} Seat ${seat.seatLabel}.`);
       } else if (next.size >= MAX_TICKETS_PER_ORDER) {
-        setAnnouncement(`Demo orders are limited to ${MAX_TICKETS_PER_ORDER} tickets.`);
+        setAnnouncement(`Orders are limited to ${MAX_TICKETS_PER_ORDER} tickets.`);
         return current;
       } else {
         next.add(seat.id);
@@ -125,11 +155,11 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
       const nextValue = (current[tierId] ?? 0) + delta;
       if (nextValue < 0) return current;
       if (delta > 0 && total >= MAX_TICKETS_PER_ORDER) {
-        setAnnouncement(`Demo orders are limited to ${MAX_TICKETS_PER_ORDER} tickets.`);
+        setAnnouncement(`Orders are limited to ${MAX_TICKETS_PER_ORDER} tickets.`);
         return current;
       }
       if (nextValue > remaining) {
-        setAnnouncement("No more demo tickets remain for that type.");
+        setAnnouncement("No more tickets remain for that type.");
         return current;
       }
       return { ...current, [tierId]: nextValue };
@@ -156,7 +186,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
         setSelectedIds(new Set());
         await load();
       } else {
-        setError(err instanceof Error ? err.message : "Could not create the demo hold.");
+        setError(err instanceof Error ? err.message : IS_DEMO ? "Could not create the demo hold." : "Could not create the hold.");
       }
       setSubmitting(false);
     }
@@ -211,7 +241,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
       {activeHold ? (
         <div role="status" className="mt-6 flex flex-wrap items-center gap-3 rounded-card border border-warning/50 bg-warning/10 px-5 py-4">
           <p className="flex-1 text-sm text-text-primary">
-            You already have an active <strong>demo hold</strong> for this event. Resume checkout
+            You already have an active <strong>{IS_DEMO ? "demo hold" : "server hold"}</strong> for this event. Resume checkout
             before it expires, or release it to choose again. Expiry is never silently renewed.
           </p>
           <Link
@@ -225,7 +255,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
             onClick={() => void releaseActiveHold()}
             className="inline-flex min-h-11 items-center rounded-button border border-border px-4 text-sm font-semibold text-text-primary hover:bg-surface-raised"
           >
-            Release demo hold
+            {IS_DEMO ? "Release demo hold" : "Release hold"}
           </button>
         </div>
       ) : null}
@@ -246,8 +276,9 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
                   General admission
                 </h2>
                 <p className="mt-2 text-sm text-text-secondary">
-                  This demo event has no assigned seats. Choose quantities — remaining counts are
-                  simulated demo inventory.
+                  {IS_DEMO
+                    ? "This demo event has no assigned seats. Choose quantities — remaining counts are simulated demo inventory."
+                    : "This event has no assigned seats. Choose quantities — remaining counts are live server inventory."}
                 </p>
                 <div className="mt-5 space-y-3">
                   {snapshot.occurrence.ticketTypes.map((tier) => {
@@ -261,7 +292,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
                         <div className="flex-1">
                           <p className="font-display font-bold text-text-primary">{tier.name}</p>
                           <p className="text-xs text-text-secondary">
-                            {remaining} remaining (demo) · max {MAX_TICKETS_PER_ORDER} per order
+                            {remaining} remaining{IS_DEMO ? " (demo)" : ""} · max {MAX_TICKETS_PER_ORDER} per order
                           </p>
                         </div>
                         <p className="font-display text-lg font-bold text-text-primary">
@@ -343,11 +374,12 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
               onClick={() => void reserve()}
               className="mt-6 hidden min-h-12 w-full items-center justify-center rounded-button bg-primary px-5 text-base font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 md:flex"
             >
-              {submitting ? "Creating demo hold…" : "Reserve demo hold & continue"}
+              {submitting ? "Creating hold…" : IS_DEMO ? "Reserve demo hold & continue" : "Reserve hold & continue"}
             </button>
             <p className="mt-3 text-center text-xs text-text-secondary">
-              Confirming creates a simulated 8-minute demo hold. No real seats are reserved and no
-              payment is taken.
+              {IS_DEMO
+                ? "Confirming creates a simulated 8-minute demo hold. No real seats are reserved and no payment is taken."
+                : "Confirming creates a real 8-minute server hold. Payment uses the test double until a genuine provider is verified."}
             </p>
           </aside>
         </div>
@@ -359,7 +391,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
           <div className="flex items-center gap-3">
             <p className="flex-1 text-sm">
               <span className="block text-text-secondary">
-                {ticketCount} {ticketCount === 1 ? "ticket" : "tickets"} (demo)
+                {ticketCount} {ticketCount === 1 ? "ticket" : "tickets"}{IS_DEMO ? " (demo)" : ""}
               </span>
               <span className="font-display text-lg font-bold text-text-primary">
                 {formatMoney({ amountMinor: quote.totalMinor, currency: quote.currency })}
@@ -371,7 +403,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
               onClick={() => void reserve()}
               className="min-h-12 flex-1 rounded-button bg-primary px-4 text-base font-semibold text-white hover:bg-primary-hover disabled:opacity-50"
             >
-              {submitting ? "Creating hold…" : "Reserve demo hold"}
+              {submitting ? "Creating hold…" : IS_DEMO ? "Reserve demo hold" : "Reserve hold"}
             </button>
           </div>
         </div>

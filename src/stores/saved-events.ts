@@ -6,10 +6,14 @@ import { persist } from "zustand/middleware";
 interface SavedEventsState {
   savedIds: string[];
   toggle: (eventId: string) => void;
+  setSavedIds: (ids: string[]) => void;
   isSaved: (eventId: string) => boolean;
 }
 
-/** Client-only saved events, persisted locally. Real accounts arrive with the backend. */
+/**
+ * Saved events. Demo mode: localStorage only. API mode: the store mirrors
+ * server favorites (loaded by the save buttons); the server is authoritative.
+ */
 export const useSavedEvents = create<SavedEventsState>()(
   persist(
     (set, get) => ({
@@ -20,6 +24,7 @@ export const useSavedEvents = create<SavedEventsState>()(
             ? state.savedIds.filter((id) => id !== eventId)
             : [...state.savedIds, eventId],
         })),
+      setSavedIds: (ids) => set({ savedIds: ids }),
       isSaved: (eventId) => get().savedIds.includes(eventId),
     }),
     { name: "ventora-saved-events" },

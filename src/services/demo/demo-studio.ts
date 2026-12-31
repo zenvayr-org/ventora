@@ -99,6 +99,38 @@ export function createDemoStudioService(options?: { storage?: DemoStorage }): St
     async listAttendees(occurrenceId) {
       return attendeesFromOrders(allOrders(), catalog, occurrenceId);
     },
+    async createEventFromDraft() {
+      throw new Error("Demo mode saves drafts on this device only; API mode creates the server event.");
+    },
+    async eventAction() {
+      throw new Error("Demo lifecycle is simulated locally; API mode calls the server.");
+    },
+    async listMembers() {
+      return [
+        { userId: "demo-owner", email: "elara@example.com", displayName: "Elara Demo", role: "OWNER", status: "ACTIVE", simulated: true },
+        { userId: "demo-manager", email: "alex.morgan@example.com", displayName: "Alex Morgan", role: "MANAGER", status: "ACTIVE", simulated: true },
+      ];
+    },
+    async inviteMember() { return { delivery: "demo_only_no_email_sent" }; },
+    async updateOrganization(organizationId, name) {
+      const org = demoOrganizers.find((o) => o.id === organizationId) ?? demoOrganizers[0];
+      return { ...org, name };
+    },
+    async listOrgVenues() { return demoVenues; },
+    async createVenue(_organizationId, input) {
+      return {
+        id: `venue-demo-${input.slug}`, slug: input.slug, name: input.name,
+        city: input.city, address: input.address, countryCode: input.countryCode,
+        timeZone: input.timeZone, description: "Demo venue preview.",
+        capacityLabel: "Capacity not set (demo)", accessibilityNotes: [],
+      };
+    },
+    async saveLayoutDraft() {
+      throw new Error("Demo layout versions save on this device only; API mode creates a server layout version.");
+    },
+    async listLayouts() {
+      return [{ id: "layout-rivermere-v1", version: 1, state: "PUBLISHED", seatCount: 160 }];
+    },
     async listOccurrences(organizationId) {
       return demoOccurrences
         .map((occurrence) => {

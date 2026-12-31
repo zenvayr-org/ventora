@@ -1,0 +1,1 @@
+"""VENTORA organizations domain module."""

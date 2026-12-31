@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { IS_DEMO } from "@/services";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Mail, MapPin } from "lucide-react";
@@ -8,12 +9,21 @@ import { DemoBadge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { EventCard } from "@/components/events/event-card";
 
+// Catalog data is live in API mode; never prerender against the backend.
+export const dynamic = "force-dynamic";
+
 /** Demo catalog slugs are known at build time; unknown slugs 404. API mode revisits this. */
-export const dynamicParams = false;
+// Demo slugs are known at build time; API mode renders new slugs on demand.
+export const dynamicParams = true; // API mode: slugs come from backend; unknown slug 404s in page
 
 export async function generateStaticParams() {
-  const events = await catalogService.listEvents();
-  return [...new Set(events.map((e) => e.organizer.slug))].map((slug) => ({ slug }));
+  if (!IS_DEMO) return []; // API mode: live backend data, render on demand
+  try {
+    const events = await catalogService.listEvents();
+    return [...new Set(events.map((e) => e.organizer.slug))].map((slug) => ({ slug }));
+  } catch {
+    return []; // API mode without backend at build: render on demand
+  }
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -37,7 +47,7 @@ export default async function OrganizerPage({ params }: { params: Promise<{ slug
           {organizer.name.charAt(0)}
         </span>
         <div>
-          <DemoBadge label="Demo organizer — fictional" />
+          <DemoBadge label={IS_DEMO ? "Demo organizer — fictional" : "Organizer"} />
           <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-text-primary">{organizer.name}</h1>
           <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-text-secondary">
             <span className="flex items-center gap-2"><MapPin aria-hidden="true" className="h-4 w-4 text-accent" />{organizer.city}</span>
@@ -52,7 +62,7 @@ export default async function OrganizerPage({ params }: { params: Promise<{ slug
           {organizer.events.map((event) => <EventCard key={event.id} event={event} />)}
         </div>
       ) : (
-        <div className="mt-6"><EmptyState title="No demo events yet" description="This fictional organizer has no events in the demo catalog." /></div>
+        <div className="mt-6"><EmptyState title={IS_DEMO ? "No demo events yet" : "No events yet"} description={IS_DEMO ? "This fictional organizer has no events in the demo catalog." : "This organizer has no published events yet."} /></div>
       )}
     </section>
   );

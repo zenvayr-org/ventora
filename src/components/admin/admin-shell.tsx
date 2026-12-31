@@ -10,6 +10,7 @@ import { useState, type ReactNode } from "react";
 import { routes } from "@/lib/routes";
 import { IS_DEMO } from "@/services";
 import { useDemoSession } from "@/stores/demo-session";
+import { useApiSessionSync } from "@/stores/api-session";
 import { DemoBadge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 
@@ -34,6 +35,7 @@ export function AdminShell({ title, subtitle, children }: { title: string; subti
   const role = useDemoSession((s) => s.role);
   const setRole = useDemoSession((s) => s.setRole);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  useApiSessionSync();
 
   const nav = (
     <nav aria-label="Admin">
@@ -62,8 +64,9 @@ export function AdminShell({ title, subtitle, children }: { title: string; subti
         </p>
         {nav}
         <p className="mt-6 px-2 text-xs leading-5 text-text-secondary">
-          Platform scope, separate from organizer Studio. Demo role preview is presentation only —
-          real admin permission is verified server-side in the backend phase.
+          {IS_DEMO
+            ? "Platform scope, separate from organizer Studio. Demo role preview is presentation only — real admin permission is verified server-side in API mode."
+            : "Platform scope, separate from organizer Studio. Admin permission is verified server-side on every request; there is no impersonation."}
         </p>
       </aside>
       <div className="min-w-0 px-4 py-8 sm:px-6 lg:px-8">
@@ -75,9 +78,9 @@ export function AdminShell({ title, subtitle, children }: { title: string; subti
           </button>
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-text-secondary">
             <FlaskConical aria-hidden="true" className="h-3.5 w-3.5" />
-            {IS_DEMO ? "Demo environment — simulated admin data" : "API mode — backend not connected"}
+            {IS_DEMO ? "Demo environment — simulated admin data" : "API mode — test payments, local mail capture"}
           </span>
-          <DemoBadge label="No real publication, refund or user action" />
+          {IS_DEMO ? <DemoBadge label="No real publication, refund or user action" /> : null}
         </div>
         {drawerOpen ? <div className="mt-4 rounded-card border border-border bg-surface p-3 lg:hidden">{nav}</div> : null}
         <h1 className="mt-6 font-display text-4xl font-bold tracking-tight text-text-primary">{title}</h1>
@@ -85,17 +88,26 @@ export function AdminShell({ title, subtitle, children }: { title: string; subti
         {role !== "admin" ? (
           <div role="status" className="mt-8 rounded-card border border-warning/50 bg-warning/10 p-6">
             <h2 className="flex items-center gap-2 font-display text-xl font-bold text-warning">
-              <ShieldCheck aria-hidden="true" className="h-5 w-5" /> Admin preview required
+              <ShieldCheck aria-hidden="true" className="h-5 w-5" /> {IS_DEMO ? "Admin preview required" : "Platform admin sign-in required"}
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-text-secondary">
-              You are previewing as <strong className="text-text-primary">{role}</strong>. Admin data is hidden
-              until you switch to the explicit admin demo preview. This switch is presentation only and grants
-              no real permission — production admin access is authorized by the API, never by the browser.
+              {IS_DEMO ? (
+                <>You are previewing as <strong className="text-text-primary">{role}</strong>. Admin data is hidden
+                until you switch to the explicit admin demo preview. This switch is presentation only and grants
+                no real permission — production admin access is authorized by the API, never by the browser.</>
+              ) : (
+                <>Admin data needs a signed-in platform admin (support accounts are read-only).
+                Authorization is enforced by the API on every request, never by the browser.</>
+              )}
             </p>
-            <button type="button" onClick={() => setRole("admin")}
-              className="mt-5 inline-flex min-h-11 items-center rounded-button bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover">
-              Switch to admin demo preview
-            </button>
+            {IS_DEMO ? (
+              <button type="button" onClick={() => setRole("admin")}
+                className="mt-5 inline-flex min-h-11 items-center rounded-button bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover">
+                Switch to admin demo preview
+              </button>
+            ) : (
+              <ButtonLink href={routes.signIn} className="mt-5">Sign in</ButtonLink>
+            )}
           </div>
         ) : (
           <div className="mt-8">{children}</div>

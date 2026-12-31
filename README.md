@@ -3,10 +3,49 @@
 Premium event discovery and ticketing platform — ZENVAYR's flagship portfolio project.
 "Experience more. Be there."
 
-> **Demo honesty:** this is a frontend-only portfolio build. All events, venues, prices,
-> dates and availability are fictional demo data from one typed fixture. No real tickets
-> are sold, no real payment, reservation, authentication or email exists yet, and any
-> QR shown in later milestones is a labelled placeholder, not valid for entry.
+> **Demo honesty:** the deployed site is the demo frontend — fictional data,
+> labelled simulations, placeholder QR not valid for entry, no real tickets,
+> payment, reservation, authentication or email. Backend Phases 5.1–5.9
+> (FastAPI + PostgreSQL in `services/api/`) are complete **locally only** and
+> not deployed: real auth/holds/orders/tickets/check-in against a seeded
+> fictional catalog, but payments use an isolated **test double** and
+> email/push are **local capture only** — genuine payment/email remain
+> unverified. See `docs/BACKEND_FINAL_HANDOFF.md` (5.9 verification evidence,
+> limitations, deployment prerequisites) and `docs/INTEGRATION_MATRIX_5.8.md`.
+
+## Run locally
+
+Demo mode (default, no backend):
+```bash
+npm install
+npm run dev            # http://localhost:3000
+```
+
+API mode (real local backend, test payments + local mail capture):
+```bash
+# terminal 1 — backend (needs local PostgreSQL; see services/api/README.md)
+cd services/api
+cp .env.example .env   # set VENTORA_DATABASE_URL
+.venv/bin/alembic upgrade head
+.venv/bin/python -m app.seed
+VENTORA_MAIL_CAPTURE_FILE=/tmp/ventora-mail-capture.jsonl \
+  .venv/bin/uvicorn app.main:app --port 8000  # dev tokens land in capture file
+.venv/bin/python -m app.worker   # optional: outbox worker (local capture)
+
+# terminal 2 — frontend in API mode
+NEXT_PUBLIC_VENTORA_MODE=api \
+VENTORA_API_URL=http://localhost:8000 \
+NEXT_PUBLIC_VENTORA_WS_URL=ws://localhost:8000 \
+npm run dev
+```
+Browser API calls go same-origin through the BFF proxy `/api/ventora/*`
+so session/CSRF cookies work. API failures surface as explicit
+`API_UNAVAILABLE` — never a silent demo fallback.
+
+Tests: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`;
+backend: `cd services/api && .venv/bin/python -m pytest`
+(disposable embedded PostgreSQL). Regenerate OpenAPI types after backend
+route changes: `cd services/api && .venv/bin/python scripts/dump_openapi.py`.
 
 ## Status
 

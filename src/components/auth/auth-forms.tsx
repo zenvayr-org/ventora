@@ -9,6 +9,7 @@ import { safeReturnTo, validateAuthForm, validateVerifyCode } from "@/lib/accoun
 import { routes } from "@/lib/routes";
 import { IS_DEMO, identityService } from "@/services";
 import { useDemoSession } from "@/stores/demo-session";
+import { roleFromProfile } from "@/stores/api-session";
 import { DemoBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -29,7 +30,7 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
       </div>
       <div className="flex items-center justify-center px-4 py-12 sm:px-6">
         <div className="w-full max-w-md">
-          <DemoBadge label={IS_DEMO ? "Demo identity — not real authentication" : "API mode — backend not connected"} />
+          <DemoBadge label={IS_DEMO ? "Demo identity — not real authentication" : "API mode — real session; mail is local capture in dev"} />
           <h1 className="mt-5 font-display text-4xl font-bold tracking-tight text-text-primary">{title}</h1>
           <div className="mt-8">{children}</div>
         </div>
@@ -104,9 +105,16 @@ export function SignInForm() {
   const expired = params.get("expired") === "1";
   const returnTo = safeReturnTo(params.get("returnTo"));
 
+  const setRole = useDemoSession((s) => s.setRole);
   async function finish() {
-    const profile = await identityService.signInDemo(email || "elara@example.com");
-    signInDemo(profile.displayName);
+    if (IS_DEMO) {
+      const profile = await identityService.signInDemo(email || "elara@example.com");
+      signInDemo(profile.displayName);
+    } else {
+      const profile = await identityService.signIn(email, password);
+      signInDemo(profile.displayName);
+      setRole(roleFromProfile(profile));
+    }
     router.push(returnTo);
   }
   async function onSubmit(event: FormEvent) {
@@ -116,15 +124,15 @@ export function SignInForm() {
     if (!result.valid) return;
     setBusy(true); setFormError(null);
     try {
-      setPassword(""); // discarded — never stored or sent in demo mode
       await finish();
+      setPassword("");
     } catch (error) {
       setFormError(error instanceof Error ? error.message : "Sign-in unavailable.");
     } finally { setBusy(false); }
   }
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">
-      {expired ? <Notice tone="error">Your demo session expired. Sign in again to continue — this preview never held a real session.</Notice> : null}
+      {expired ? <Notice tone="error">{IS_DEMO ? "Your demo session expired. Sign in again to continue — this preview never held a real session." : "Your session expired. Sign in again to continue."}</Notice> : null}
       {formError ? <Notice tone="error">{formError}</Notice> : null}
       <Field id="email" label="Email" error={errors.email}>
         <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} className={inputClass} />
@@ -132,17 +140,19 @@ export function SignInForm() {
       <Field id="password" label="Password" error={errors.password}>
         <PasswordInput id="password" value={password} onChange={setPassword} error={errors.password} autoComplete="current-password" />
       </Field>
-      <p className="text-sm text-text-secondary">Demo mode: the password is validated for shape only, then discarded. It is never stored or sent anywhere.</p>
+      {IS_DEMO ? <p className="text-sm text-text-secondary">Demo mode: the password is validated for shape only, then discarded. It is never stored or sent anywhere.</p> : null}
       <div className="text-right">
         <Link href={routes.forgotPassword} className="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline">Forgot password?</Link>
       </div>
       <Button type="submit" disabled={busy} className="w-full">
         {busy ? <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" /> : null}
-        {busy ? "Signing in…" : "Sign in (demo)"}
+        {busy ? "Signing in…" : IS_DEMO ? "Sign in (demo)" : "Sign in"}
       </Button>
-      <Button type="button" variant="secondary" disabled={busy} className="w-full" onClick={async () => { setBusy(true); try { await finish(); } catch (e) { setFormError(e instanceof Error ? e.message : "Unavailable."); } finally { setBusy(false); } }}>
-        Continue as demo customer (Elara Demo)
-      </Button>
+      {IS_DEMO ? (
+        <Button type="button" variant="secondary" disabled={busy} className="w-full" onClick={async () => { setBusy(true); try { await finish(); } catch (e) { setFormError(e instanceof Error ? e.message : "Unavailable."); } finally { setBusy(false); } }}>
+          Continue as demo customer (Elara Demo)
+        </Button>
+      ) : null}
       <p className="text-center text-sm text-text-secondary">
         New to VENTORA? <Link href={routes.createAccount} className="font-semibold text-accent underline">Create an account</Link>
       </p>
@@ -171,9 +181,13 @@ export function RegisterForm() {
     if (!result.valid) return;
     setBusy(true); setFormError(null);
     try {
+      if (IS_DEMO) {
+        const profile = await identityService.registerDemo(name, email);
+        signInDemo(profile.displayName);
+      } else {
+        await identityService.register(name, email, password);
+      }
       setPassword(""); setConfirm("");
-      const profile = await identityService.registerDemo(name, email);
-      signInDemo(profile.displayName);
       router.push(`${routes.verifyEmail}?returnTo=${encodeURIComponent(returnTo)}`);
     } catch (error) {
       setFormError(error instanceof Error ? error.message : "Registration unavailable.");
@@ -197,13 +211,13 @@ export function RegisterForm() {
       <div>
         <label className="flex min-h-11 items-start gap-3 text-sm text-text-secondary">
           <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-1 h-5 w-5 accent-[#8055ff]" />
-          I understand this is a demo account preview — no real account, email or password is created or stored.
+          {IS_DEMO ? "I understand this is a demo account preview — no real account, email or password is created or stored." : "I agree to the terms. A verification token will be queued (local capture in dev — no real email provider yet)."}
         </label>
         {errors.terms ? <p role="alert" className="text-sm font-medium text-error">{errors.terms}</p> : null}
       </div>
       <Button type="submit" disabled={busy} className="w-full">
         {busy ? <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" /> : null}
-        {busy ? "Creating demo account…" : "Create demo account"}
+        {busy ? "Creating account…" : IS_DEMO ? "Create demo account" : "Create account"}
       </Button>
       <p className="text-center text-sm text-text-secondary">
         Already have an account? <Link href={routes.signIn} className="font-semibold text-accent underline">Sign in</Link>
@@ -232,18 +246,20 @@ export function ForgotPasswordForm() {
   }
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">
-      <p className="text-sm leading-6 text-text-secondary">Enter your email and we will explain the reset step. Demo mode never sends email.</p>
-      {message ? <Notice tone="success">{message} <Link href={routes.resetPassword} className="font-semibold underline">Open demo reset form</Link></Notice> : null}
+      <p className="text-sm leading-6 text-text-secondary">{IS_DEMO ? "Enter your email and we will explain the reset step. Demo mode never sends email." : "Enter your email. If an account exists, a reset token is queued (local capture in dev)."}</p>
+      {message ? <Notice tone="success">{message} <Link href={routes.resetPassword} className="font-semibold underline">{IS_DEMO ? "Open demo reset form" : "Open reset form"}</Link></Notice> : null}
       <Field id="email" label="Email" error={errors.email}>
         <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" className={inputClass} />
       </Field>
-      <Button type="submit" disabled={busy} className="w-full">{busy ? "Checking…" : "Request reset (demo)"}</Button>
+      <Button type="submit" disabled={busy} className="w-full">{busy ? "Checking…" : IS_DEMO ? "Request reset (demo)" : "Request reset"}</Button>
       <p className="text-center text-sm"><Link href={routes.signIn} className="font-semibold text-accent underline">Back to sign in</Link></p>
     </form>
   );
 }
 
 export function ResetPasswordForm() {
+  const params = useSearchParams();
+  const [token, setToken] = useState(() => params.get("token") ?? "");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -253,9 +269,11 @@ export function ResetPasswordForm() {
     const result = validateAuthForm("reset", { email: "", password, confirmPassword: confirm });
     setErrors(result.errors);
     if (!result.valid) return;
-    setPassword(""); setConfirm("");
     try {
-      const response = await identityService.resetPasswordDemo();
+      const response = IS_DEMO
+        ? await identityService.resetPasswordDemo()
+        : await identityService.resetPassword(token.trim(), password);
+      setPassword(""); setConfirm("");
       setMessage(response.message);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unavailable.");
@@ -264,13 +282,18 @@ export function ResetPasswordForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">
       {message ? <Notice tone="success">{message} <Link href={routes.signIn} className="font-semibold underline">Sign in</Link></Notice> : null}
+      {!IS_DEMO ? (
+        <Field id="token" label="Reset token">
+          <input id="token" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="one-time-code" placeholder="Token from your email (local capture in dev)" className={inputClass} />
+        </Field>
+      ) : null}
       <Field id="password" label="New password" error={errors.password}>
         <PasswordInput id="password" value={password} onChange={setPassword} error={errors.password} autoComplete="new-password" />
       </Field>
       <Field id="confirm-password" label="Confirm new password" error={errors.confirmPassword}>
         <PasswordInput id="confirm-password" value={confirm} onChange={setConfirm} error={errors.confirmPassword} autoComplete="new-password" />
       </Field>
-      <Button type="submit" className="w-full">Reset password (demo)</Button>
+      <Button type="submit" className="w-full">{IS_DEMO ? "Reset password (demo)" : "Reset password"}</Button>
     </form>
   );
 }
@@ -278,17 +301,24 @@ export function ResetPasswordForm() {
 export function VerifyEmailForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(() => params.get("token") ?? "");
   const [error, setError] = useState<string | undefined>();
   const [message, setMessage] = useState<string | null>(null);
   const returnTo = safeReturnTo(params.get("returnTo"));
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    const codeError = validateVerifyCode(code);
-    setError(codeError);
-    if (codeError) return;
+    if (IS_DEMO) {
+      const codeError = validateVerifyCode(code);
+      setError(codeError);
+      if (codeError) return;
+    } else if (!code.trim()) {
+      setError("Enter the verification token.");
+      return;
+    }
     try {
-      const response = await identityService.verifyEmailDemo(code);
+      const response = IS_DEMO
+        ? await identityService.verifyEmailDemo(code)
+        : await identityService.verifyEmail(code.trim());
       setMessage(response.message);
       setTimeout(() => router.push(returnTo), 600);
     } catch (e) {
@@ -297,15 +327,21 @@ export function VerifyEmailForm() {
   }
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">
-      <p className="text-sm leading-6 text-text-secondary">Demo verification code: <strong className="text-text-primary">123456</strong>. No email was sent; email verification is an OpenAPI contract gap for the backend phase.</p>
+      {IS_DEMO ? (
+        <p className="text-sm leading-6 text-text-secondary">Demo verification code: <strong className="text-text-primary">123456</strong>. No email was sent in demo mode.</p>
+      ) : (
+        <p className="text-sm leading-6 text-text-secondary">Enter the verification token queued for your email. In local dev it is captured by the backend instead of sent — no real email provider is configured yet.</p>
+      )}
       {message ? <Notice tone="success">{message}</Notice> : null}
-      <Field id="code" label="6-digit code" error={error}>
-        <input id="code" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="123456" aria-invalid={Boolean(error)} className={`${inputClass} tracking-[0.4em]`} />
+      <Field id="code" label={IS_DEMO ? "6-digit code" : "Verification token"} error={error}>
+        <input id="code" inputMode={IS_DEMO ? "numeric" : "text"} autoComplete="one-time-code" value={code} onChange={(e) => setCode(IS_DEMO ? e.target.value.replace(/\D/g, "").slice(0, 6) : e.target.value)} placeholder={IS_DEMO ? "123456" : "Token"} aria-invalid={Boolean(error)} className={IS_DEMO ? `${inputClass} tracking-[0.4em]` : inputClass} />
       </Field>
-      <Button type="submit" className="w-full">Verify (demo)</Button>
-      <button type="button" onClick={() => setMessage("Demo mode: no code was resent because no email system exists yet.")} className="min-h-11 w-full text-sm font-semibold text-accent underline">
-        Resend code
-      </button>
+      <Button type="submit" className="w-full">{IS_DEMO ? "Verify (demo)" : "Verify email"}</Button>
+      {IS_DEMO ? (
+        <button type="button" onClick={() => setMessage("Demo mode: no code was resent because no email system exists yet.")} className="min-h-11 w-full text-sm font-semibold text-accent underline">
+          Resend code
+        </button>
+      ) : null}
     </form>
   );
 }

@@ -18,15 +18,15 @@ test("auth validation: sign-in/register/forgot/reset shapes", () => {
   assert.equal(validateAuthForm("sign-in", { email: "elara@example.com", password: "x" }).valid, true);
   assert.equal(validateAuthForm("sign-in", { email: "nope", password: "" }).valid, false);
   const reg = validateAuthForm("register", {
-    name: "Elara Demo", email: "elara@example.com", password: "ventora1",
-    confirmPassword: "ventora1", acceptTerms: true,
+    name: "Elara Demo", email: "elara@example.com", password: "ventora-demo1",
+    confirmPassword: "ventora-demo1", acceptTerms: true,
   });
   assert.equal(reg.valid, true);
   assert.equal(validateAuthForm("register", {
     name: "E", email: "bad", password: "short", confirmPassword: "no", acceptTerms: false,
   }).valid, false);
   assert.equal(validateAuthForm("forgot", { email: "elara@example.com" }).valid, true);
-  assert.equal(validateAuthForm("reset", { email: "", password: "ventora1", confirmPassword: "ventora1" }).valid, true);
+  assert.equal(validateAuthForm("reset", { email: "", password: "ventora-demo1", confirmPassword: "ventora-demo1" }).valid, true);
   assert.equal(validateVerifyCode("123456"), undefined);
   assert.ok(validateVerifyCode("123"));
 });

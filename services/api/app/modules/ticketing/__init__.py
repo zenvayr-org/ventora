@@ -1,0 +1,1 @@
+"""VENTORA ticketing domain module."""

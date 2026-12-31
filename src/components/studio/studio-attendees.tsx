@@ -7,7 +7,7 @@ import type { Attendee, ResolvedOccurrence } from "@/services/contracts";
 import { attendeesCsv, queryAttendees, type AttendeeQuery } from "@/lib/studio";
 import { formatEventDate, formatEventTime, formatMoney } from "@/lib/format";
 import { routes } from "@/lib/routes";
-import { studioService } from "@/services";
+import { IS_DEMO, studioService } from "@/services";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StudioError, StudioLoading, useStudioOrg } from "./studio-shell";
@@ -33,11 +33,11 @@ export function StudioAttendeesClient({ occurrenceId }: { occurrenceId: string }
   }, [orgId]);
   useEffect(() => {
     let active = true;
-    studioService.listAttendees(occurrenceId)
+    studioService.listAttendees(occurrenceId, orgId)
       .then((rows) => { if (active) { setAttendees(rows); setError(null); } })
       .catch((err) => { if (active) setError(err instanceof Error ? err.message : "Could not load attendees."); });
     return () => { active = false; };
-  }, [occurrenceId]);
+  }, [occurrenceId, orgId]);
 
   const result = useMemo(
     () => queryAttendees(attendees ?? [], { search, status, ticketType, sort, page, pageSize: 8 }),
@@ -47,6 +47,7 @@ export function StudioAttendeesClient({ occurrenceId }: { occurrenceId: string }
   const sold = (attendees ?? []).filter((a) => a.orderStatus === "PAID").length;
   const refunded = (attendees ?? []).filter((a) => a.checkInStatus === "REFUNDED").length;
   const pending = (attendees ?? []).filter((a) => a.checkInStatus === "NOT_CHECKED_IN").length;
+  const checkedIn = (attendees ?? []).filter((a) => a.checkInStatus === "CHECKED_IN").length;
   const current = occurrences.find((o) => o.occurrence.id === occurrenceId);
 
   if (error) return <StudioError message={error} />;
@@ -69,27 +70,35 @@ export function StudioAttendeesClient({ occurrenceId }: { occurrenceId: string }
           <Button type="button" variant="secondary" onClick={() => setScannerNote((v) => !v)}>
             <ScanLine aria-hidden="true" className="h-4 w-4" /> Staff scanner
           </Button>
-          <Button type="button" onClick={() => {
-            const blob = new Blob([attendeesCsv(result.rows.length ? attendees : attendees)], { type: "text/csv" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url; a.download = "ventora-demo-attendees.csv"; a.click();
-            URL.revokeObjectURL(url);
-          }}>
-            <Download aria-hidden="true" className="h-4 w-4" /> Export demo CSV
-          </Button>
+          {IS_DEMO ? (
+            <Button type="button" onClick={() => {
+              const blob = new Blob([attendeesCsv(attendees)], { type: "text/csv" });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url; a.download = "ventora-demo-attendees.csv"; a.click();
+              URL.revokeObjectURL(url);
+            }}>
+              <Download aria-hidden="true" className="h-4 w-4" /> Export demo CSV
+            </Button>
+          ) : (
+            <a href={`/api/ventora/organizations/${orgId}/attendees.csv?occurrence_id=${occurrenceId}`}
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-button bg-primary px-5 font-semibold text-white hover:bg-primary-hover">
+              <Download aria-hidden="true" className="h-4 w-4" /> Export CSV
+            </a>
+          )}
         </span>
       </div>
       {scannerNote ? (
         <div role="status" className="rounded-button border border-warning/50 bg-warning/10 px-4 py-3 text-sm font-medium text-warning">
-          Staff check-in is a future mobile staff mode with server-validated signed credentials. This web preview
-          does not scan or validate tickets, and demo QR placeholders are not valid for entry.
+          {IS_DEMO
+            ? "Staff check-in is a future mobile staff mode with server-validated signed credentials. This web preview does not scan or validate tickets, and demo QR placeholders are not valid for entry."
+            : "Staff check-in runs through the API with signed credentials and is accepted exactly once. A web camera scanner is not implemented yet — staff use the check-in endpoint/mobile mode."}
         </div>
       ) : null}
-      {current ? <p className="text-sm text-text-secondary">{current.eventTitle} · {current.occurrence.venue.name} · demo attendees derived from seeded orders. No credentials are shown.</p> : null}
+      {current ? <p className="text-sm text-text-secondary">{current.eventTitle} · {current.occurrence.venue.name} · {IS_DEMO ? "demo attendees derived from seeded orders." : "attendees from actual orders."} No credentials are shown.</p> : null}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          ["Tickets sold (demo)", sold], ["Checked in", "Unavailable"], ["Pending check-in", pending], ["Refunded", refunded],
+          [IS_DEMO ? "Tickets sold (demo)" : "Tickets sold", sold], ["Checked in", IS_DEMO ? "Unavailable" : checkedIn], ["Pending check-in", pending], ["Refunded", refunded],
         ].map(([label, value]) => (
           <div key={label} className="rounded-card border border-border bg-surface p-5">
             <p className="text-sm text-text-secondary">{label}</p>
@@ -118,7 +127,7 @@ export function StudioAttendeesClient({ occurrenceId }: { occurrenceId: string }
           <option value="ticket">Sort: ticket ID</option>
         </select>
       </div>
-      <p aria-live="polite" className="text-sm text-text-secondary">{result.total} attendee{result.total === 1 ? "" : "s"} match (demo)</p>
+      <p aria-live="polite" className="text-sm text-text-secondary">{result.total} attendee{result.total === 1 ? "" : "s"} match{IS_DEMO ? " (demo)" : ""}</p>
       {result.rows.length === 0
         ? <EmptyState title="No attendees match" description="Try another search/filter, or pick a different occurrence." />
         : (
@@ -158,7 +167,7 @@ export function StudioAttendeesClient({ occurrenceId }: { occurrenceId: string }
             </div>
             <dl className="mt-4 space-y-2 text-sm">
               {[
-                ["Ticket ID", selected.ticketId], ["Email (demo)", selected.attendeeEmail],
+                ["Ticket ID", selected.ticketId], [IS_DEMO ? "Email (demo)" : "Email", selected.attendeeEmail],
                 ["Event", selected.eventTitle], ["Ticket type", selected.ticketTypeName],
                 ["Seat", selected.seatLabel ?? "General admission"],
                 ["Booking reference", selected.bookingReference],
@@ -169,7 +178,7 @@ export function StudioAttendeesClient({ occurrenceId }: { occurrenceId: string }
                 <div key={k} className="flex justify-between gap-4 border-b border-border pb-2"><dt className="text-text-secondary">{k}</dt><dd className="text-right font-semibold text-text-primary">{v}</dd></div>
               ))}
             </dl>
-            <p className="mt-4 text-xs text-text-secondary">No QR credential or payment details are exposed. Demo data only.</p>
+            <p className="mt-4 text-xs text-text-secondary">{IS_DEMO ? "No QR credential or payment details are exposed. Demo data only." : "No QR credential or payment details are exposed."}</p>
           </div>
         </div>
       ) : null}

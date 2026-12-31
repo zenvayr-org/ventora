@@ -2,16 +2,15 @@
 
 import { useState } from "react";
 import { Check, Heart, Share2 } from "lucide-react";
-import { useSavedEvents } from "@/stores/saved-events";
+import { useFavoriteToggle } from "@/components/events/use-favorite-toggle";
 
 export function SaveInlineButton({ eventId, eventTitle }: { eventId: string; eventTitle: string }) {
-  const saved = useSavedEvents((state) => state.savedIds.includes(eventId));
-  const toggle = useSavedEvents((state) => state.toggle);
+  const { saved, onToggle } = useFavoriteToggle(eventId);
   return (
     <button
       type="button"
       aria-pressed={saved}
-      onClick={() => toggle(eventId)}
+      onClick={() => void onToggle()}
       className="inline-flex min-h-11 items-center gap-2 rounded-button border border-border bg-surface px-4 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-raised"
     >
       <Heart aria-hidden="true" className={`h-4 w-4 ${saved ? "fill-primary text-primary" : ""}`} />

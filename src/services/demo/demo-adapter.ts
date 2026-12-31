@@ -79,4 +79,28 @@ export const demoCatalogService: CatalogService = {
     const events = demoEvents.filter((e) => e.organizerId === organizer.id).map(resolveCard);
     return { ...organizer, events };
   },
+  async listFavoriteEventIds() {
+    try {
+      const raw = window.localStorage.getItem("ventora-saved-events");
+      const parsed = raw ? JSON.parse(raw) as { state?: { savedIds?: string[] } } : null;
+      return parsed?.state?.savedIds ?? [];
+    } catch { return []; }
+  },
+  async setFavorite() { /* demo saved state lives in the saved-events store */ },
+  async listRecommendations(eventSlug) {
+    const base = demoEvents.find((e) => e.slug === eventSlug);
+    return demoEvents
+      .filter((e) => e.slug !== eventSlug)
+      .map((event) => ({
+        event: resolveCard(event),
+        reasons: [
+          ...(base && event.categoryId === base.categoryId ? ["same_category"] : []),
+          "upcoming",
+        ],
+        score: base && event.categoryId === base.categoryId ? 1 : 0,
+      }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 6)
+      .map(({ event, reasons }) => ({ event, reasons }));
+  },
 };

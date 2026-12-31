@@ -5,7 +5,7 @@ import Link from "next/link";
 import { CalendarDays, Clock3, ReceiptText, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { AdminEventReview, AdminOverview as Overview, AuditEntry } from "@/services/contracts";
-import { adminService } from "@/services";
+import { IS_DEMO, adminService } from "@/services";
 import { routes } from "@/lib/routes";
 import { formatMoney } from "@/lib/format";
 import { AdminError, AdminLoading, StatusPill, formatAdminDate, lifecycleTone, prettyStatus } from "./admin-shell";
@@ -33,10 +33,10 @@ export function AdminOverviewClient() {
   if (!overview) return <AdminLoading />;
 
   const cards = [
-    { label: "Published events", value: overview.publishedEvents, icon: CalendarDays, hint: "Derived from demo catalog + moderation state" },
-    { label: "Pending reviews", value: overview.pendingReviews, icon: Clock3, hint: "Awaiting simulated moderation" },
-    { label: "Active organizers", value: overview.activeOrganizations, icon: Users, hint: "Demo organizations with ACTIVE status" },
-    { label: "Confirmed bookings", value: overview.confirmedBookings, icon: ReceiptText, hint: `Paid demo orders · ${formatMoney({ amountMinor: overview.grossMinor, currency: overview.currency })} gross` },
+    { label: "Published events", value: overview.publishedEvents, icon: CalendarDays, hint: IS_DEMO ? "Derived from demo catalog + moderation state" : "Published in the database" },
+    { label: "Pending reviews", value: overview.pendingReviews, icon: Clock3, hint: IS_DEMO ? "Awaiting simulated moderation" : "Awaiting platform review" },
+    { label: "Active organizers", value: overview.activeOrganizations, icon: Users, hint: IS_DEMO ? "Demo organizations with ACTIVE status" : "Organizations with ACTIVE status" },
+    { label: "Confirmed bookings", value: overview.confirmedBookings, icon: ReceiptText, hint: `${IS_DEMO ? "Paid demo orders" : "Paid orders (test mode)"} · ${formatMoney({ amountMinor: overview.grossMinor, currency: overview.currency })} gross (${overview.currency} only)` },
   ];
 
   return (
@@ -61,7 +61,7 @@ export function AdminOverviewClient() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 id="pending-heading" className="font-display text-xl font-bold text-text-primary">Pending event reviews</h2>
-              <p className="mt-1 text-sm text-text-secondary">Events submitted for approval that require a review (demo queue).</p>
+              <p className="mt-1 text-sm text-text-secondary">{IS_DEMO ? "Events submitted for approval that require a review (demo queue)." : "Events submitted for approval that require a review."}</p>
             </div>
             <Link href={routes.adminEvents} className="inline-flex min-h-11 items-center text-sm font-semibold text-accent hover:underline">
               View all in moderation →
@@ -69,7 +69,7 @@ export function AdminOverviewClient() {
           </div>
           {pending.length === 0 ? (
             <p className="mt-5 rounded-button border border-dashed border-border px-4 py-8 text-center text-sm text-text-secondary">
-              No pending reviews in the demo queue.
+              {IS_DEMO ? "No pending reviews in the demo queue." : "No pending reviews."}
             </p>
           ) : (
             <ul className="mt-4 divide-y divide-border">
@@ -92,7 +92,7 @@ export function AdminOverviewClient() {
             </ul>
           )}
           <p className="mt-4 text-xs text-text-secondary">
-            Refunded demo total {formatMoney({ amountMinor: overview.refundedMinor, currency: overview.currency })} ·
+            {IS_DEMO ? "Refunded demo total" : "Refunded total (test mode)"} {formatMoney({ amountMinor: overview.refundedMinor, currency: overview.currency })} ·
             {" "}{overview.pendingRefunds} pending refund request{overview.pendingRefunds === 1 ? "" : "s"}.
           </p>
         </section>
@@ -100,18 +100,43 @@ export function AdminOverviewClient() {
         <div className="space-y-6">
           <section className="rounded-card border border-border bg-surface p-5" aria-labelledby="health-heading">
             <h2 id="health-heading" className="font-display text-xl font-bold text-text-primary">Operational status</h2>
-            <p className="mt-1 text-sm text-text-secondary">
-              No backend is connected in this frontend phase, so service health is honestly unknown —
-              never shown as operational without a real check.
-            </p>
-            <ul className="mt-4 space-y-3 text-sm">
-              {["Event publishing", "Bookings & checkout", "Payments (processing)", "Notifications", "Admin tools"].map((name) => (
-                <li key={name} className="flex items-center justify-between gap-3">
-                  <span className="text-text-primary">{name}</span>
-                  <StatusPill label="Unknown — not checked" tone="neutral" />
-                </li>
-              ))}
-            </ul>
+            {IS_DEMO || !overview.health ? (
+              <>
+                <p className="mt-1 text-sm text-text-secondary">
+                  No backend is connected in demo mode, so service health is honestly unknown —
+                  never shown as operational without a real check.
+                </p>
+                <ul className="mt-4 space-y-3 text-sm">
+                  {["Event publishing", "Bookings & checkout", "Payments (processing)", "Notifications", "Admin tools"].map((name) => (
+                    <li key={name} className="flex items-center justify-between gap-3">
+                      <span className="text-text-primary">{name}</span>
+                      <StatusPill label="Unknown — not checked" tone="neutral" />
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <>
+                <p className="mt-1 text-sm text-text-secondary">
+                  Actual checks from the API. Providers stay labelled unverified until a genuine
+                  sandbox/live integration is proven.
+                </p>
+                <ul className="mt-4 space-y-3 text-sm">
+                  {[
+                    ["Database", overview.health.database],
+                    ["Redis", overview.health.redis],
+                    [`Payments (${overview.health.paymentProvider})`, overview.health.paymentProviderVerified ? "verified" : "unverified — test double"],
+                    [`Mail (${overview.health.mailAdapter})`, overview.health.mailVerified ? "verified" : "unverified — local capture"],
+                    ["Outbox", Object.entries(overview.health.outbox).map(([k, v]) => `${k} ${v}`).join(" · ") || "empty"],
+                  ].map(([name, state]) => (
+                    <li key={name} className="flex items-center justify-between gap-3">
+                      <span className="text-text-primary">{name}</span>
+                      <StatusPill label={state} tone={state === "ok" ? "success" : "neutral"} />
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </section>
 
           <section className="rounded-card border border-border bg-surface p-5" aria-labelledby="audit-heading">
@@ -121,9 +146,9 @@ export function AdminOverviewClient() {
                 View audit log →
               </Link>
             </div>
-            <p className="mt-1 text-sm text-text-secondary">Demo audit preview entries only.</p>
+            <p className="mt-1 text-sm text-text-secondary">{IS_DEMO ? "Demo audit preview entries only." : "Redacted server audit entries."}</p>
             {audit.length === 0 ? (
-              <p className="mt-4 text-sm text-text-secondary">No audit preview entries yet.</p>
+              <p className="mt-4 text-sm text-text-secondary">{IS_DEMO ? "No audit preview entries yet." : "No audit entries yet."}</p>
             ) : (
               <ul className="mt-4 space-y-4">
                 {audit.map((entry) => (

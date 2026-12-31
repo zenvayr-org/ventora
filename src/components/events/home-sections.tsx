@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { IS_DEMO } from "@/services";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Building2, MapPin } from "lucide-react";
@@ -75,7 +76,7 @@ export function HomeSections({
       <section aria-label="Browse events" className="mx-auto w-full max-w-[1440px] px-4 pt-8 sm:px-6 lg:px-8">
         <CategoryTabs categories={categories} selected={category} onSelect={setCategory} />
         <p aria-live="polite" className="sr-only">
-          {filtered.length} demo {filtered.length === 1 ? "event" : "events"} shown
+          {filtered.length} {IS_DEMO ? "demo " : ""}{filtered.length === 1 ? "event" : "events"} shown
           {category === "all" ? "" : ` in ${categories.find((c) => c.id === category)?.label}`}
         </p>
 
@@ -94,8 +95,8 @@ export function HomeSections({
             </div>
           ) : (
             <EmptyState
-              title="No demo events in this category yet"
-              description="The demo catalog is small on purpose. Try another category, or view the full catalog."
+              title={IS_DEMO ? "No demo events in this category yet" : "No events in this category yet"}
+              description={IS_DEMO ? "The demo catalog is small on purpose. Try another category, or view the full catalog." : "Try another category, or view the full catalog."}
               action={
                 <Button variant="secondary" onClick={() => setCategory("all")}>
                   Show all events
@@ -163,7 +164,7 @@ export function HomeSections({
                     </span>
                     <span className="mt-1 text-sm text-text-secondary">{venue.city}</span>
                     <span className="mt-auto pt-4 text-sm font-semibold text-accent">
-                      {count} demo {count === 1 ? "event" : "events"}
+                      {count} {IS_DEMO ? "demo " : ""}{count === 1 ? "event" : "events"}
                     </span>
                   </Link>
                 </li>
@@ -188,8 +189,9 @@ export function HomeSections({
                 Bring your event to VENTORA
               </h2>
               <p className="mt-3 text-base leading-7 text-text-secondary">
-                Organizer Studio — event creation, venue designer, attendees and analytics —
-                arrives in a later milestone. This demo shows the customer experience first.
+                {IS_DEMO
+                  ? "Organizer Studio — event creation, venue designer, attendees and analytics — is previewed with demo data."
+                  : "Organizer Studio — event creation, venue designer, attendees and analytics — with server-side inventory and review."}
               </p>
             </div>
             <ButtonLink href={routes.becomeOrganizer}>

@@ -10,25 +10,59 @@ import {
   layoutSeats, validateLayout, type LayoutHistory, type VenueLayout,
 } from "@/lib/studio";
 import { routes } from "@/lib/routes";
-import { catalogService } from "@/services";
+import { IS_DEMO, catalogService, studioService } from "@/services";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { StudioError, StudioLoading } from "./studio-shell";
+import { StudioError, StudioLoading, useStudioOrg } from "./studio-shell";
 import { loadLayout, saveLayout } from "./studio-drafts";
 
 export function StudioVenuesClient() {
+  const { orgId } = useStudioOrg();
   const [venues, setVenues] = useState<Venue[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [form, setForm] = useState({ name: "", slug: "", address: "", city: "", countryCode: "US", timeZone: "America/Los_Angeles" });
+  const [message, setMessage] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
-    catalogService.listVenues()
+    const load = IS_DEMO ? catalogService.listVenues() : studioService.listOrgVenues(orgId);
+    load
       .then((v) => { if (active) setVenues(v); })
       .catch((err) => { if (active) setError(err instanceof Error ? err.message : "Could not load venues."); });
     return () => { active = false; };
-  }, []);
+  }, [orgId]);
+  async function createVenue() {
+    try {
+      const venue = await studioService.createVenue(orgId, form);
+      setVenues((list) => [...(list ?? []), venue]);
+      setMessage(`Venue “${venue.name}” created. Open the designer to build and publish a layout version.`);
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Could not create venue.");
+    }
+  }
   if (error) return <StudioError message={error} />;
   if (!venues) return <StudioLoading />;
+  const inputClass = "min-h-11 w-full rounded-button border border-border bg-background px-3 text-base text-text-primary";
   return (
+    <div className="space-y-6">
+    {!IS_DEMO ? (
+      <div className="rounded-card border border-border bg-surface p-6">
+        <h2 className="font-display text-xl font-bold text-text-primary">Add a venue</h2>
+        {message ? <p role="status" className="mt-2 text-sm font-medium text-accent">{message}</p> : null}
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {([
+            ["name", "Venue name"], ["slug", "Slug"], ["address", "Address"],
+            ["city", "City"], ["countryCode", "Country code"], ["timeZone", "Timezone"],
+          ] as const).map(([key, label]) => (
+            <div key={key}>
+              <label htmlFor={`venue-${key}`} className="text-sm font-semibold text-text-primary">{label}</label>
+              <input id={`venue-${key}`} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} className={`${inputClass} mt-2`} />
+            </div>
+          ))}
+        </div>
+        <Button type="button" className="mt-4" onClick={() => void createVenue()}>Create venue</Button>
+      </div>
+    ) : null}
+    {venues.length === 0 ? <EmptyState title="No venues yet" description={IS_DEMO ? "Demo venues will appear here." : "Create your first venue above, then design its layout."} /> : null}
     <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
       {venues.map((venue) => (
         <article key={venue.id} className="overflow-hidden rounded-card border border-border bg-surface">
@@ -39,7 +73,7 @@ export function StudioVenuesClient() {
           )}
           <div className="p-5">
             <h2 className="font-display text-xl font-bold text-text-primary">{venue.name}</h2>
-            <p className="mt-1 text-sm text-text-secondary">{venue.address} · {venue.city} (fictional demo venue)</p>
+            <p className="mt-1 text-sm text-text-secondary">{venue.address} · {venue.city}{IS_DEMO ? " (fictional demo venue)" : ""}</p>
             <p className="mt-2 text-sm text-text-secondary">{venue.capacityLabel}</p>
             <div className="mt-4 flex flex-wrap gap-3">
               <ButtonLink href={routes.studioVenueEdit(venue.id)}>Open venue designer</ButtonLink>
@@ -48,6 +82,7 @@ export function StudioVenuesClient() {
           </div>
         </article>
       ))}
+    </div>
     </div>
   );
 }
@@ -66,11 +101,21 @@ export function VenueDesignerClient({ venueId }: { venueId: string }) {
 
   useEffect(() => {
     let active = true;
-    catalogService.listVenues().then((venues) => {
+    catalogService.listVenues().then(async (venues) => {
       if (!active) return;
-      const found = venues.find((v) => v.id === venueId) ?? null;
+      let found = venues.find((v) => v.id === venueId) ?? null;
+      if (!found && !IS_DEMO) {
+        // Org venues may not be in the public catalog yet (no published event).
+        const orgs = await studioService.listOrganizations().catch(() => []);
+        for (const org of orgs) {
+          const orgVenues = await studioService.listOrgVenues(org.id).catch(() => []);
+          found = orgVenues.find((v) => v.id === venueId) ?? null;
+          if (found) break;
+        }
+      }
+      if (!active) return;
       setVenue(found);
-      setHistory(layoutHistoryInit(loadLayout(venueId) ?? canonicalLayout(venueId)));
+      setHistory(layoutHistoryInit(IS_DEMO ? (loadLayout(venueId) ?? canonicalLayout(venueId)) : canonicalLayout(venueId)));
     }).catch((err) => { if (active) setError(err instanceof Error ? err.message : "Could not load venue."); });
     return () => { active = false; };
   }, [venueId]);
@@ -112,12 +157,34 @@ export function VenueDesignerClient({ venueId }: { venueId: string }) {
         : [...layout!.accessibleSeatIds, seatId],
     });
   }
-  function onSave() {
-    if (validation.length > 0) { setMessage("Fix validation errors before saving this demo layout version."); return; }
-    const saved: VenueLayout = { ...layout!, status: "DRAFT", versionLabel: `Draft saved ${new Date().toLocaleDateString("en-GB")}` };
-    saveLayout(saved);
-    setHistory((h) => (h ? { ...h, present: saved } : h));
-    setMessage("Layout version saved on this device (demo). Published v1 in use by After Hours Live was not mutated.");
+  async function onSave(publish = false) {
+    if (validation.length > 0) { setMessage("Fix validation errors before saving this layout version."); return; }
+    if (IS_DEMO) {
+      const saved: VenueLayout = { ...layout!, status: "DRAFT", versionLabel: `Draft saved ${new Date().toLocaleDateString("en-GB")}` };
+      saveLayout(saved);
+      setHistory((h) => (h ? { ...h, present: saved } : h));
+      setMessage("Layout version saved on this device (demo). Published v1 in use by After Hours Live was not mutated.");
+      return;
+    }
+    try {
+      const sections = layout!.sections.map((section) => ({
+        name: section.name,
+        seats: seats
+          .filter((seat) => seat.sectionId === section.id)
+          .map((seat) => ({
+            rowLabel: seat.rowLabel, seatLabel: String(seat.number),
+            x: seat.x, y: seat.y, accessible: seat.accessible,
+          })),
+      }));
+      const result = await studioService.saveLayoutDraft(venueId, sections, publish);
+      setMessage(
+        publish
+          ? `Layout v${result.version} published (${result.state}). Published versions are immutable and can now be selected in the event wizard.`
+          : `Layout draft v${result.version} saved on the server (${result.state}). Publish it to use it for an event.`,
+      );
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Could not save layout.");
+    }
   }
 
   return (
@@ -130,7 +197,8 @@ export function VenueDesignerClient({ venueId }: { venueId: string }) {
           <Button type="button" variant="secondary" aria-pressed={preview} onClick={() => setPreview((p) => !p)}>
             <Eye aria-hidden="true" className="h-4 w-4" /> {preview ? "Back to editor" : "Preview customer view"}
           </Button>
-          <Button type="button" onClick={onSave}>Save layout version (demo)</Button>
+          <Button type="button" onClick={() => void onSave(false)}>{IS_DEMO ? "Save layout version (demo)" : "Save layout draft"}</Button>
+          {!IS_DEMO ? <Button type="button" variant="secondary" onClick={() => void onSave(true)}>Save &amp; publish layout</Button> : null}
         </span>
       </div>
       {message ? <div role="status" className="rounded-button border border-success/50 bg-success/10 px-4 py-3 text-sm font-medium text-success">{message}</div> : null}

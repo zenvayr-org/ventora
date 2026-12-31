@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { IS_DEMO } from "@/services";
 import Link from "next/link";
 import { catalogService } from "@/services";
 import { EventCard } from "@/components/events/event-card";
@@ -17,6 +18,9 @@ import {
 } from "@/lib/discovery";
 import { formatMonthLabel } from "@/lib/search";
 import { formatMoney } from "@/lib/format";
+
+// Catalog data is live in API mode; never prerender against the backend.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Discover events",
@@ -59,7 +63,7 @@ export default async function EventsPage({
   return (
     <section className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
       <RememberDiscoveryPath />
-      <DemoBadge label="Demo catalog — fictional events" />
+      <DemoBadge label={IS_DEMO ? "Demo catalog — fictional events" : "Catalog — test-mode checkout"} />
       <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-text-primary sm:text-5xl">
         Discover events
       </h1>
@@ -93,7 +97,7 @@ export default async function EventsPage({
             </div>
           ) : (
             <p aria-live="polite" className="mt-3 text-sm text-text-secondary">
-              {matches.length} demo {matches.length === 1 ? "event" : "events"}
+              {matches.length} {IS_DEMO ? "demo " : ""}{matches.length === 1 ? "event" : "events"}
               {activeLabels.length > 0 ? ` matching ${activeLabels.join(" · ")}` : " in the catalog"}
               {matches.length > visible.length
                 ? ` — showing ${visible.length} of ${matches.length}`
@@ -123,8 +127,8 @@ export default async function EventsPage({
           ) : errors.length === 0 ? (
             <div className="mt-6">
               <EmptyState
-                title="No demo events match those filters"
-                description="The demo catalog has six fictional events. Clear a filter or two to see more of them."
+                title={IS_DEMO ? "No demo events match those filters" : "No events match those filters"}
+                description={IS_DEMO ? "The demo catalog has six fictional events. Clear a filter or two to see more of them." : "Clear a filter or two to see more events."}
                 action={
                   <ButtonLink href="/events" variant="secondary">
                     Clear all filters

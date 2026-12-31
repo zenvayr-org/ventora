@@ -298,6 +298,8 @@ export function createDemoAdminService(options?: { storage?: DemoStorage; now?: 
       save(state);
       return refundRows(state);
     },
+    async setOrganizationStatus() { /* demo preview only */ },
+    async setUserStatus() { /* demo preview only */ },
     async listAudit() {
       const state = load();
       // Session actions first (newest first), then seeded preview entries.

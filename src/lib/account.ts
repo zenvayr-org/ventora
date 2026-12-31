@@ -25,7 +25,7 @@ export function validateEmail(email: string): string | undefined {
 
 export function validatePassword(password: string, mode: "sign-in" | "register" | "reset"): string | undefined {
   if (!password) return "Enter your password.";
-  if (mode !== "sign-in" && password.length < 8) return "Use at least 8 characters.";
+  if (mode !== "sign-in" && password.length < 12) return "Use at least 12 characters.";
   if (mode !== "sign-in" && !/[A-Za-z]/.test(password)) return "Include at least one letter.";
   if (mode !== "sign-in" && !/[0-9]/.test(password)) return "Include at least one number.";
   if (password.length > 128) return "Password is too long.";

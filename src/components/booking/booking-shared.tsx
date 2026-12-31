@@ -46,7 +46,7 @@ export function ModeBadge() {
   return IS_DEMO ? (
     <DemoBadge label="Demo mode — simulated booking, no real tickets" />
   ) : (
-    <DemoBadge label="API mode — backend not connected" />
+    <DemoBadge label="API mode — server hold; test payments only" />
   );
 }
 
@@ -89,11 +89,11 @@ export function QuoteLines({ items, quote }: { items: LineItem[]; quote: Quote }
           <dd className="text-text-primary">{money(quote.subtotalMinor)}</dd>
         </div>
         <div className="flex justify-between">
-          <dt className="text-text-secondary">Service fee (demo)</dt>
+          <dt className="text-text-secondary">{IS_DEMO ? "Service fee (demo)" : "Service fee"}</dt>
           <dd className="text-text-primary">{money(quote.feeMinor)}</dd>
         </div>
         <div className="flex justify-between">
-          <dt className="text-text-secondary">Tax (demo)</dt>
+          <dt className="text-text-secondary">{IS_DEMO ? "Tax (demo)" : "Tax"}</dt>
           <dd className="text-text-primary">{money(quote.taxMinor)}</dd>
         </div>
         {quote.discountMinor > 0 ? (

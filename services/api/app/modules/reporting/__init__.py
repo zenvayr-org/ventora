@@ -1,0 +1,1 @@
+"""VENTORA reporting domain module."""
