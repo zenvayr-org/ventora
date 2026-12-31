@@ -3,7 +3,10 @@
 Mirrors the frontend demo fixture (canonical After Hours Live: 20 Feb 2027
 8:00 PM America/Los_Angeles, Rivermere Concert Hall, Standard $60 / VIP $120,
 rows A-H x 20, centre aisle after seat 10, A/B VIP, C-H Standard).
-No users, no orders/payments, no secrets, no admin credentials are seeded.
+One verified demo customer is seeded (demo@ventora.example.com, password
+published in the sign-in hint, test mode only) so the booking flow is
+completable while email verification is local-capture. No orders/payments,
+no admin credentials are seeded.
 GA capacities are fictional demo capacities (frontend leaves them unknown).
 """
 import uuid
@@ -14,6 +17,10 @@ from sqlalchemy.orm import Session
 
 from app import models as m
 from app.core.config import get_settings
+from app.core.security import hash_password
+
+DEMO_CUSTOMER_EMAIL = "demo@ventora.example.com"
+DEMO_CUSTOMER_PASSWORD = "VentoraDemo2027!"  # demo-only, shown in sign-in hint
 
 NS = uuid.UUID("7c9e6679-7425-40de-944b-e07fc1f90ae7")
 TZ = "America/Los_Angeles"
@@ -160,8 +167,24 @@ def seed(db: Session) -> dict:
                                                 layout_id=occ.layout_id, ticket_type_id=tier.id,
                                                 state="BLOCKED" if blocked else "AVAILABLE"))
     db.flush()
+    # Verified demo customer (idempotent upsert): Argon2id hash at seed time,
+    # plaintext never stored. Seed guard above restricts to local/demo/test.
+    demo_user = db.scalar(select(m.User).where(m.User.email == DEMO_CUSTOMER_EMAIL))
+    if demo_user is None:
+        demo_user = m.User(id=uid("user:demo-customer"), email=DEMO_CUSTOMER_EMAIL,
+                           display_name="Demo Customer",
+                           password_hash=hash_password(DEMO_CUSTOMER_PASSWORD),
+                           status="ACTIVE", verified_at=datetime.now(timezone.utc))
+        db.add(demo_user)
+    else:
+        demo_user.display_name = "Demo Customer"
+        demo_user.password_hash = hash_password(DEMO_CUSTOMER_PASSWORD)
+        demo_user.status = "ACTIVE"
+        if demo_user.verified_at is None:
+            demo_user.verified_at = datetime.now(timezone.utc)
+    db.flush()
     return {"categories": len(CATEGORIES), "organizations": len(ORGS), "venues": len(VENUES),
-            "events": len(EVENTS), "occurrences": len(OCCURRENCES)}
+            "events": len(EVENTS), "occurrences": len(OCCURRENCES), "demo_users": 1}
 
 
 if __name__ == "__main__":

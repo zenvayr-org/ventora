@@ -140,7 +140,9 @@ export function SignInForm() {
       <Field id="password" label="Password" error={errors.password}>
         <PasswordInput id="password" value={password} onChange={setPassword} error={errors.password} autoComplete="current-password" />
       </Field>
-      {IS_DEMO ? <p className="text-sm text-text-secondary">Demo mode: the password is validated for shape only, then discarded. It is never stored or sent anywhere.</p> : null}
+      {IS_DEMO ? <p className="text-sm text-text-secondary">Demo mode: the password is validated for shape only, then discarded. It is never stored or sent anywhere.</p> : (
+        <Notice>Demo account: demo@ventora.example.com / VentoraDemo2027! (test mode only)</Notice>
+      )}
       <div className="text-right">
         <Link href={routes.forgotPassword} className="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline">Forgot password?</Link>
       </div>

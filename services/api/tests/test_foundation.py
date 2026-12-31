@@ -41,7 +41,7 @@ def test_error_envelope(client):
 def test_seed_canonical_catalog(db):
     counts = seed(db)
     db.commit()
-    assert counts == {"categories": 5, "organizations": 5, "venues": 6, "events": 6, "occurrences": 7}
+    assert counts == {"categories": 5, "organizations": 5, "venues": 6, "events": 6, "occurrences": 7, "demo_users": 1}
     occ = db.get(m.EventOccurrence, uid("occ-after-hours-live"))
     assert occ.starts_at.isoformat() == "2027-02-21T04:00:00+00:00"  # 20 Feb 8pm PT
     tiers = {t.name: t.price_minor for t in db.scalars(
@@ -58,8 +58,12 @@ def test_seed_canonical_catalog(db):
     seed(db)
     db.commit()
     assert len(db.scalars(select(m.Event)).all()) == 6
-    # no users/orders seeded
-    assert db.scalars(select(m.User)).all() == []
+    # exactly one verified demo customer seeded; no orders
+    users = db.scalars(select(m.User)).all()
+    assert len(users) == 1
+    assert users[0].email == "demo@ventora.example.com"
+    assert users[0].status == "ACTIVE" and users[0].verified_at is not None
+    assert users[0].password_hash and "VentoraDemo2027!" not in users[0].password_hash
     assert db.scalars(select(m.Order)).all() == []
 
 
