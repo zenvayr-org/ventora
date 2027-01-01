@@ -412,7 +412,7 @@ export const apiCatalogService: CatalogService = {
     const query = eventSlug ? `?event_slug=${encodeURIComponent(eventSlug)}&limit=6` : "?limit=6";
     const result = await request<{
       items: { event: WireEvent; reasons: string[] }[];
-    }>(`/recommendations${query}`);
+    }>(`/recommendations${query}`, { publicCatalog: true });
     return result.items
       .map((item, index) => {
         const card = mapCard(item.event, index);
