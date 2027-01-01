@@ -775,6 +775,7 @@ export const apiStudioService: StudioService = {
     return myOrganizations();
   },
   async listEvents(organizationId) {
+    if (!organizationId) return [];
     const [events, report] = await Promise.all([
       orgEventDetails(organizationId),
       request<WireSalesReport>(`/organizations/${organizationId}/reports/sales`),
@@ -806,6 +807,7 @@ export const apiStudioService: StudioService = {
     });
   },
   async getMetrics(organizationId, scope) {
+    if (!organizationId) return { currency: "USD", grossRevenueMinor: 0, refundedMinor: 0, netRevenueMinor: 0, ticketsSold: 0, orders: 0, activeEvents: 0, checkIns: 0, salesByDay: [], byTicketType: [], byEvent: [], simulated: false };
     const params = new URLSearchParams();
     if (scope?.from) params.set("from", scope.from);
     if (scope?.to) params.set("to", scope.to);
@@ -867,6 +869,7 @@ export const apiStudioService: StudioService = {
     }));
   },
   async listOccurrences(organizationId) {
+    if (!organizationId) return [];
     const events = await orgEventDetails(organizationId);
     return events
       .flatMap((event) =>
@@ -946,6 +949,7 @@ export const apiStudioService: StudioService = {
     return result.state as EventLifecycle;
   },
   async listMembers(organizationId) {
+    if (!organizationId) return [];
     const rows = await request<{
       user_id: string; email: string; display_name: string; role: string; status: string;
     }[]>(`/organizations/${organizationId}/members`);
@@ -967,6 +971,7 @@ export const apiStudioService: StudioService = {
     }));
   },
   async listOrgVenues(organizationId) {
+    if (!organizationId) return [];
     const rows = await request<WireVenue[]>(`/organizations/${organizationId}/venues`);
     return rows.map(mapVenue);
   },

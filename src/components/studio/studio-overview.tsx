@@ -47,6 +47,7 @@ export function StudioOverviewClient() {
   const [events, setEvents] = useState<StudioEventSummary[]>([]);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
+    if (!orgId) return;
     let active = true;
     const scope = month === "all" ? undefined : { from: `${month}-01`, to: `${month}-31` };
     Promise.all([studioService.getMetrics(orgId, scope), studioService.listEvents(orgId)])
@@ -123,11 +124,13 @@ export function StudioAnalyticsClient() {
   const [metrics, setMetrics] = useState<StudioMetrics | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
+    if (!orgId) return;
     let active = true;
     studioService.listEvents(orgId).then((e) => { if (active) setEvents(e.filter((x) => x.lifecycle === "PUBLISHED")); }).catch(() => {});
     return () => { active = false; };
   }, [orgId]);
   useEffect(() => {
+    if (!orgId) return;
     let active = true;
     const scope = {
       ...(eventId !== "all" ? { eventId } : {}),

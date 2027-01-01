@@ -8,7 +8,8 @@ import {
 import { useEffect, useState, type ReactNode } from "react";
 import type { Organization } from "@/services/contracts";
 import { routes } from "@/lib/routes";
-import { IS_DEMO, studioService } from "@/services";
+import { IS_DEMO, identityService, studioService } from "@/services";
+import { BecomeOrganizerForm } from "./become-organizer-form";
 import { useDemoSession } from "@/stores/demo-session";
 import { useApiSessionSync } from "@/stores/api-session";
 import { DemoBadge } from "@/components/ui/badge";
@@ -27,25 +28,29 @@ const ORG_KEY = "ventora-studio-org";
 
 export function useStudioOrg() {
   const [orgs, setOrgs] = useState<Organization[]>([]);
-  const [orgId, setOrgIdState] = useState(() => (typeof window !== "undefined" ? window.localStorage.getItem(ORG_KEY) : null) ?? "org-after-hours-touring");
+  const [loaded, setLoaded] = useState(IS_DEMO);
+  const [orgId, setOrgIdState] = useState(() => IS_DEMO ? "org-after-hours-touring" : ((typeof window !== "undefined" ? window.localStorage.getItem(ORG_KEY) : null) ?? ""));
   useEffect(() => {
     let active = true;
-    studioService.listOrganizations().then((list) => {
+    const load = () => studioService.listOrganizations().then((list) => {
       if (!active) return;
       setOrgs(list);
-      // API mode: default to the signed-in user's first organization.
-      setOrgIdState((current) => (list.some((o) => o.id === current) ? current : (list[0]?.id ?? current)));
-    }).catch(() => {});
+      setLoaded(true);
+      setOrgIdState((current) => (list.some((o) => o.id === current) ? current : (list[0]?.id ?? "")));
+    }).catch(() => { if (active) setLoaded(true); });
+    load();
     const onOrg = (event: Event) => setOrgIdState((event as CustomEvent<string>).detail);
+    const onRefresh = () => load();
     window.addEventListener("ventora-studio-org", onOrg);
-    return () => { active = false; window.removeEventListener("ventora-studio-org", onOrg); };
+    window.addEventListener("ventora-studio-orgs-refresh", onRefresh);
+    return () => { active = false; window.removeEventListener("ventora-studio-org", onOrg); window.removeEventListener("ventora-studio-orgs-refresh", onRefresh); };
   }, []);
   const setOrgId = (id: string) => {
     setOrgIdState(id);
     try { window.localStorage.setItem(ORG_KEY, id); } catch { /* demo */ }
     window.dispatchEvent(new CustomEvent("ventora-studio-org", { detail: id }));
   };
-  return { orgs, orgId, setOrgId, org: orgs.find((o) => o.id === orgId) };
+  return { orgs, orgId, setOrgId, loaded, org: orgs.find((o) => o.id === orgId) };
 }
 
 export function StudioShell({
@@ -55,7 +60,14 @@ export function StudioShell({
   const role = useDemoSession((s) => s.role);
   const setRole = useDemoSession((s) => s.setRole);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const { orgs, orgId, setOrgId } = useStudioOrg();
+  const { orgs, orgId, setOrgId, loaded } = useStudioOrg();
+  const [signedIn, setSignedIn] = useState<boolean | null>(IS_DEMO ? true : null);
+  useEffect(() => {
+    if (IS_DEMO) return;
+    let active = true;
+    identityService.me().then((profile) => { if (active) setSignedIn(Boolean(profile)); }).catch(() => { if (active) setSignedIn(false); });
+    return () => { active = false; };
+  }, []);
   useApiSessionSync();
 
   const nav = (
@@ -83,9 +95,7 @@ export function StudioShell({
         <p className="px-2 pb-4 text-xs text-text-secondary">{IS_DEMO ? "Organizer workspace " : "Organizer workspace"}</p>
         {nav}
         <p className="mt-6 px-2 text-xs leading-5 text-text-secondary">
-          {IS_DEMO
-            ? "Organizer access is limited to organization members."
-            : "Organization authorization is enforced server-side on every request."}
+Only organization members can access this workspace.
         </p>
       </aside>
       <div className="min-w-0 px-4 py-8 sm:px-6 lg:px-8">
@@ -109,29 +119,35 @@ export function StudioShell({
         {drawerOpen ? <div className="mt-4 rounded-card border border-border bg-surface p-3 lg:hidden">{nav}</div> : null}
         <h1 className="mt-6 font-display text-4xl font-bold tracking-tight text-text-primary">{title}</h1>
         {subtitle ? <p className="mt-2 max-w-3xl text-text-secondary">{subtitle}</p> : null}
-        {role !== "organizer" && role !== "admin" ? (
-          <div role="status" className="mt-6 rounded-card border border-warning/50 bg-warning/10 p-5">
-            <h2 className="font-display text-lg font-bold text-warning">{IS_DEMO ? "Organizer sign-in required" : "Organizer sign-in required"}</h2>
-            <p className="mt-2 text-sm leading-6 text-text-secondary">
-              {IS_DEMO ? (
-                <>You are signed in as <strong className="text-text-primary">{role}</strong>. Only authorized organization members can open Studio.</>
-              ) : (
-                <>Studio needs a signed-in organization member. The API enforces organization
-                authorization on every request — sign in, or create an organization from
-                “Become an organizer”.</>
-              )}
-            </p>
-            {IS_DEMO ? (
-              <button type="button" onClick={() => setRole("organizer")}
-                className="mt-4 inline-flex min-h-11 items-center rounded-button bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover">
-                Open organizer studio
-              </button>
-            ) : (
-              <ButtonLink href={routes.signIn} className="mt-4">Sign in</ButtonLink>
-            )}
+        {!IS_DEMO && (signedIn === null || !loaded) ? (
+          <div className="mt-8"><StudioLoading /></div>
+        ) : !IS_DEMO && !signedIn ? (
+          <div role="status" className="mt-6 rounded-card border border-border bg-surface p-6">
+            <h2 className="font-display text-xl font-bold text-text-primary">Sign in to open Studio</h2>
+            <p className="mt-2 text-sm leading-6 text-text-secondary">Sign in with your VENTORA account to manage your organization, events and sales.</p>
+            <ButtonLink href={`${routes.signIn}?next=${encodeURIComponent(pathname)}`} className="mt-4">Sign in</ButtonLink>
           </div>
-        ) : null}
-        <div className="mt-8">{children}</div>
+        ) : !IS_DEMO && orgs.length === 0 ? (
+          <div className="mt-2">
+            <p className="max-w-2xl text-sm leading-6 text-text-secondary">You do not have an organization yet. Create one to start using Studio.</p>
+            <BecomeOrganizerForm onCreated={(org) => {
+              setRole("organizer");
+              window.dispatchEvent(new Event("ventora-studio-orgs-refresh"));
+              setOrgId(org.id);
+            }} />
+          </div>
+        ) : (
+          <>
+            {IS_DEMO && role !== "organizer" && role !== "admin" ? (
+              <div role="status" className="mt-6 rounded-card border border-warning/50 bg-warning/10 p-5">
+                <h2 className="font-display text-lg font-bold text-warning">Organizer access</h2>
+                <p className="mt-2 text-sm leading-6 text-text-secondary">You are signed in as <strong className="text-text-primary">{role}</strong>. Only authorized organization members can open Studio.</p>
+                <button type="button" onClick={() => setRole("organizer")} className="mt-4 inline-flex min-h-11 items-center rounded-button bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover">Open organizer studio</button>
+              </div>
+            ) : null}
+            <div className="mt-8">{children}</div>
+          </>
+        )}
         <p className="mt-10 text-xs text-text-secondary">
           <ButtonLink href={routes.home} variant="ghost" className="px-0">← Back to VENTORA home</ButtonLink>
         </p>

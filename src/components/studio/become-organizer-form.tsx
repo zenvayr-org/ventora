@@ -11,7 +11,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
  * user. New organizations start PENDING platform review — honest state,
  * no instant publishing promise.
  */
-export function BecomeOrganizerForm() {
+export function BecomeOrganizerForm({ onCreated }: { onCreated?: (org: { id: string; name: string }) => void } = {}) {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [busy, setBusy] = useState(false);
@@ -24,9 +24,11 @@ export function BecomeOrganizerForm() {
     setError(null);
     setMessage(null);
     try {
-      const org = await identityService.createOrganization(name.trim(), slug.trim().toLowerCase());
+      const derivedSlug = slug.trim().toLowerCase() || name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const org = await identityService.createOrganization(name.trim(), derivedSlug);
+      onCreated?.(org);
       setMessage(
-        `Organization “${org.name}” created with status ${org.status}. A platform admin reviews new organizers before events can publish.`,
+        `Organization “${org.name}” created. You can set up your studio now.`,
       );
     } catch (err) {
       setError(
@@ -45,8 +47,7 @@ export function BecomeOrganizerForm() {
     <div className="mt-10 max-w-xl rounded-card border border-border bg-surface p-6">
       <h2 className="font-display text-2xl font-bold text-text-primary">Create your organization</h2>
       <p className="mt-2 text-sm leading-6 text-text-secondary">
-        Signed-in users can create an organizer organization. It starts as{" "}
-        <strong className="text-text-primary">PENDING</strong> platform review.
+        Create your organization to start setting up events, venues and ticket sales.
       </p>
       {message ? (
         <div role="status" className="mt-4 rounded-button border border-success/50 bg-success/10 px-4 py-3 text-sm font-medium text-success">
@@ -69,7 +70,7 @@ export function BecomeOrganizerForm() {
         </div>
         <div>
           <label htmlFor="org-slug" className="text-sm font-semibold text-text-primary">URL slug</label>
-          <input id="org-slug" value={slug} onChange={(e) => setSlug(e.target.value)} required pattern="[a-z0-9]+(-[a-z0-9]+)*" className={`${inputClass} mt-2`} placeholder="e.g. after-hours-touring" />
+          <input id="org-slug" value={slug} onChange={(e) => setSlug(e.target.value)} pattern="[a-z0-9]+(-[a-z0-9]+)*" className={`${inputClass} mt-2`} placeholder="e.g. after-hours-touring" />
         </div>
         <div className="flex flex-wrap gap-3">
           <Button type="submit" disabled={busy}>{busy ? "Creating…" : "Create organization"}</Button>
