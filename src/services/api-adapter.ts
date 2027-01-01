@@ -67,7 +67,7 @@ const ERROR_CODE_MAP: Record<string, BookingError["code"]> = {
 
 async function request<T>(
   path: string,
-  init: { method?: string; body?: unknown; idempotencyKey?: string } = {},
+  init: { method?: string; body?: unknown; idempotencyKey?: string; publicCatalog?: boolean } = {},
 ): Promise<T> {
   const method = init.method ?? "GET";
   const headers: Record<string, string> = { accept: "application/json" };
@@ -83,7 +83,11 @@ async function request<T>(
       method,
       headers,
       credentials: "same-origin",
-      cache: "no-store",
+      // Public catalog GETs are cached 60s server-side (ISR data cache);
+      // auth/holds/orders/inventory always bypass cache.
+      ...(init.publicCatalog && typeof window === "undefined"
+        ? { next: { revalidate: 60 } }
+        : { cache: "no-store" as const }),
       body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
     });
   } catch {
@@ -339,23 +343,23 @@ function mapOrder(wire: WireOrder): Order {
 // ---- catalog ----
 export const apiCatalogService: CatalogService = {
   async listCategories(): Promise<Category[]> {
-    const rows = await request<{ slug: string; name: string }[]>("/categories");
+    const rows = await request<{ slug: string; name: string }[]>("/categories", { publicCatalog: true });
     return rows.map((row) => ({ id: row.slug as Category["id"], slug: row.slug as Category["slug"], label: row.name }));
   },
   async listEvents(): Promise<EventCard[]> {
-    const page = await request<{ items: WireEvent[] }>("/events?limit=100");
+    const page = await request<{ items: WireEvent[] }>("/events?limit=100", { publicCatalog: true });
     return page.items
       .map((event, index) => mapCard(event, index))
       .filter((card): card is EventCard => card !== null);
   },
   async listVenues(): Promise<Venue[]> {
-    const rows = await request<WireVenue[]>("/venues");
+    const rows = await request<WireVenue[]>("/venues", { publicCatalog: true });
     return rows.map(mapVenue);
   },
   async getEventBySlug(slug): Promise<EventDetail | null> {
     let wire: WireEvent;
     try {
-      wire = await request<WireEvent>(`/events/${encodeURIComponent(slug)}`);
+      wire = await request<WireEvent>(`/events/${encodeURIComponent(slug)}`, { publicCatalog: true });
     } catch (err) {
       if (err instanceof BookingError && err.code === "NOT_FOUND") return null;
       throw err;
@@ -370,7 +374,7 @@ export const apiCatalogService: CatalogService = {
   async getVenueBySlug(slug) {
     let wire: WireVenue & { events: WireEvent[] };
     try {
-      wire = await request(`/venues/${encodeURIComponent(slug)}`);
+      wire = await request(`/venues/${encodeURIComponent(slug)}`, { publicCatalog: true });
     } catch (err) {
       if (err instanceof BookingError && err.code === "NOT_FOUND") return null;
       throw err;
@@ -385,7 +389,7 @@ export const apiCatalogService: CatalogService = {
   async getOrganizerBySlug(slug) {
     let wire: WireOrg & { events: WireEvent[] };
     try {
-      wire = await request(`/organizations/${encodeURIComponent(slug)}/profile`);
+      wire = await request(`/organizations/${encodeURIComponent(slug)}/profile`, { publicCatalog: true });
     } catch (err) {
       if (err instanceof BookingError && err.code === "NOT_FOUND") return null;
       throw err;

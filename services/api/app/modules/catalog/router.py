@@ -8,7 +8,9 @@ import base64
 import hashlib
 import json
 import os
+import copy
 import re
+import time
 import uuid
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -43,10 +45,39 @@ def err(status, code, msg, details=None):
 
 
 # ---------- serializers ----------
-def occ_out(db, o: m.EventOccurrence) -> dict:
-    types = db.scalars(select(m.TicketType).where(m.TicketType.occurrence_id == o.id)
-                       .order_by(m.TicketType.price_minor)).all()
-    venue = db.get(m.Venue, o.venue_id)
+# Batched: a page of events must cost a handful of queries, not ~9 per
+# event (the old N+1 made every catalog page take seconds over a remote DB).
+def _seat_availability(db, type_ids) -> dict:
+    if not type_ids:
+        return {}
+    rows = db.execute(
+        select(m.EventSeatInventory.ticket_type_id, func.count())
+        .where(m.EventSeatInventory.ticket_type_id.in_(type_ids),
+               m.EventSeatInventory.state == "AVAILABLE")
+        .group_by(m.EventSeatInventory.ticket_type_id)).all()
+    return {tid: count for tid, count in rows}
+
+
+def _type_available(t, seat_avail) -> int:
+    if t.kind == "GENERAL_ADMISSION":
+        return max(0, (t.capacity or 0) - t.held_quantity - t.sold_quantity)
+    return seat_avail.get(t.id, 0)
+
+
+def _sales_status(o, types, seat_avail) -> str:
+    if o.status == "CANCELLED":
+        return "CANCELLED"
+    t = now()
+    if t < o.sales_open_at:
+        return "NOT_OPEN"
+    if t > o.sales_close_at:
+        return "CLOSED"
+    if types and all(_type_available(x, seat_avail) <= 0 for x in types):
+        return "SOLD_OUT"
+    return "ON_SALE"
+
+
+def _occ_dict(o, types, venue, seat_avail) -> dict:
     return {
         "id": str(o.id), "event_id": str(o.event_id), "venue_id": str(o.venue_id),
         "layout_id": str(o.layout_id) if o.layout_id else None,
@@ -59,65 +90,108 @@ def occ_out(db, o: m.EventOccurrence) -> dict:
         "ticket_types": [{"id": str(t.id), "name": t.name, "kind": t.kind,
                           "price_minor": t.price_minor, "currency": o.currency,
                           "capacity": t.capacity,
-                          "available_quantity": _available_quantity(db, t)} for t in types],
+                          "available_quantity": _type_available(t, seat_avail)} for t in types],
         "min_price_minor": min((t.price_minor for t in types), default=None),
-        "sales_status": sales_status(db, o, types),
+        "sales_status": _sales_status(o, types, seat_avail),
     }
 
 
-def _available_quantity(db, t: m.TicketType) -> int:
-    if t.kind == "GENERAL_ADMISSION":
-        return max(0, (t.capacity or 0) - t.held_quantity - t.sold_quantity)
-    return db.scalar(select(func.count()).select_from(m.EventSeatInventory).where(
-        m.EventSeatInventory.ticket_type_id == t.id,
-        m.EventSeatInventory.state == "AVAILABLE")) or 0
+def occ_out(db, o: m.EventOccurrence) -> dict:
+    types = db.scalars(select(m.TicketType).where(m.TicketType.occurrence_id == o.id)
+                       .order_by(m.TicketType.price_minor)).all()
+    venue = db.get(m.Venue, o.venue_id)
+    seat_avail = _seat_availability(db, [t.id for t in types if t.kind != "GENERAL_ADMISSION"])
+    return _occ_dict(o, types, venue, seat_avail)
 
 
 def sales_status(db, o, types=None) -> str:
-    if o.status == "CANCELLED":
-        return "CANCELLED"
-    t = now()
-    if t < o.sales_open_at:
-        return "NOT_OPEN"
-    if t > o.sales_close_at:
-        return "CLOSED"
     types = types if types is not None else db.scalars(
         select(m.TicketType).where(m.TicketType.occurrence_id == o.id)).all()
-    if types and all(_type_sold_out(db, x) for x in types):
-        return "SOLD_OUT"
-    return "ON_SALE"
+    seat_avail = _seat_availability(db, [t.id for t in types if t.kind != "GENERAL_ADMISSION"])
+    return _sales_status(o, types, seat_avail)
 
 
-def _type_sold_out(db, t: m.TicketType) -> bool:
-    if t.kind == "GENERAL_ADMISSION":
-        return t.held_quantity + t.sold_quantity >= (t.capacity or 0)
-    avail = db.scalar(select(func.count()).select_from(m.EventSeatInventory).where(
-        m.EventSeatInventory.ticket_type_id == t.id,
-        m.EventSeatInventory.state == "AVAILABLE"))
-    return not avail
+def event_out_many(db, events, detail=False) -> list[dict]:
+    events = list(events)
+    if not events:
+        return []
+    cats = {c.id: c for c in db.scalars(select(m.Category).where(
+        m.Category.id.in_({e.category_id for e in events})))}
+    orgs = {o.id: o for o in db.scalars(select(m.Organization).where(
+        m.Organization.id.in_({e.organization_id for e in events})))}
+    occs_by_event: dict = {}
+    occs = db.scalars(select(m.EventOccurrence).where(
+        m.EventOccurrence.event_id.in_([e.id for e in events]),
+        m.EventOccurrence.status == "SCHEDULED")
+        .order_by(m.EventOccurrence.starts_at)).all()
+    for o in occs:
+        occs_by_event.setdefault(o.event_id, []).append(o)
+    shown = occs if detail else [v[0] for v in occs_by_event.values()]
+    types_by_occ: dict = {}
+    if shown:
+        for t in db.scalars(select(m.TicketType).where(
+                m.TicketType.occurrence_id.in_([o.id for o in shown]))
+                .order_by(m.TicketType.price_minor)):
+            types_by_occ.setdefault(t.occurrence_id, []).append(t)
+    venues = {v.id: v for v in db.scalars(select(m.Venue).where(
+        m.Venue.id.in_({o.venue_id for o in shown})))} if shown else {}
+    seat_avail = _seat_availability(db, [t.id for ts in types_by_occ.values() for t in ts
+                                         if t.kind != "GENERAL_ADMISSION"])
+    out = []
+    for e in events:
+        cat, org = cats.get(e.category_id), orgs.get(e.organization_id)
+        e_occs = occs_by_event.get(e.id, [])
+        def occ_dict(o):
+            return _occ_dict(o, types_by_occ.get(o.id, []), venues.get(o.venue_id), seat_avail)
+        item = {"id": str(e.id), "slug": e.slug, "title": e.title, "description": e.description,
+                "state": e.state, "cover_url": e.cover_url, "policy_text": e.policy_text,
+                "category": {"id": str(cat.id), "slug": cat.slug, "name": cat.name} if cat else None,
+                "organization": {"id": str(org.id), "slug": org.slug, "name": org.name} if org else None,
+                "next_occurrence": occ_dict(e_occs[0]) if e_occs else None}
+        if detail:
+            item["occurrences"] = [occ_dict(o) for o in e_occs]
+        out.append(item)
+    return out
 
 
 def event_out(db, e: m.Event, detail=False) -> dict:
-    cat = db.get(m.Category, e.category_id)
-    org = db.get(m.Organization, e.organization_id)
-    occs = db.scalars(select(m.EventOccurrence).where(
-        m.EventOccurrence.event_id == e.id, m.EventOccurrence.status == "SCHEDULED")
-        .order_by(m.EventOccurrence.starts_at)).all()
-    out = {"id": str(e.id), "slug": e.slug, "title": e.title, "description": e.description,
-           "state": e.state, "cover_url": e.cover_url, "policy_text": e.policy_text,
-           "category": {"id": str(cat.id), "slug": cat.slug, "name": cat.name} if cat else None,
-           "organization": {"id": str(org.id), "slug": org.slug, "name": org.name} if org else None,
-           "next_occurrence": occ_out(db, occs[0]) if occs else None}
-    if detail:
-        out["occurrences"] = [occ_out(db, o) for o in occs]
-    return out
+    return event_out_many(db, [e], detail=detail)[0]
 
+
+
+# Public catalog TTL cache (45s): catalog pages are read-heavy and the DB is
+# remote; auth/holds/orders/inventory are never cached. Disabled in
+# local/test so writes are visible immediately there.
+_CATALOG_CACHE: dict = {}
+_CATALOG_TTL = 45.0
+
+
+def _cache_get(key):
+    if get_settings().environment in {"local", "test"}:
+        return None
+    hit = _CATALOG_CACHE.get(key)
+    if hit and hit[0] > time.monotonic():
+        return copy.deepcopy(hit[1])
+    return None
+
+
+def _cache_put(key, value):
+    if get_settings().environment not in {"local", "test"}:
+        _CATALOG_CACHE[key] = (time.monotonic() + _CATALOG_TTL, copy.deepcopy(value))
+    return value
+
+
+def catalog_cache_clear():
+    _CATALOG_CACHE.clear()
 
 # ---------- public catalog ----------
 @router.get("/categories", operation_id="listCategories")
 def categories(db: Session = Depends(get_db)):
-    return [{"id": str(c.id), "slug": c.slug, "name": c.name}
-            for c in db.scalars(select(m.Category).order_by(m.Category.name))]
+    hit = _cache_get("categories")
+    if hit is not None:
+        return hit
+    return _cache_put("categories", [{"id": str(c.id), "slug": c.slug, "name": c.name}
+            for c in db.scalars(select(m.Category).order_by(m.Category.name))])
 
 
 def _cursor_encode(v) -> str:
@@ -138,6 +212,11 @@ def list_events(q: str | None = None, category: str | None = None, city: str | N
                 sort: str = Query("starts_at", pattern="^(starts_at|price_asc|price_desc|title)$"),
                 cursor: str | None = None, limit: int = Query(20, ge=1, le=100),
                 db: Session = Depends(get_db)):
+    key = ("events", q, category, city, currency, max_price_minor,
+           starts_after, starts_before, sort, cursor, limit)
+    hit = _cache_get(key)
+    if hit is not None:
+        return hit
     # One row per event via its earliest matching scheduled occurrence.
     occ = select(m.EventOccurrence.event_id,
                  func.min(m.EventOccurrence.starts_at).label("next_start"),
@@ -172,17 +251,20 @@ def list_events(q: str | None = None, category: str | None = None, city: str | N
     if not isinstance(offset, int) or offset < 0:
         raise err(422, "INVALID_CURSOR", "Cursor is invalid.")
     rows = db.execute(stmt.order_by(*order).offset(offset).limit(limit + 1)).all()
-    items = [event_out(db, e) for e, _, _ in rows[:limit]]
+    items = event_out_many(db, [e for e, _, _ in rows[:limit]])
     nxt = _cursor_encode({"o": offset + limit}) if len(rows) > limit else None
-    return {"items": items, "next_cursor": nxt}
+    return _cache_put(key, {"items": items, "next_cursor": nxt})
 
 
 @router.get("/events/{slug}", operation_id="getPublishedEvent")
 def get_event(slug: str, db: Session = Depends(get_db)):
+    hit = _cache_get(("event", slug))
+    if hit is not None:
+        return hit
     e = db.scalar(select(m.Event).where(m.Event.slug == slug, m.Event.state == "PUBLISHED"))
     if e is None:
         raise err(404, "NOT_FOUND", "Event not found.")
-    return event_out(db, e, detail=True)
+    return _cache_put(("event", slug), event_out(db, e, detail=True))
 
 
 def venue_out(v: m.Venue) -> dict:
@@ -194,35 +276,44 @@ def venue_out(v: m.Venue) -> dict:
 
 @router.get("/venues", operation_id="listVenues")
 def list_venues(city: str | None = None, db: Session = Depends(get_db)):
+    hit = _cache_get(("venues", city))
+    if hit is not None:
+        return hit
     stmt = select(m.Venue).where(m.Venue.status == "ACTIVE").order_by(m.Venue.name)
     if city:
         stmt = stmt.where(func.lower(m.Venue.city) == city.lower())
-    return [venue_out(v) for v in db.scalars(stmt)]
+    return _cache_put(("venues", city), [venue_out(v) for v in db.scalars(stmt)])
 
 
 @router.get("/venues/{slug}", operation_id="getVenue")
 def get_venue(slug: str, db: Session = Depends(get_db)):
+    hit = _cache_get(("venue", slug))
+    if hit is not None:
+        return hit
     v = db.scalar(select(m.Venue).where(m.Venue.slug == slug, m.Venue.status == "ACTIVE"))
     if v is None:
         raise err(404, "NOT_FOUND", "Venue not found.")
     out = venue_out(v)
-    out["events"] = [event_out(db, e) for e in db.scalars(
+    out["events"] = event_out_many(db, db.scalars(
         select(m.Event).join(m.EventOccurrence, m.EventOccurrence.event_id == m.Event.id)
         .where(m.EventOccurrence.venue_id == v.id, m.Event.state == "PUBLISHED")
-        .distinct())]
-    return out
+        .distinct()).all())
+    return _cache_put(("venue", slug), out)
 
 
 @router.get("/organizations/{slug}/profile", operation_id="getOrganizationProfile")
 def org_profile(slug: str, db: Session = Depends(get_db)):
+    hit = _cache_get(("org", slug))
+    if hit is not None:
+        return hit
     org = db.scalar(select(m.Organization).where(
         m.Organization.slug == slug, m.Organization.status == "ACTIVE"))
     if org is None:
         raise err(404, "NOT_FOUND", "Organization not found.")
     events = db.scalars(select(m.Event).where(
         m.Event.organization_id == org.id, m.Event.state == "PUBLISHED")).all()
-    return {"id": str(org.id), "slug": org.slug, "name": org.name, "status": org.status,
-            "events": [event_out(db, e) for e in events]}
+    return _cache_put(("org", slug), {"id": str(org.id), "slug": org.slug, "name": org.name,
+            "status": org.status, "events": event_out_many(db, events)})
 
 
 # ---------- organizer scope helpers ----------
@@ -306,6 +397,7 @@ def update_venue(venue_id: uuid.UUID, body: VenueIn, db: Session = Depends(get_d
     for k, val in body.model_dump().items():
         setattr(v, k, val)
     db.flush()
+    catalog_cache_clear()
     return venue_out(v)
 
 
@@ -367,6 +459,7 @@ def _fill_layout(db, layout, body: LayoutIn):
                           row_label=seat.row_label, seat_label=seat.seat_label,
                           x=seat.x, y=seat.y, accessible=seat.accessible))
     db.flush()
+    catalog_cache_clear()
 
 
 @router.post("/venues/{venue_id}/layouts", status_code=201, operation_id="createLayoutDraft")
@@ -404,6 +497,7 @@ def replace_layout(layout_id: uuid.UUID, body: LayoutIn, db: Session = Depends(g
         db.query(m.Seat).filter(m.Seat.section_id == sec.id).delete()
         db.delete(sec)
     db.flush()
+    catalog_cache_clear()
     _fill_layout(db, layout, body)
     return layout_out(db, layout)
 
@@ -424,6 +518,7 @@ def publish_layout(layout_id: uuid.UUID, db: Session = Depends(get_db),
         raise err(422, "INVALID_LAYOUT", "Layout has no seats.")
     layout.state = "PUBLISHED"
     db.flush()
+    catalog_cache_clear()
     return layout_out(db, layout)
 
 
@@ -465,7 +560,7 @@ def list_org_events(organization_id: uuid.UUID, state: str | None = None,
     stmt = select(m.Event).where(m.Event.organization_id == organization_id)
     if state:
         stmt = stmt.where(m.Event.state == state)
-    return [event_out(db, e) for e in db.scalars(stmt.order_by(m.Event.created_at.desc()))]
+    return event_out_many(db, db.scalars(stmt.order_by(m.Event.created_at.desc())).all())
 
 
 @router.get("/studio/events/{event_id}", operation_id="getStudioEvent")
@@ -488,6 +583,7 @@ def update_event(event_id: uuid.UUID, body: EventIn, db: Session = Depends(get_d
         setattr(e, k, v)
     e.updated_at = now()
     db.flush()
+    catalog_cache_clear()
     return event_out(db, e, detail=True)
 
 
@@ -562,6 +658,7 @@ def lifecycle(event_id: uuid.UUID, action: str, body: TransitionIn,
             o.status = "CANCELLED"
     authz.audit(db, principal.user, e.organization_id, f"event.{action}", "event", e.id)
     db.flush()
+    catalog_cache_clear()
     return event_out(db, e, detail=True)
 
 
@@ -664,12 +761,14 @@ def map_inventory(occurrence_id: uuid.UUID, body: MappingIn, db: Session = Depen
     blocked = {str(x.seat_id) for x in existing if x.state == "BLOCKED"}
     db.query(m.EventSeatInventory).filter(m.EventSeatInventory.occurrence_id == o.id).delete()
     db.flush()
+    catalog_cache_clear()
     for sid, type_id in seen.items():
         db.add(m.EventSeatInventory(occurrence_id=o.id, seat_id=uuid.UUID(sid), layout_id=o.layout_id,
                                     ticket_type_id=type_id,
                                     state="BLOCKED" if sid in blocked else "AVAILABLE"))
     o.inventory_version += 1
     db.flush()
+    catalog_cache_clear()
     return {"occurrence_id": str(o.id), "mapped_seats": len(seen),
             "inventory_version": o.inventory_version}
 
@@ -764,6 +863,7 @@ def add_favorite(event_id: uuid.UUID, db: Session = Depends(get_db),
     if db.get(m.Favorite, (principal.user.id, event_id)) is None:
         db.add(m.Favorite(user_id=principal.user.id, event_id=event_id))
         db.flush()
+        catalog_cache_clear()
     return {"event_id": str(event_id), "favorite": True}
 
 
@@ -782,7 +882,7 @@ def list_favorites(db: Session = Depends(get_db),
     events = db.scalars(select(m.Event).join(m.Favorite, m.Favorite.event_id == m.Event.id)
                         .where(m.Favorite.user_id == principal.user.id,
                                m.Event.state == "PUBLISHED")).all()
-    return [event_out(db, e) for e in events]
+    return event_out_many(db, events)
 
 
 # ---------- local media adapter (no external credential) ----------

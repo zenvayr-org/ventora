@@ -4,8 +4,8 @@ import { SearchBar } from "@/components/events/search-bar";
 import { HomeSections } from "@/components/events/home-sections";
 import { catalogMonths } from "@/lib/catalog";
 
-// Catalog data is live in API mode; never prerender against the backend.
-export const dynamic = "force-dynamic";
+// Public catalog: ISR, refreshed at most every 60s. Booking/inventory stay live.
+export const revalidate = 60;
 
 export default async function HomePage() {
   const [events, categories, venues] = await Promise.all([

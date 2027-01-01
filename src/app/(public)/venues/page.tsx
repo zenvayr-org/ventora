@@ -8,8 +8,8 @@ import { routes } from "@/lib/routes";
 import { DemoBadge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 
-// Catalog data is live in API mode; never prerender against the backend.
-export const dynamic = "force-dynamic";
+// Public catalog: ISR, refreshed at most every 60s. Booking/inventory stay live.
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Venues",

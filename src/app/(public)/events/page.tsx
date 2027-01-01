@@ -19,8 +19,8 @@ import {
 import { formatMonthLabel } from "@/lib/search";
 import { formatMoney } from "@/lib/format";
 
-// Catalog data is live in API mode; never prerender against the backend.
-export const dynamic = "force-dynamic";
+// Public catalog: ISR, refreshed at most every 60s. Booking/inventory stay live.
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Discover events",

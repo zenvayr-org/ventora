@@ -12,8 +12,8 @@ import { BackToResults, SaveInlineButton, ShareButton } from "@/components/event
 import { TicketSelector } from "@/components/events/ticket-selector";
 import { EventCard } from "@/components/events/event-card";
 
-// Catalog data is live in API mode; never prerender against the backend.
-export const dynamic = "force-dynamic";
+// Public catalog: ISR, refreshed at most every 60s. Booking/inventory stay live.
+export const revalidate = 60;
 
 /** Demo catalog slugs are known at build time; unknown slugs 404. API mode revisits this. */
 // Demo slugs are known at build time; API mode renders new slugs on demand.
