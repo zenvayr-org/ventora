@@ -73,3 +73,19 @@ Walkthrough: Explore → event → Choose seats → sign in → select → Reser
 Continue to checkout → Pay → confirmation → Tickets tab → ticket QR.
 Staff: Profile → Staff mode (needs organizer assignment) → event → scan.
 Use local/staging API (`.env.local`) for account/hold/payment testing.
+
+## Step 8 addendum — APK build attempt (2027-01-01)
+Local route attempted $0: JDK + Android SDK installed on VM, `expo prebuild`
+generated `apps/mobile/android/` (gitignored), Gradle assemble attempted.
+BLOCKED: VM network policy breaks Gradle/Maven downloads (SSL broken pipe /
+connection failures fetching dependencies); no APK produced, installation
+unverified. EAS cloud build needs an Expo account (not created, no spend).
+Exact owner/EAS commands:
+```powershell
+Set-Location .\ventora\apps\mobile
+npm ci
+npx eas-cli login
+npx eas-cli build --platform android --profile preview
+```
+Or local Android Studio route: `npx expo prebuild --platform android`, open
+`apps\mobile\android` in Android Studio, Build > Build APK(s).
