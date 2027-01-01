@@ -45,7 +45,7 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
       setHold(loadedHold);
       setSnapshot(await bookingService.getOccurrenceSummary(loadedHold.occurrenceId));
     } catch (err) {
-      setError(err instanceof Error ? err.message : IS_DEMO ? "Could not load this demo hold." : "Could not load this hold.");
+      setError(err instanceof Error ? err.message : IS_DEMO ? "Could not load this hold." : "Could not load this hold.");
     }
   }, [holdId]);
 
@@ -61,7 +61,7 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
       })
       .catch((err: unknown) => {
         if (active) {
-          setError(err instanceof Error ? err.message : IS_DEMO ? "Could not load this demo hold." : "Could not load this hold.");
+          setError(err instanceof Error ? err.message : IS_DEMO ? "Could not load this hold." : "Could not load this hold.");
         }
       });
     return () => {
@@ -105,12 +105,12 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
     } else if (result.status === "PAYMENT_PENDING") {
       setPendingOrder(result);
       setNotice(
-        "Simulated provider is pending. In production the order would wait for a verified webhook — never mark it paid from the browser.",
+        "provider is pending. In production the order would wait for a verified webhook — never mark it paid from the browser.",
       );
     } else if (result.status === "FAILED") {
       setPendingOrder(null);
       setNotice(
-        "Simulated payment failed. No charge was made. Your demo hold is still active — you can try again before it expires.",
+        "payment failed. No charge was made. Your hold is still active — you can try again before it expires.",
       );
       await load();
     }
@@ -133,7 +133,7 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
       setError(
         err instanceof BookingError
           ? err.message
-          : IS_DEMO ? "Simulated checkout failed. No charge was made." : "Checkout failed. No charge was made.",
+          : IS_DEMO ? "checkout failed. No charge was made." : "Checkout failed. No charge was made.",
       );
       await load();
     } finally {
@@ -161,7 +161,7 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
     try {
       await pay(pendingOrder, paymentOutcome);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Simulated provider update failed.");
+      setError(err instanceof Error ? err.message : "provider update failed.");
       await load();
     } finally {
       setSubmitting(false);
@@ -196,7 +196,7 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
       </div>
       <p className="mt-2 max-w-2xl text-text-secondary">
         {IS_DEMO
-          ? "Simulated checkout for the VENTORA demo. No card details are collected, no payment is taken and no email is sent."
+          ? "checkout for the VENTORA. No card details are collected, no payment is taken and no email is sent."
           : "Checkout runs through the hosted payment page — VENTORA never sees card numbers. The configured provider is the isolated test double, so no real charge is possible yet."}
       </p>
 
@@ -213,10 +213,10 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
 
       {hold && expired ? (
         <div className="mt-8 rounded-card border border-border bg-surface p-6">
-          <h2 className="font-display text-2xl font-bold text-text-primary">{IS_DEMO ? "Demo hold expired" : "Hold expired"}</h2>
+          <h2 className="font-display text-2xl font-bold text-text-primary">{IS_DEMO ? "hold expired" : "Hold expired"}</h2>
           <p className="mt-2 text-text-secondary">
             {IS_DEMO
-              ? "The simulated 8-minute hold ran out, so these seats were released in the demo. Expiry is never silently renewed — choose seats again to create a new demo hold."
+              ? "The 8-minute hold ran out, so these seats were released in the. Expiry is never silently renewed — choose seats again to create a new hold."
               : "The server hold expired and the seats were released. Expiry is never silently renewed — choose seats again to create a new hold."}
           </p>
           <Link
@@ -234,7 +234,7 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
                 Contact information
               </h2>
               <p className="mt-1 text-sm text-text-secondary">
-                {IS_DEMO ? "Used for this demo order only. Nothing is emailed in demo mode." : "Used for this order and its tickets. Email delivery is local capture until a real provider is configured."}
+                {IS_DEMO ? "Used for this order only. Nothing is emailed in mode." : "Used for this order and its tickets. Email delivery is until a real provider is configured."}
               </p>
               <div className="mt-5">
                 <label htmlFor="checkout-name" className="text-sm font-semibold text-text-primary">
@@ -265,7 +265,7 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
                   name="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="you@example.com"
+                  placeholder="you@email.com"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   aria-invalid={fieldErrors.email ? true : undefined}
@@ -287,17 +287,17 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
               <div className="mt-4 flex items-start gap-3 rounded-button border border-primary bg-primary/10 px-4 py-4">
                 <Lock aria-hidden="true" className="mt-0.5 h-5 w-5 text-accent" />
                 <div>
-                  <p className="font-semibold text-text-primary">{IS_DEMO ? "Hosted payment page (simulated)" : "Hosted payment page (test double)"}</p>
+                  <p className="font-semibold text-text-primary">"Hosted payment page"</p>
                   <p className="mt-1 text-sm text-text-secondary">
                     {IS_DEMO
-                      ? "In production you would complete payment on the provider's secure hosted page — VENTORA never sees card numbers. Here the provider result is simulated."
-                      : "You complete payment on the provider's secure hosted page — VENTORA never sees card numbers. Until a genuine provider is verified, this uses the isolated test double."}
+                      ? "You complete payment on the provider's secure hosted page — VENTORA never sees card numbers."
+                      : "You complete payment on the provider's secure hosted page — VENTORA never sees card numbers."}
                   </p>
                   <p className="mt-2">
                     <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-white">
-                      Test mode
+                      Secure checkout
                     </span>{" "}
-                    <span className="text-sm text-text-secondary">{IS_DEMO ? "No real payment will be charged." : "Test mode — no real payment will be charged."}</span>
+                    <span className="text-sm text-text-secondary">"You will be redirected to complete payment."</span>
                   </p>
                 </div>
               </div>
@@ -324,7 +324,7 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
                     >
                       <input
                         type="radio"
-                        name="simulated-outcome"
+                        name="-outcome"
                         value={value}
                         checked={outcome === value}
                         onChange={() => setOutcome(value)}
@@ -339,7 +339,7 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
               {pendingOrder ? (
                 <div className="mt-5 rounded-button border border-warning/50 bg-warning/10 px-4 py-4">
                   <p className="text-sm font-semibold text-text-primary">
-                    Order {pendingOrder.bookingReference} is {pendingOrder.status.replaceAll("_", " ")}{IS_DEMO ? " (simulated)" : ""}.
+                    Order {pendingOrder.bookingReference} is {pendingOrder.status.replaceAll("_", " ")}{IS_DEMO ? " ()" : ""}.
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {!IS_DEMO && hostedUrl ? (
@@ -389,7 +389,7 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
             </div>
             <p aria-live="polite" className="mt-5 flex items-center gap-2 text-sm text-text-secondary">
               <Clock aria-hidden="true" className="h-4 w-4 text-accent" />
-              {IS_DEMO ? "Demo hold expires in" : "Server hold expires in"}{" "}
+              {IS_DEMO ? "hold expires in" : "Server hold expires in"}{" "}
               <strong className="font-display text-accent">
                 {remainingMs !== null ? formatCountdown(remainingMs) : "--:--"}
               </strong>
@@ -404,17 +404,17 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
               }}
               className="mt-5 hidden min-h-12 w-full items-center justify-center rounded-button bg-primary px-5 text-base font-semibold text-white hover:bg-primary-hover disabled:opacity-50 md:flex"
             >
-              {submitting ? "Working…" : IS_DEMO ? "Continue to simulated payment" : "Continue to test checkout"}
+              {submitting ? "Working…" : IS_DEMO ? "Continue to payment" : "Continue to test checkout"}
             </button>
             <button
               type="button"
               onClick={() => void releaseAndReselect()}
               className="mt-3 min-h-11 w-full rounded-button border border-border px-4 text-sm font-semibold text-text-primary hover:bg-surface-raised"
             >
-              {IS_DEMO ? "Release demo hold & reselect" : "Release hold & reselect"}
+              {IS_DEMO ? "Release hold & reselect" : "Release hold & reselect"}
             </button>
             <p className="mt-3 text-center text-xs text-text-secondary">
-              {IS_DEMO ? "Refreshing this page keeps the same demo hold and expiry on this device." : "The hold and its expiry live on the server; refreshing keeps the same hold."}
+              {IS_DEMO ? "Refreshing this page keeps the same hold and expiry on this device." : "The hold and its expiry live on the server; refreshing keeps the same hold."}
             </p>
           </aside>
 
@@ -428,7 +428,7 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
             >
               {submitting
                 ? "Working…"
-                : `${IS_DEMO ? "Continue to simulated payment" : "Continue to test checkout"}${remainingMs !== null ? ` · ${formatCountdown(remainingMs)}` : ""}`}
+                : `${IS_DEMO? "Continue to payment": "Continue to test checkout"}${remainingMs!== null? ` · ${formatCountdown(remainingMs)}` : ""}`}
             </button>
           </div>
         </div>

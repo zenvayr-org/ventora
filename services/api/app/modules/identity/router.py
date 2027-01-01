@@ -38,7 +38,9 @@ def _rate(request: Request, email: str) -> None:
 @router.post("/auth/register", status_code=201, response_model=MessageOut, operation_id="register")
 def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
     _rate(request, body.email)
-    service.register(db, body.email, body.display_name, body.password)
+    if service.register(db, body.email, body.display_name, body.password):
+        return {"message": "Demo account auto-verified — no verification token needed. You can sign in now.",
+                "auto_verified": True}
     return GENERIC_REGISTER
 
 

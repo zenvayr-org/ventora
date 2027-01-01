@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Audit log" };
 
 export default function AuditlogPage() {
   return (
-    <AdminShell title="Audit log" subtitle={IS_DEMO ? "Demo audit preview entries from simulated admin and organizer actions." : "Redacted server audit entries."}>
+    <AdminShell title="Audit log" subtitle={IS_DEMO ? "audit preview entries from admin and organizer actions." : "Redacted server audit entries."}>
       <AdminAuditClient />
     </AdminShell>
   );

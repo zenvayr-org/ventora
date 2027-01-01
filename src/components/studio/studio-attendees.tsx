@@ -91,14 +91,14 @@ export function StudioAttendeesClient({ occurrenceId }: { occurrenceId: string }
       {scannerNote ? (
         <div role="status" className="rounded-button border border-warning/50 bg-warning/10 px-4 py-3 text-sm font-medium text-warning">
           {IS_DEMO
-            ? "Staff check-in is a future mobile staff mode with server-validated signed credentials. This web preview does not scan or validate tickets, and demo QR placeholders are not valid for entry."
+            ? "Staff check-in is a future mobile staff mode with server-validated signed credentials. This web preview does not scan or validate tickets, and QR placeholders are present at entry."
             : "Staff check-in runs through the API with signed credentials and is accepted exactly once. A web camera scanner is not implemented yet — staff use the check-in endpoint/mobile mode."}
         </div>
       ) : null}
-      {current ? <p className="text-sm text-text-secondary">{current.eventTitle} · {current.occurrence.venue.name} · {IS_DEMO ? "demo attendees derived from seeded orders." : "attendees from actual orders."} No credentials are shown.</p> : null}
+      {current ? <p className="text-sm text-text-secondary">{current.eventTitle} · {current.occurrence.venue.name} · {IS_DEMO ? "attendees derived from orders." : "attendees from actual orders."} No credentials are shown.</p> : null}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          [IS_DEMO ? "Tickets sold (demo)" : "Tickets sold", sold], ["Checked in", IS_DEMO ? "Unavailable" : checkedIn], ["Pending check-in", pending], ["Refunded", refunded],
+          [IS_DEMO ? "Tickets sold " : "Tickets sold", sold], ["Checked in", IS_DEMO ? "Unavailable" : checkedIn], ["Pending check-in", pending], ["Refunded", refunded],
         ].map(([label, value]) => (
           <div key={label} className="rounded-card border border-border bg-surface p-5">
             <p className="text-sm text-text-secondary">{label}</p>
@@ -127,7 +127,7 @@ export function StudioAttendeesClient({ occurrenceId }: { occurrenceId: string }
           <option value="ticket">Sort: ticket ID</option>
         </select>
       </div>
-      <p aria-live="polite" className="text-sm text-text-secondary">{result.total} attendee{result.total === 1 ? "" : "s"} match{IS_DEMO ? " (demo)" : ""}</p>
+      <p aria-live="polite" className="text-sm text-text-secondary">{result.total} attendee{result.total === 1 ? "" : "s"} match{IS_DEMO ? " " : ""}</p>
       {result.rows.length === 0
         ? <EmptyState title="No attendees match" description="Try another search/filter, or pick a different occurrence." />
         : (
@@ -167,7 +167,7 @@ export function StudioAttendeesClient({ occurrenceId }: { occurrenceId: string }
             </div>
             <dl className="mt-4 space-y-2 text-sm">
               {[
-                ["Ticket ID", selected.ticketId], [IS_DEMO ? "Email (demo)" : "Email", selected.attendeeEmail],
+                ["Ticket ID", selected.ticketId], [IS_DEMO ? "Email " : "Email", selected.attendeeEmail],
                 ["Event", selected.eventTitle], ["Ticket type", selected.ticketTypeName],
                 ["Seat", selected.seatLabel ?? "General admission"],
                 ["Booking reference", selected.bookingReference],
@@ -178,7 +178,7 @@ export function StudioAttendeesClient({ occurrenceId }: { occurrenceId: string }
                 <div key={k} className="flex justify-between gap-4 border-b border-border pb-2"><dt className="text-text-secondary">{k}</dt><dd className="text-right font-semibold text-text-primary">{v}</dd></div>
               ))}
             </dl>
-            <p className="mt-4 text-xs text-text-secondary">{IS_DEMO ? "No QR credential or payment details are exposed. Demo data only." : "No QR credential or payment details are exposed."}</p>
+            <p className="mt-4 text-xs text-text-secondary">{IS_DEMO ? "No QR credential or payment details are exposed. data only." : "No QR credential or payment details are exposed."}</p>
           </div>
         </div>
       ) : null}

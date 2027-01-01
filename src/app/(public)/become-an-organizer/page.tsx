@@ -21,14 +21,14 @@ const features = [
 export default function BecomeOrganizerPage() {
   return (
     <section className="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8">
-      <DemoBadge label={IS_DEMO ? "Organizer onboarding — demo preview" : "Organizer onboarding — pending review"} />
+      <DemoBadge label={IS_DEMO ? "Organizer onboarding — preview" : "Organizer onboarding — pending review"} />
       <h1 className="mt-4 max-w-3xl font-display text-4xl font-bold tracking-tight text-text-primary sm:text-5xl">
         Put your event on VENTORA.
       </h1>
       <p className="mt-4 max-w-2xl leading-7 text-text-secondary">
         {IS_DEMO
-          ? "VENTORA Studio is being built as part of this flagship frontend. In demo mode nothing you enter here creates a real organizer account."
-          : "Create an organizer organization, design your venue layout, and submit events for platform review. Payments run in test mode until a genuine provider is verified."}
+          ? "VENTORA Studio is being built as part of this flagship frontend. Nothing you enter here creates a real organizer account."
+          : "Create an organizer organization, design your venue layout, and submit events for platform review. Payments are processed through hosted checkout."}
       </p>
       <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {features.map(({ icon: Icon, title, text }) => (

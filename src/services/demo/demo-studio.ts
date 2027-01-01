@@ -60,7 +60,7 @@ export function createDemoStudioService(options?: { storage?: DemoStorage }): St
   }
 
   return {
-    mode: "demo",
+    mode: "",
     async listOrganizations() { return demoOrganizers; },
     async listEvents(organizationId) {
       const orders = allOrders();
@@ -100,14 +100,14 @@ export function createDemoStudioService(options?: { storage?: DemoStorage }): St
       return attendeesFromOrders(allOrders(), catalog, occurrenceId);
     },
     async createEventFromDraft() {
-      throw new Error("Demo mode saves drafts on this device only; API mode creates the server event.");
+      throw new Error("mode saves drafts on this device only; creates the server event.");
     },
     async eventAction() {
-      throw new Error("Demo lifecycle is simulated locally; API mode calls the server.");
+      throw new Error("lifecycle is locally; calls the server.");
     },
     async listMembers() {
       return [
-        { userId: "demo-owner", email: "elara@example.com", displayName: "Elara Demo", role: "OWNER", status: "ACTIVE", simulated: true },
+        { userId: "demo-owner", email: "elara@example.com", displayName: "Elara ", role: "OWNER", status: "ACTIVE", simulated: true },
         { userId: "demo-manager", email: "alex.morgan@example.com", displayName: "Alex Morgan", role: "MANAGER", status: "ACTIVE", simulated: true },
       ];
     },
@@ -121,12 +121,12 @@ export function createDemoStudioService(options?: { storage?: DemoStorage }): St
       return {
         id: `venue-demo-${input.slug}`, slug: input.slug, name: input.name,
         city: input.city, address: input.address, countryCode: input.countryCode,
-        timeZone: input.timeZone, description: "Demo venue preview.",
-        capacityLabel: "Capacity not set (demo)", accessibilityNotes: [],
+        timeZone: input.timeZone, description: "venue preview.",
+        capacityLabel: "Capacity not set ", accessibilityNotes: [],
       };
     },
     async saveLayoutDraft() {
-      throw new Error("Demo layout versions save on this device only; API mode creates a server layout version.");
+      throw new Error("layout versions save on this device only; creates a server layout version.");
     },
     async listLayouts() {
       return [{ id: "layout-rivermere-v1", version: 1, state: "PUBLISHED", seatCount: 160 }];

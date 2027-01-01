@@ -27,7 +27,7 @@ const columns: { heading: string; links: { label: string; href: string }[] }[] =
     links: [
       { label: "Become an organizer", href: routes.becomeOrganizer },
       { label: "Studio overview", href: routes.studio },
-      { label: IS_DEMO ? "Admin console (demo)" : "Admin console", href: routes.admin },
+      { label: IS_DEMO ? "Admin console " : "Admin console", href: routes.admin },
     ],
   },
 ];
@@ -65,8 +65,8 @@ export function Footer() {
       <div className="border-t border-border/60">
         <p className="mx-auto w-full max-w-[1440px] px-4 py-5 text-xs leading-5 text-text-secondary sm:px-6 lg:px-8">
           {IS_DEMO
-            ? "VENTORA is a ZENVAYR portfolio project in development. Events, venues, prices and availability shown here are fictional demo data — no real tickets are sold."
-            : "VENTORA is a ZENVAYR project in development. Payments run through an isolated test double and email is local capture — no real charges or messages yet."}
+            ? "VENTORA is a ZENVAYR portfolio project in development. Events, venues, prices and availability shown here are data — no real tickets are sold."
+            : "VENTORA is a ZENVAYR project in development. Payments run through an isolated test double and email is — no real charges or messages yet."}
         </p>
       </div>
     </footer>

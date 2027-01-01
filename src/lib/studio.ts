@@ -179,7 +179,7 @@ export function queryAttendees(attendees: Attendee[], query: AttendeeQuery) {
 export function attendeesCsv(attendees: Attendee[]): string {
   const escape = (value: string) => `"${value.replace(/"/g, '""')}"`;
   const lines = [
-    "# VENTORA DEMO EXPORT — simulated attendees, not real customer data",
+    "# VENTORA EXPORT — attendees, not real customer data",
     "ticket_id,attendee,email,ticket_type,seat,order_status,check_in_status,booking_reference",
     ...attendees.map((a) =>
       [a.ticketId, a.attendeeName, a.attendeeEmail, a.ticketTypeName, a.seatLabel ?? "", a.orderStatus, a.checkInStatus, a.bookingReference]
@@ -230,7 +230,7 @@ export function validateWizardStep(step: number, draft: EventDraftInput): Record
       errors.salesEndLocal = "Sales end must be after sales start.";
     }
     if (draft.salesEndLocal && draft.startsAtLocal && draft.salesEndLocal > draft.startsAtLocal) {
-      errors.salesEndLocal = "Demo rule: sales end before the event starts.";
+      errors.salesEndLocal = "rule: sales end before the event starts.";
     }
   }
   if (step === 2) {
@@ -329,7 +329,7 @@ export function validateLayout(layout: VenueLayout): string[] {
   if (positions.size !== seats.length) errors.push("Overlapping seat positions detected.");
   const labels = seats.map((s) => s.id);
   if (new Set(labels).size !== labels.length) errors.push("Duplicate seat labels detected.");
-  if (seats.length > 5000) errors.push("Demo capacity limit is 5,000 seats.");
+  if (seats.length > 5000) errors.push("capacity limit is 5,000 seats.");
   for (const id of layout.accessibleSeatIds) {
     if (!labels.includes(id)) errors.push(`Accessible seat ${id} does not exist in this layout.`);
   }

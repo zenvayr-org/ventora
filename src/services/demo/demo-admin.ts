@@ -49,64 +49,64 @@ const extraReviews: Omit<AdminEventReview, "simulated">[] = [
     id: "evt-studio-pending", title: "After Hours: Encore Night", categoryLabel: "Music",
     organizationId: "org-after-hours-touring", organizationName: orgName("org-after-hours-touring"),
     lifecycle: "PENDING_REVIEW", submittedAt: "2027-02-08T14:20:00Z",
-    description: "Encore performance submitted by the organizer for platform review (demo listing).",
-    venueName: "Rivermere Concert Hall", occurrenceLabel: "Proposed: Mar 2027 (demo)",
+    description: "Encore performance submitted by the organizer for platform review (listing).",
+    venueName: "Rivermere Concert Hall", occurrenceLabel: "Proposed: Mar 2027 ",
     policies: demoEvents[0].policies, image: demoEvents[0].image,
   },
   {
     id: "evt-admin-pending-neon", title: "Neon Coast Live", categoryLabel: "Music",
     organizationId: "org-lantern-presents", organizationName: orgName("org-lantern-presents"),
     lifecycle: "PENDING_REVIEW", submittedAt: "2027-02-07T11:05:00Z",
-    description: "Electronic showcase awaiting moderation review (demo listing).",
-    venueName: "The Lantern House", occurrenceLabel: "Proposed: Apr 2027 (demo)",
+    description: "Electronic showcase awaiting moderation review (listing).",
+    venueName: "The Lantern House", occurrenceLabel: "Proposed: Apr 2027 ",
     policies: demoEvents[2].policies, image: demoEvents[4].image,
   },
   {
     id: "evt-admin-pending-summit", title: "Product Summit 2027", categoryLabel: "Conferences",
     organizationId: "org-design-forward", organizationName: orgName("org-design-forward"),
     lifecycle: "PENDING_REVIEW", submittedAt: "2027-02-06T09:40:00Z",
-    description: "Product leadership summit submitted for review (demo listing).",
-    venueName: "Summit Convention Center", occurrenceLabel: "Proposed: May 2027 (demo)",
+    description: "Product leadership summit submitted for review (listing).",
+    venueName: "Summit Convention Center", occurrenceLabel: "Proposed: May 2027 ",
     policies: demoEvents[3].policies, image: demoEvents[3].image,
   },
   {
     id: "evt-studio-rejected", title: "Rooftop Sessions", categoryLabel: "Music",
     organizationId: "org-lantern-presents", organizationName: orgName("org-lantern-presents"),
     lifecycle: "REJECTED", submittedAt: "2027-01-28T16:00:00Z",
-    description: "Rejected in a previous demo review; organizer may revise and resubmit.",
-    venueName: "The Lantern House", occurrenceLabel: "Not scheduled (demo)",
+    description: "Rejected in a previous review; organizer may revise and resubmit.",
+    venueName: "The Lantern House", occurrenceLabel: "Not scheduled ",
     policies: demoEvents[2].policies, image: demoEvents[4].image,
   },
   {
     id: "evt-studio-cancelled", title: "Winter Comedy Special", categoryLabel: "Comedy",
     organizationId: "org-lantern-presents", organizationName: orgName("org-lantern-presents"),
     lifecycle: "CANCELLED", submittedAt: "2027-01-20T12:00:00Z",
-    description: "Cancelled by the organizer before publication (demo listing).",
-    venueName: "The Lantern House", occurrenceLabel: "Cancelled (demo)",
+    description: "Cancelled by the organizer before publication (listing).",
+    venueName: "The Lantern House", occurrenceLabel: "Cancelled ",
     policies: demoEvents[2].policies, image: demoEvents[2].image,
   },
   {
     id: "evt-studio-draft", title: "Neon Coast Tour (draft)", categoryLabel: "Music",
     organizationId: "org-after-hours-touring", organizationName: orgName("org-after-hours-touring"),
     lifecycle: "DRAFT", submittedAt: "2027-02-09T08:15:00Z",
-    description: "Organizer draft — not submitted for review (demo listing).",
-    venueName: "Rivermere Concert Hall", occurrenceLabel: "Draft (demo)",
+    description: "Organizer draft — not submitted for review (listing).",
+    venueName: "Rivermere Concert Hall", occurrenceLabel: "Draft ",
     policies: demoEvents[0].policies, image: demoEvents[0].image,
   },
 ];
 
 const seedAudit: AuditEntry[] = [
   {
-    id: "audit-seed-1", action: "Event submitted for review", actor: "organizer demo preview",
-    scope: "After Hours: Encore Night", outcome: "Pending review (demo)", createdAt: "2027-02-08T14:20:00Z", simulated: true,
+    id: "audit-seed-1", action: "Event submitted for review", actor: "organizer preview",
+    scope: "After Hours: Encore Night", outcome: "Pending review ", createdAt: "2027-02-08T14:20:00Z", simulated: true,
   },
   {
-    id: "audit-seed-2", action: "Event submitted for review", actor: "organizer demo preview",
-    scope: "Neon Coast Live", outcome: "Pending review (demo)", createdAt: "2027-02-07T11:05:00Z", simulated: true,
+    id: "audit-seed-2", action: "Event submitted for review", actor: "organizer preview",
+    scope: "Neon Coast Live", outcome: "Pending review ", createdAt: "2027-02-07T11:05:00Z", simulated: true,
   },
   {
-    id: "audit-seed-3", action: "Event rejected", actor: "admin demo preview",
-    scope: "Rooftop Sessions", outcome: "Rejected with reason (demo)", createdAt: "2027-01-29T10:00:00Z", simulated: true,
+    id: "audit-seed-3", action: "Event rejected", actor: "admin preview",
+    scope: "Rooftop Sessions", outcome: "Rejected with reason ", createdAt: "2027-01-29T10:00:00Z", simulated: true,
   },
 ];
 
@@ -169,14 +169,14 @@ export function createDemoAdminService(options?: { storage?: DemoStorage; now?: 
         id: `refund-seed-${order.bookingReference.toLowerCase()}`, orderId: order.id,
         bookingReference: order.bookingReference, eventTitle: eventForOrder(order).event?.title ?? "—",
         amountMinor: order.quote.totalMinor, currency: order.quote.currency,
-        reason: "Demo refund recorded in seeded transactions",
+        reason: "refund recorded in transactions",
         status: state.refundStatus[`refund-seed-${order.bookingReference.toLowerCase()}`] ?? "COMPLETED_DEMO",
         createdAt: order.createdAt, simulated: true,
       });
     }
     // Pending requests against paid orders (fictional, labelled demo).
     const pendingSeeds: { ref: string; reason: string; createdAt: string }[] = [
-      { ref: "VNT-2027-0148", reason: "Schedule change — demo request", createdAt: "2027-02-09T13:30:00Z" },
+      { ref: "VNT-2027-0148", reason: "Schedule change — request", createdAt: "2027-02-09T13:30:00Z" },
     ];
     for (const seed of pendingSeeds) {
       const order = orders.find((o) => o.bookingReference === seed.ref);
@@ -213,13 +213,13 @@ export function createDemoAdminService(options?: { storage?: DemoStorage; now?: 
   function appendAudit(state: AdminState, action: string, scope: string, outcome: string) {
     state.audit.unshift({
       id: `audit-demo-${now().getTime().toString(36)}-${state.audit.length}`,
-      action, actor: "admin demo preview", scope, outcome,
+      action, actor: "admin preview", scope, outcome,
       createdAt: now().toISOString(), simulated: true,
     });
   }
 
   return {
-    mode: "demo",
+    mode: "",
     async getOverview() {
       const state = load();
       return computeAdminOverview({
@@ -232,10 +232,10 @@ export function createDemoAdminService(options?: { storage?: DemoStorage; now?: 
       const state = load();
       const rows = moderationRows(state);
       const row = rows.find((r) => r.id === eventId);
-      if (!row) throw new Error("Event not found in demo moderation queue.");
+      if (!row) throw new Error("Event not found in moderation queue.");
       const next = moderateLifecycle(row.lifecycle, decision, reason);
       state.lifecycle[eventId] = next;
-      appendAudit(state, `Event ${decision.toLowerCase()} (simulated)`, row.title,
+      appendAudit(state, `Event ${decision.toLowerCase()} ()`, row.title,
         `${row.lifecycle} → ${next}${reason.trim() ? ` — ${reason.trim()}` : ""}`);
       save(state);
       return moderationRows(state);
@@ -260,12 +260,12 @@ export function createDemoAdminService(options?: { storage?: DemoStorage; now?: 
       }
       const users = [...byName.values()];
       users.push({
-        id: DEMO_CUSTOMER.id, displayName: "Platform Admin (demo)", maskedEmail: maskEmail("admin@example.com"),
+        id: DEMO_CUSTOMER.id, displayName: "Platform Admin ", maskedEmail: maskEmail("admin@example.com"),
         role: "admin", status: "ACTIVE", orders: 0, tickets: 0, firstSeenAt: null, simulated: true,
       });
       for (const org of demoOrganizers) {
         users.push({
-          id: `user-${org.id}`, displayName: `${org.name} owner (demo)`, maskedEmail: maskEmail(org.contactEmail),
+          id: `user-${org.id}`, displayName: `${org.name} owner `, maskedEmail: maskEmail(org.contactEmail),
           role: "organizer", status: org.status === "SUSPENDED" ? "SUSPENDED" : "ACTIVE",
           orders: 0, tickets: 0, firstSeenAt: null, simulated: true,
         });
@@ -289,10 +289,10 @@ export function createDemoAdminService(options?: { storage?: DemoStorage; now?: 
       const state = load();
       const rows = refundRows(state);
       const row = rows.find((r) => r.id === refundId);
-      if (!row) throw new Error("Refund request not found in demo data.");
+      if (!row) throw new Error("Refund request not found in data.");
       const next = decideRefundStatus(row.status, decision, reason);
       state.refundStatus[refundId] = next;
-      appendAudit(state, `Refund ${decision.toLowerCase()} (simulated preview)`,
+      appendAudit(state, `Refund ${decision.toLowerCase()} (preview)`,
         `${row.bookingReference} · ${row.eventTitle}`,
         `${next} — no provider refund was sent${reason.trim() ? ` — ${reason.trim()}` : ""}`);
       save(state);

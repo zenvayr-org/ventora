@@ -7,10 +7,10 @@ import { formatEventDate, formatEventTime, formatMoney } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
 const availabilityLabel: Record<string, string> = {
-  available: "Tickets available (demo)",
-  low: "Selling fast (demo)",
-  "sold-out": "Sold out (demo)",
-  "not-on-sale": "Not on sale yet (demo)",
+  available: "Tickets available ",
+  low: "Selling fast ",
+  "sold-out": "Sold out ",
+  "not-on-sale": "Not on sale yet ",
 };
 
 /**
@@ -131,13 +131,13 @@ export function TicketSelector({ occurrences }: { occurrences: ResolvedOccurrenc
           disabled
           className="mt-4 flex min-h-12 w-full cursor-not-allowed items-center justify-center rounded-button bg-surface-raised px-5 text-base font-semibold text-text-secondary"
         >
-          {occurrence.salesStatus === "CANCELLED" ? "Event cancelled (demo)" : "Not bookable in demo"}
+          {occurrence.salesStatus === "CANCELLED" ? "Event cancelled " : "Not bookable in "}
         </button>
       )}
       <p className="mt-3 text-center text-xs text-text-secondary">
         {reserved
-          ? "Select your preferred seats on the venue map. Nothing is reserved until you confirm a demo hold."
-          : "General admission — choose quantities on the next step. Nothing is reserved until you confirm a demo hold."}
+          ? "Select your preferred seats on the venue map. Nothing is reserved until you confirm a hold."
+          : "General admission — choose quantities on the next step. Nothing is reserved until you confirm a hold."}
       </p>
     </section>
   );

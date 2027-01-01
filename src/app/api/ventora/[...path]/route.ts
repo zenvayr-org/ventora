@@ -34,7 +34,7 @@ async function proxy(request: NextRequest, path: string[]): Promise<NextResponse
     return NextResponse.json(
       {
         code: "API_UNAVAILABLE",
-        message: "VENTORA API could not be reached. API mode never falls back to demo data.",
+        message: "VENTORA API could not be reached. never falls back to data.",
         details: {},
       },
       { status: 502 },

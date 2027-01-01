@@ -40,21 +40,37 @@ def _issue_auth_token(db: Session, user: m.User, purpose: str, ttl: timedelta, t
     mail_adapter.queue(db, topic=topic, user_id=user.id, email=user.email, token=token)
 
 
-def register(db: Session, email: str, display_name: str, password: str) -> None:
-    """Generic outcome regardless of whether the account already exists."""
+def register(db: Session, email: str, display_name: str, password: str) -> bool:
+    """Generic outcome regardless of whether the account already exists.
+
+    Demo environment only: mail is local-capture and tokens are never
+    delivered, so accounts auto-verify (ACTIVE + verified_at) and no token
+    is issued. Staging/production keep the token flow unchanged.
+    Returns True when demo auto-verify mode is on (mode indicator only,
+    not account state, so responses stay enumeration-safe).
+    """
     email = normalize_email(email)
     user = db.scalar(select(m.User).where(m.User.email == email))
     s = get_settings()
+    demo = s.environment == "demo"
     if user is None:
         user = m.User(id=uuid.uuid4(), email=email, display_name=display_name.strip(),
-                      password_hash=hash_password(password), status="PENDING_VERIFICATION")
+                      password_hash=hash_password(password),
+                      status="ACTIVE" if demo else "PENDING_VERIFICATION",
+                      verified_at=now() if demo else None)
         db.add(user)
         db.flush()
         db.add(m.PlatformRole(user_id=user.id, role="CUSTOMER"))
-        _issue_auth_token(db, user, "VERIFY_EMAIL", timedelta(hours=s.verification_token_hours), "auth.verify_email")
+        if not demo:
+            _issue_auth_token(db, user, "VERIFY_EMAIL", timedelta(hours=s.verification_token_hours), "auth.verify_email")
     elif user.status == "PENDING_VERIFICATION":
-        _issue_auth_token(db, user, "VERIFY_EMAIL", timedelta(hours=s.verification_token_hours), "auth.verify_email")
+        if demo:
+            user.status = "ACTIVE"
+            user.verified_at = now()
+        else:
+            _issue_auth_token(db, user, "VERIFY_EMAIL", timedelta(hours=s.verification_token_hours), "auth.verify_email")
     # Existing active/suspended account: silently do nothing (no enumeration).
+    return demo
 
 
 def _consume_auth_token(db: Session, token: str, purpose: str) -> m.User:

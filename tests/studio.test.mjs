@@ -60,7 +60,7 @@ test("attendees derive from orders; C5/C6 present; query filters/sorts/pages", (
   assert.equal(page1.rows.length, 3);
   assert.ok(page1.pages >= 2);
   const csv = attendeesCsv(attendees);
-  assert.ok(csv.startsWith("# VENTORA DEMO EXPORT"));
+  assert.ok(csv.startsWith("# VENTORA EXPORT"));
   assert.ok(csv.includes("VNT-2027-0148"));
 });
 

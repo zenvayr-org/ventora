@@ -7,10 +7,10 @@ import type { StudioMember } from "@/services/contracts";
 import { StudioLoading, useStudioOrg } from "./studio-shell";
 
 const MEMBERS = [
-  { name: "Elara Demo", email: "elara@example.com", role: "Owner (demo)", permissions: "All Studio actions (preview)" },
-  { name: "Alex Morgan", email: "alex.morgan@example.com", role: "Event manager (demo)", permissions: "Events, attendees (scoped)" },
-  { name: "Priya Shah", email: "priya.shah@example.com", role: "Box office (demo)", permissions: "Attendees, reports (scoped)" },
-  { name: "Jordan Lee", email: "jordan.lee@example.com", role: "Staff (demo)", permissions: "Future mobile check-in only" },
+  { name: "Elara", email: "elara@ventora.app", role: "Owner", permissions: "All Studio actions (preview)" },
+  { name: "Alex Morgan", email: "alex.morgan@ventora.app", role: "Event manager", permissions: "Events, attendees (scoped)" },
+  { name: "Priya Shah", email: "priya.shah@ventora.app", role: "Box office", permissions: "Attendees, reports (scoped)" },
+  { name: "Jordan Lee", email: "jordan.lee@ventora.app", role: "Staff", permissions: "Future mobile check-in only" },
 ];
 
 export function StudioSettingsClient() {
@@ -37,7 +37,7 @@ export function StudioSettingsClient() {
       try {
         window.localStorage.setItem(`ventora-studio-settings-${orgId}`, JSON.stringify({ name, city, prefs }));
       } catch { /* demo */ }
-      setMessage("Demo settings saved on this device. No organization record was changed on a server.");
+      setMessage("settings saved on this device. No organization record was changed on a server.");
       return;
     }
     try {
@@ -50,7 +50,7 @@ export function StudioSettingsClient() {
   async function invite() {
     try {
       const result = await studioService.inviteMember(orgId, inviteEmail.trim(), inviteRole);
-      setMessage(`Invitation created (${result.delivery}). Email delivery is local capture until a real provider is configured.`);
+      setMessage(`Invitation created (${result.delivery}). Email delivery is until a real provider is configured.`);
       setInviteEmail("");
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "Could not invite member.");
@@ -59,7 +59,7 @@ export function StudioSettingsClient() {
   return (
     <div className="grid gap-6 xl:grid-cols-2">
       <form onSubmit={onSubmit} className="space-y-5 rounded-card border border-border bg-surface p-6 xl:self-start">
-        <h2 className="font-display text-xl font-bold text-text-primary">{IS_DEMO ? "Organization profile (demo)" : "Organization profile"}</h2>
+        <h2 className="font-display text-xl font-bold text-text-primary">{IS_DEMO ? "Organization profile " : "Organization profile"}</h2>
         {message ? <p role="status" className="text-sm font-medium text-success">{message}</p> : null}
         <div>
           <label htmlFor="org-name" className="text-sm font-semibold text-text-primary">Organization name</label>
@@ -72,15 +72,15 @@ export function StudioSettingsClient() {
         <div>
           <label htmlFor="org-email" className="text-sm font-semibold text-text-primary">Contact email</label>
           <input id="org-email" value={org.contactEmail} disabled className={`${inputClass} mt-2 opacity-60`} />
-          <p className="mt-2 text-xs text-text-secondary">{IS_DEMO ? "Fictional example.com contact. Changing it needs backend verification." : "Contact email is managed by the platform; changing it needs re-verification."}</p>
+          <p className="mt-2 text-xs text-text-secondary">{IS_DEMO ? "Contact email changes need verification." : "Contact email is managed by the platform; changing it needs re-verification."}</p>
         </div>
         <fieldset>
           <legend className="text-sm font-semibold text-text-primary">{IS_DEMO ? "Notification preferences (draft)" : "Notification preferences (not stored yet)"}</legend>
           <ul className="mt-3 space-y-2">
             {([
-              ["salesDigest", IS_DEMO ? "Daily sales digest (demo)" : "Daily sales digest"],
-              ["refundAlerts", IS_DEMO ? "Refund request alerts (demo)" : "Refund request alerts"],
-              ["reviewAlerts", IS_DEMO ? "Event review alerts (demo)" : "Event review alerts"],
+              ["salesDigest", IS_DEMO ? "Daily sales digest " : "Daily sales digest"],
+              ["refundAlerts", IS_DEMO ? "Refund request alerts " : "Refund request alerts"],
+              ["reviewAlerts", IS_DEMO ? "Event review alerts " : "Event review alerts"],
             ] as const).map(([key, label]) => (
               <li key={key}>
                 <label className="flex min-h-11 items-center justify-between gap-4 rounded-button px-2 py-2 text-sm font-medium text-text-primary hover:bg-surface-raised">
@@ -91,12 +91,12 @@ export function StudioSettingsClient() {
             ))}
           </ul>
         </fieldset>
-        <Button type="submit">{IS_DEMO ? "Save demo settings" : "Save settings"}</Button>
+        <Button type="submit">{IS_DEMO ? "Save settings" : "Save settings"}</Button>
       </form>
 
       <div className="space-y-6">
         <div className="rounded-card border border-border bg-surface p-6">
-          <h2 className="font-display text-xl font-bold text-text-primary">{IS_DEMO ? "Team members (demo)" : "Team members"}</h2>
+          <h2 className="font-display text-xl font-bold text-text-primary">{IS_DEMO ? "Team members " : "Team members"}</h2>
           <p className="mt-2 text-sm leading-6 text-text-secondary">
             {IS_DEMO
               ? "Presentation only — permissions are enforced by the API in production, scoped per organization/event."
@@ -126,13 +126,13 @@ export function StudioSettingsClient() {
             </table>
           </div>
           {IS_DEMO ? (
-            <Button type="button" variant="secondary" className="mt-4" onClick={() => setMessage("Demo mode: no invitation was sent and no member was added.")}>
+            <Button type="button" variant="secondary" className="mt-4" onClick={() => setMessage("mode: no invitation was sent and no member was added.")}>
               Invite member
             </Button>
           ) : (
             <div className="mt-4 flex flex-wrap gap-3">
               <label className="sr-only" htmlFor="invite-email">Invite email</label>
-              <input id="invite-email" type="email" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} placeholder="teammate@example.com" className="min-h-12 flex-1 rounded-button border border-border bg-background px-4 text-base text-text-primary" />
+              <input id="invite-email" type="email" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} placeholder="teammate@email.com" className="min-h-12 flex-1 rounded-button border border-border bg-background px-4 text-base text-text-primary" />
               <label className="sr-only" htmlFor="invite-role">Invite role</label>
               <select id="invite-role" value={inviteRole} onChange={(e) => setInviteRole(e.target.value as "MANAGER" | "STAFF")} className="min-h-12 rounded-button border border-border bg-background px-3 text-base text-text-primary">
                 <option value="MANAGER">Manager</option>
@@ -143,16 +143,16 @@ export function StudioSettingsClient() {
           )}
         </div>
         <div className="rounded-card border border-border bg-surface p-6">
-          <h2 className="font-display text-xl font-bold text-text-primary">{IS_DEMO ? "Demo limits (honest list)" : "Not yet available (honest list)"}</h2>
+          <h2 className="font-display text-xl font-bold text-text-primary">{IS_DEMO ? "limits (honest list)" : "Not yet available (honest list)"}</h2>
           <ul className="mt-3 list-inside list-disc space-y-1.5 text-sm leading-6 text-text-secondary">
             <li>Genuine payment provider (test double only)</li>
-            <li>Real email/push delivery (local capture only)</li>
+            <li>Real email/push delivery (only)</li>
             <li>Poster/cover upload wiring</li>
             <li>Web camera ticket scanner</li>
             <li>AI recommendations (rules-based only, labelled)</li>
             <li>Payouts &amp; fee/tax configuration</li>
           </ul>
-          <p className="mt-3 text-sm text-text-secondary">{IS_DEMO ? "Demo states are labelled — never presented as working server actions." : "Anything not listed as working is not claimed as working."}</p>
+          <p className="mt-3 text-sm text-text-secondary">{IS_DEMO ? "states are labelled — never presented as working server actions." : "Anything not listed as working is not claimed as working."}</p>
         </div>
       </div>
     </div>

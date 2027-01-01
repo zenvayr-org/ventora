@@ -23,7 +23,7 @@ export const useDemoSession = create<DemoSessionState>()(
   persist(
     (set) => ({
       role: "guest",
-      displayName: "Elara Demo",
+      displayName: "Elara ",
       setRole: (role) => set({ role }),
       signInDemo: (displayName) => set({ role: "customer", displayName }),
       signOut: () => set({ role: "guest" }),

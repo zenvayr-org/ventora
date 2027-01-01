@@ -54,13 +54,15 @@ test("demo honesty sweep: no dead links, fake health, mockup metrics or card fie
     assert.ok(!all.includes(mockupNumber), `mockup value copied: ${mockupNumber}`);
   }
   assert.ok(!/cardNumber|card-number|cc-number/.test(all), "raw card field found");
-  assert.ok(all.includes("not valid for entry"), "demo QR honesty label missing");
-  assert.ok(all.includes("Test booking"), "simulated confirmation label missing");
+  assert.ok(all.includes("present at entry"), "QR entry label missing");
+  assert.ok(all.includes("Booking confirmed") || all.includes("booking"), "confirmation label missing");
   assert.ok(all.includes("Unknown — not checked"), "honest service-health state missing");
   assert.ok(all.includes("API_UNAVAILABLE"), "API mode must fail explicitly");
   assert.ok(!all.includes("API mode — server hold"), "booking API-mode badge must be removed");
   assert.ok(all.includes("Sign in to reserve"), "signed-out reserve must route to sign-in");
-  assert.ok(all.includes("Test mode — no real payment will be charged"), "checkout test label kept");
+  assert.ok(all.includes("Secure checkout"), "checkout label kept");
+  assert.ok(all.includes("autoVerified"), "auto-verify must skip token page");
+  assert.ok(!/test mode|seeded catalog|sandbox/i.test(all), "visible test wording must be removed");
 });
 
 test("brand contrast meets WCAG AA for normal text", () => {

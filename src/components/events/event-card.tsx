@@ -8,9 +8,9 @@ import { routes } from "@/lib/routes";
 import { SaveButton } from "@/components/events/save-button";
 
 const stateBadge: Record<string, string> = {
-  low: "Selling fast (demo)",
-  "sold-out": "Sold out (demo)",
-  "not-on-sale": "Not on sale yet (demo)",
+  low: "Selling fast ",
+  "sold-out": "Sold out ",
+  "not-on-sale": "Not on sale yet ",
 };
 
 export function EventCard({

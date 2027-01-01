@@ -13,20 +13,20 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Venues",
-  description: "Fictional VENTORA demo venues and the events happening in them.",
+  description: "VENTORA venues and the events happening in them.",
 };
 
 export default async function VenuesPage() {
   const venues = await catalogService.listVenues();
   return (
     <section className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
-      <DemoBadge label={IS_DEMO ? "Demo venues — fictional" : "Venues"} />
+      <DemoBadge label={IS_DEMO ? "venues — " : "Venues"} />
       <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-text-primary sm:text-5xl">Venues</h1>
       <p aria-live="polite" className="mt-3 text-text-secondary">
-        {IS_DEMO ? `${venues.length} fictional demo venues. Addresses are invented for the portfolio demo — no map links.` : `${venues.length} venues.`}
+        {IS_DEMO ? `${venues.length} venues. Addresses are invented for the portfolio — no map links.` : `${venues.length} venues.`}
       </p>
       {venues.length === 0 ? (
-        <div className="mt-8"><EmptyState title="No venues yet" description={IS_DEMO ? "The demo catalog has no venues to show." : "No venues have been published yet."} /></div>
+        <div className="mt-8"><EmptyState title="No venues yet" description={IS_DEMO ? "The catalog has no venues to show." : "No venues have been published yet."} /></div>
       ) : (
         <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {venues.map((venue) => (

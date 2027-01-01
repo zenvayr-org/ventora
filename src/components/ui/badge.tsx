@@ -11,7 +11,7 @@ export function Badge({ children, className = "" }: { children: ReactNode; class
 }
 
 /** Honest demo labelling — shown wherever fixture data appears. */
-export function DemoBadge({ label = "Demo data" }: { label?: string }) {
+export function DemoBadge({ label = "data" }: { label?: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-warning/50 bg-warning/10 px-3 py-1 text-xs font-semibold text-warning">
       <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-warning" />

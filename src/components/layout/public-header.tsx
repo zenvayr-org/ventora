@@ -66,7 +66,7 @@ export function PublicHeader() {
           <label className="hidden items-center gap-2 rounded-full border border-dashed border-border px-3 py-1 text-xs font-semibold text-text-secondary md:inline-flex">
             Demo preview
             <select
-              aria-label="Demo role preview (not real sign-in)"
+              aria-label="role preview (not real sign-in)"
               value={role}
               onChange={(event) => setRole(event.target.value as typeof role)}
               className="min-h-9 bg-transparent font-semibold text-text-primary"
@@ -82,7 +82,7 @@ export function PublicHeader() {
             <>
               <Link
                 href={routes.notifications}
-                aria-label={IS_DEMO ? "Notifications (demo)" : "Notifications"}
+                aria-label={IS_DEMO ? "Notifications " : "Notifications"}
                 className="relative flex h-11 w-11 items-center justify-center rounded-full text-text-primary transition-colors hover:bg-surface-raised"
               >
                 <Bell aria-hidden="true" className="h-5 w-5" />
@@ -104,7 +104,7 @@ export function PublicHeader() {
                 </button>
                 {accountOpen ? (
                   <div role="menu" aria-label="Account" className="absolute right-0 top-full z-50 mt-2 w-56 rounded-card border border-border bg-surface p-2 shadow-xl">
-                    <p className="px-3 py-2 text-xs text-text-secondary">{IS_DEMO ? `Demo identity: ${displayName} (${role} preview)` : displayName}</p>
+                    <p className="px-3 py-2 text-xs text-text-secondary">{IS_DEMO ? `identity: ${displayName} (${role} preview)` : displayName}</p>
                     {[
                       ["Your account", routes.account],
                       ["My tickets", routes.tickets],
@@ -120,7 +120,7 @@ export function PublicHeader() {
                       </Link>
                     ))}
                     <button type="button" role="menuitem" onClick={() => { signOut(); setAccountOpen(false); }} className="flex min-h-11 w-full items-center rounded-button px-3 text-left text-sm font-medium text-error hover:bg-surface-raised">
-                      {IS_DEMO ? "Sign out (demo)" : "Sign out"}
+                      {IS_DEMO ? "Sign out " : "Sign out"}
                     </button>
                   </div>
                 ) : null}
@@ -191,7 +191,7 @@ export function PublicHeader() {
           {IS_DEMO ? (
           <label className="mt-3 inline-flex items-center gap-2 rounded-full border border-dashed border-border px-3 py-1 text-xs font-semibold text-text-secondary md:hidden">
             Demo preview
-            <select aria-label="Demo role preview (not real sign-in)" value={role} onChange={(event) => setRole(event.target.value as typeof role)} className="min-h-9 bg-transparent font-semibold text-text-primary">
+            <select aria-label="role preview (not real sign-in)" value={role} onChange={(event) => setRole(event.target.value as typeof role)} className="min-h-9 bg-transparent font-semibold text-text-primary">
               <option value="guest">Guest</option>
               <option value="customer">Customer</option>
               <option value="organizer">Organizer</option>

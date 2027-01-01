@@ -109,10 +109,10 @@ export function createDemoBookingService(options?: {
 
   function occurrenceOrThrow(occurrenceId: string) {
     const occurrence = demoOccurrences.find((o) => o.id === occurrenceId);
-    if (!occurrence) throw new BookingError("NOT_FOUND", "That demo occurrence does not exist.");
+    if (!occurrence) throw new BookingError("NOT_FOUND", "That occurrence does not exist.");
     const event = demoEvents.find((e) => e.id === occurrence.eventId);
     const venue = demoVenues.find((v) => v.id === occurrence.venueId);
-    if (!event || !venue) throw new BookingError("NOT_FOUND", "Demo catalog is inconsistent.");
+    if (!event || !venue) throw new BookingError("NOT_FOUND", "catalog is inconsistent.");
     return { occurrence, event, venue };
   }
 
@@ -179,7 +179,7 @@ export function createDemoBookingService(options?: {
   }
 
   return {
-    mode: "demo",
+    mode: "",
     getInventory: snapshot,
     getOccurrenceSummary: snapshot,
 
@@ -194,7 +194,7 @@ export function createDemoBookingService(options?: {
       }
       const { occurrence } = occurrenceOrThrow(occurrenceId);
       if (occurrence.salesStatus !== "ON_SALE") {
-        throw new BookingError("INVALID_STATE", "This demo occurrence is not on sale.");
+        throw new BookingError("INVALID_STATE", "This occurrence is not on sale.");
       }
       const reserved = occurrence.ticketTypes.some((t) => t.kind === "RESERVED");
       let items;
@@ -206,7 +206,7 @@ export function createDemoBookingService(options?: {
         if (seatIds.length > MAX_TICKETS_PER_ORDER) {
           throw new BookingError(
             "VALIDATION",
-            `Demo orders are limited to ${MAX_TICKETS_PER_ORDER} tickets.`,
+            `orders are limited to ${MAX_TICKETS_PER_ORDER} tickets.`,
           );
         }
         const seats = generateSeatMap(
@@ -222,7 +222,7 @@ export function createDemoBookingService(options?: {
         if (unavailable.length > 0) {
           throw new BookingError(
             "CONFLICT",
-            `Seat ${unavailable.map((s) => `${s!.rowLabel}${s!.seatLabel}`).join(", ")} just became unavailable in this demo. Pick another seat.`,
+            `Seat ${unavailable.map((s) => `${s!.rowLabel}${s!.seatLabel}`).join(", ")} just became unavailable in this. Pick another seat.`,
           );
         }
         items = lineItemsForSeats(chosen as NonNullable<(typeof chosen)[number]>[], occurrence.ticketTypes);
@@ -233,7 +233,7 @@ export function createDemoBookingService(options?: {
         if (total > MAX_TICKETS_PER_ORDER) {
           throw new BookingError(
             "VALIDATION",
-            `Demo orders are limited to ${MAX_TICKETS_PER_ORDER} tickets.`,
+            `orders are limited to ${MAX_TICKETS_PER_ORDER} tickets.`,
           );
         }
         const remaining = gaRemaining(state, occurrenceId);
@@ -244,7 +244,7 @@ export function createDemoBookingService(options?: {
           if (quantity > (remaining[tierId] ?? 0)) {
             throw new BookingError(
               "CONFLICT",
-              "Not enough demo tickets remain for that ticket type.",
+              "Not enough tickets remain for that ticket type.",
             );
           }
         }
@@ -273,7 +273,7 @@ export function createDemoBookingService(options?: {
       if (!hold) {
         throw new BookingError(
           "NOT_FOUND",
-          "That demo hold was not found on this device. Start again from the event page.",
+          "That hold was not found on this device. Start again from the event page.",
         );
       }
       return hold;
@@ -282,7 +282,7 @@ export function createDemoBookingService(options?: {
     async releaseHold(holdId) {
       const state = reconcile(load());
       const hold = state.holds.find((h) => h.id === holdId);
-      if (!hold) throw new BookingError("NOT_FOUND", "That demo hold was not found.");
+      if (!hold) throw new BookingError("NOT_FOUND", "That hold was not found.");
       if (hold.state === "ACTIVE") {
         hold.state = transitionHold(hold.state, "release");
         save(state);
@@ -304,12 +304,12 @@ export function createDemoBookingService(options?: {
     async createOrder(holdId, contact) {
       const state = reconcile(load());
       const hold = state.holds.find((h) => h.id === holdId);
-      if (!hold) throw new BookingError("NOT_FOUND", "That demo hold was not found.");
+      if (!hold) throw new BookingError("NOT_FOUND", "That hold was not found.");
       if (hold.state === "EXPIRED") {
-        throw new BookingError("EXPIRED", "This demo hold has expired. Choose seats again.");
+        throw new BookingError("EXPIRED", "This hold has expired. Choose seats again.");
       }
       if (hold.state !== "ACTIVE" && hold.state !== "PAYMENT_PENDING") {
-        throw new BookingError("INVALID_STATE", `This demo hold is ${hold.state.toLowerCase()}.`);
+        throw new BookingError("INVALID_STATE", `This hold is ${hold.state.toLowerCase()}.`);
       }
       // Idempotent: one order per hold unless the previous attempt failed.
       const existing = state.orders.find(
@@ -339,16 +339,16 @@ export function createDemoBookingService(options?: {
     async simulatePayment(orderId, outcome) {
       const state = reconcile(load());
       const order = state.orders.find((o) => o.id === orderId);
-      if (!order) throw new BookingError("NOT_FOUND", "That demo order was not found.");
+      if (!order) throw new BookingError("NOT_FOUND", "That order was not found.");
       if (order.status === "PAID") return order; // replay-safe
       const hold = state.holds.find((h) => h.id === order.holdId);
-      if (!hold) throw new BookingError("NOT_FOUND", "The demo hold for this order is missing.");
+      if (!hold) throw new BookingError("NOT_FOUND", "The hold for this order is missing.");
       if (hold.state === "EXPIRED") {
         order.status = "EXPIRED";
         save(state);
         throw new BookingError(
           "EXPIRED",
-          "The demo hold expired before payment completed. No tickets were issued.",
+          "The hold expired before payment completed. No tickets were issued.",
         );
       }
       if (hold.state === "ACTIVE") hold.state = transitionHold(hold.state, "begin-payment");
@@ -369,7 +369,7 @@ export function createDemoBookingService(options?: {
 
     async checkout() {
       throw new BookingError("INVALID_STATE",
-        "Hosted checkout exists only in API mode; demo mode simulates the provider result.");
+        "Hosted checkout exists only in; mode simulates the provider result.");
     },
     async getOrder(orderId) {
       const state = reconcile(load());
@@ -377,7 +377,7 @@ export function createDemoBookingService(options?: {
       if (!order) {
         throw new BookingError(
           "NOT_FOUND",
-          "That demo order was not found on this device.",
+          "That order was not found on this device.",
         );
       }
       return order;

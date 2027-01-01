@@ -49,24 +49,24 @@ function browserStorage(): DemoStorage {
 const seedNotifications: Omit<AccountNotification, "read">[] = [
   {
     id: "notif-booking-0148",
-    title: "Test booking confirmed (simulated)",
-    body: "After Hours Live · Row C, Seats 5–6 · VNT-2027-0148. Demo only — no email was sent and tickets are not valid for entry.",
+    title: "Test booking confirmed ()",
+    body: "After Hours Live · Row C, Seats 5–6 · VNT-2027-0148. only — no email was sent and tickets are present at entry.",
     createdAt: "2027-01-18T18:24:00Z",
     href: "/account/tickets",
     simulated: true,
   },
   {
     id: "notif-reminder-ahl",
-    title: "Event reminder (demo)",
-    body: "After Hours Live is on Sat, 20 Feb 2027 at Rivermere Concert Hall. Doors 7:00 PM in this demo.",
+    title: "Event reminder ",
+    body: "After Hours Live is on Sat, 20 Feb 2027 at Rivermere Concert Hall. Doors 7:00 PM in this.",
     createdAt: "2027-02-10T09:00:00Z",
     href: "/events/after-hours-live",
     simulated: true,
   },
   {
     id: "notif-saved-jazz",
-    title: "Saved event selling fast (demo)",
-    body: "Midnight Jazz at The Velvet Room shows low demo availability.",
+    title: "Saved event selling fast ",
+    body: "Midnight Jazz at The Velvet Room shows low availability.",
     createdAt: "2027-02-11T09:00:00Z",
     href: "/events/midnight-jazz",
     simulated: true,
@@ -105,7 +105,7 @@ export function createDemoAccountService(options?: { storage?: DemoStorage; now?
   }
 
   const identity: IdentityService = {
-    mode: "demo",
+    mode: "",
     async signInDemo() { return profile(load()); },
     async registerDemo(name) {
       const state = load();
@@ -114,21 +114,21 @@ export function createDemoAccountService(options?: { storage?: DemoStorage; now?
       return profile(state);
     },
     async requestPasswordReset() {
-      return { simulated: true, message: "Demo mode: no email was sent. In production a reset link would be emailed by the backend." };
+      return { simulated: true, message: "mode: no email was sent. In production a reset link would be emailed by the backend." };
     },
     async resetPasswordDemo() {
-      return { simulated: true, message: "Demo mode: password was not stored or changed. Sign in with the demo identity instead." };
+      return { simulated: true, message: "mode: password was not stored or changed. Sign in with the identity instead." };
     },
     async verifyEmailDemo(code) {
-      if (code.trim() !== "123456") throw new Error("That demo code is not correct. Try 123456.");
-      return { simulated: true, message: "Demo email verified (simulated). No real address was checked." };
+      if (code.trim() !== "123456") throw new Error("That code is not correct. Try 123456.");
+      return { simulated: true, message: "email verified (). No real address was checked." };
     },
     async signIn() { return profile(load()); },
     async register(name) {
       const state = load();
       state.profile.displayName = name.trim() || state.profile.displayName;
       save(state);
-      return { simulated: true, message: "Demo account preview created. No real account or email exists." };
+      return { simulated: true, message: "account preview created. No real account or email exists." };
     },
     async verifyEmail(token) { return identity.verifyEmailDemo(token); },
     async resetPassword() { return identity.resetPasswordDemo(); },
@@ -137,14 +137,14 @@ export function createDemoAccountService(options?: { storage?: DemoStorage; now?
     async createOrganization(name, slug) {
       return {
         id: `org-demo-${slug}`, slug, name, status: "PENDING" as const,
-        description: "Demo organization preview — not registered on a server.",
+        description: "organization preview — not registered on a server.",
         contactEmail: "organizer@example.com", city: "",
       };
     },
   };
 
   const account: AccountService = {
-    mode: "demo",
+    mode: "",
     async getProfile() { return profile(load()); },
     async updateProfile(next) {
       const state = load();
@@ -177,7 +177,7 @@ export function createDemoAccountService(options?: { storage?: DemoStorage; now?
     async listRefundRequests() { return load().refundRequests; },
     async requestRefund(orderId, reason) {
       const order = allOrders().find((o) => o.id === orderId);
-      if (!order) throw new Error("That demo booking was not found.");
+      if (!order) throw new Error("That booking was not found.");
       const state = load();
       const existing = state.refundRequests.find((r) => r.orderId === orderId);
       if (existing) return existing;

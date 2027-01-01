@@ -15,7 +15,7 @@ interface Props {
 
 const stateText: Record<Seat["state"], string> = {
   AVAILABLE: "available",
-  HELD: "held by another demo buyer",
+  HELD: "held by another buyer",
   HELD_BY_YOU: "held by you",
   SOLD: "sold",
   BLOCKED: "blocked",

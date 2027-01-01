@@ -65,7 +65,7 @@ export function AdminShell({ title, subtitle, children }: { title: string; subti
         {nav}
         <p className="mt-6 px-2 text-xs leading-5 text-text-secondary">
           {IS_DEMO
-            ? "Platform scope, separate from organizer Studio. Demo role preview is presentation only — real admin permission is verified server-side in API mode."
+            ? "Platform scope, separate from organizer Studio. role preview is presentation only — real admin permission is verified server-side in."
             : "Platform scope, separate from organizer Studio. Admin permission is verified server-side on every request; there is no impersonation."}
         </p>
       </aside>
@@ -78,7 +78,7 @@ export function AdminShell({ title, subtitle, children }: { title: string; subti
           </button>
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-text-secondary">
             <FlaskConical aria-hidden="true" className="h-3.5 w-3.5" />
-            {IS_DEMO ? "Demo environment — simulated admin data" : "API mode — test payments, local mail capture"}
+            {IS_DEMO ? "environment — admin data" : "— test payments, local mail capture"}
           </span>
           {IS_DEMO ? <DemoBadge label="No real publication, refund or user action" /> : null}
         </div>

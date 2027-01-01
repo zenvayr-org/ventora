@@ -31,7 +31,7 @@ const lifecycleClass: Record<EventLifecycle, string> = {
   CANCELLED: "bg-error/15 text-error",
 };
 export function LifecycleBadge({ lifecycle }: { lifecycle: EventLifecycle }) {
-  return <span className={`rounded-full px-3 py-1 text-xs font-semibold ${lifecycleClass[lifecycle]}`}>{lifecycleLabel[lifecycle]}{IS_DEMO ? " (demo)" : ""}</span>;
+  return <span className={`rounded-full px-3 py-1 text-xs font-semibold ${lifecycleClass[lifecycle]}`}>{lifecycleLabel[lifecycle]}{IS_DEMO ? " " : ""}</span>;
 }
 
 export function StudioEventsClient() {
@@ -55,7 +55,7 @@ export function StudioEventsClient() {
         id: d.id, slug: d.input.slug, title: d.input.title || "Untitled draft",
         categoryId: (d.input.categoryId || "music") as StudioEventSummary["categoryId"],
         categoryLabel: d.input.categoryId, organizationId: orgId, lifecycle: d.lifecycle,
-        image: { src: "/images/events/after-hours-live.webp", alt: "Demo event image", focalPoint: "50% 35%" },
+        image: { src: "/images/events/after-hours-live.webp", alt: "event image", focalPoint: "50% 35%" },
         nextOccurrence: null, ticketsSold: 0, revenueMinor: 0, currency: "USD", simulated: true,
       }));
     return [...local, ...(events ?? [])].filter((e) =>
@@ -79,9 +79,9 @@ export function StudioEventsClient() {
         </label>
         <ButtonLink href={routes.studioEventNew} className="ml-auto">Create event</ButtonLink>
       </div>
-      <p aria-live="polite" className="text-sm text-text-secondary">{rows.length} event{rows.length === 1 ? "" : "s"} in scope{IS_DEMO ? " (demo)" : ""}</p>
+      <p aria-live="polite" className="text-sm text-text-secondary">{rows.length} event{rows.length === 1 ? "" : "s"} in scope{IS_DEMO ? " " : ""}</p>
       {rows.length === 0
-        ? <EmptyState title="No events match" description={IS_DEMO ? "Try another status or search, or create a demo draft." : "Try another status or search, or create an event."} action={<ButtonLink href={routes.studioEventNew}>Create event</ButtonLink>} />
+        ? <EmptyState title="No events match" description={IS_DEMO ? "Try another status or search, or create a draft." : "Try another status or search, or create an event."} action={<ButtonLink href={routes.studioEventNew}>Create event</ButtonLink>} />
         : (
           <div className="overflow-x-auto rounded-card border border-border bg-surface">
             <table className="w-full min-w-[820px] text-left text-sm">
@@ -153,7 +153,7 @@ export function StudioEventDetailClient({ eventId }: { eventId: string }) {
           <div><dt className="text-text-secondary">Ticket types</dt><dd className="font-semibold text-text-primary">{draft.input.ticketTypes.map((t) => `${t.name} $${t.priceDollars}`).join(", ") || "None"}</dd></div>
           <div><dt className="text-text-secondary">Last saved</dt><dd className="font-semibold text-text-primary">{formatEventDate(draft.updatedAt, "UTC")} (this device)</dd></div>
         </dl>
-        <p className="text-sm text-text-secondary">Local demo draft only — not submitted to any server{draft.lifecycle === "PENDING_REVIEW" ? " (submit-for-review was simulated)" : ""}.</p>
+        <p className="text-sm text-text-secondary">Local draft only — not submitted to any server{draft.lifecycle === "PENDING_REVIEW" ? " (submit-for-review was)" : ""}.</p>
         <div className="flex flex-wrap gap-3">
           <ButtonLink href={routes.studioEventEdit(draft.id)}>Continue editing</ButtonLink>
           <ButtonLink href={routes.studioEvents} variant="secondary">Back to events</ButtonLink>
@@ -175,10 +175,10 @@ export function StudioEventDetailClient({ eventId }: { eventId: string }) {
             <p className="mt-2 text-text-secondary">
               {formatEventDate(event.nextOccurrence.startsAtUtc, event.nextOccurrence.timeZone)} · {formatEventTime(event.nextOccurrence.startsAtUtc, event.nextOccurrence.timeZone)} ({event.nextOccurrence.timeZone}) · {event.nextOccurrence.venue.name}
             </p>
-          ) : <p className="mt-2 text-text-secondary">{IS_DEMO ? "No occurrence scheduled in demo data." : "No occurrence scheduled yet."}</p>}
+          ) : <p className="mt-2 text-text-secondary">{IS_DEMO ? "No occurrence scheduled in data." : "No occurrence scheduled yet."}</p>}
           <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-3">
-            <div><dt className="text-text-secondary">Tickets sold{IS_DEMO ? " (demo)" : " (test mode)"}</dt><dd className="font-display text-2xl font-bold text-text-primary">{event.ticketsSold}</dd></div>
-            <div><dt className="text-text-secondary">Gross revenue{IS_DEMO ? " (demo)" : " (test mode)"}</dt><dd className="font-display text-2xl font-bold text-text-primary">{formatMoney({ amountMinor: event.revenueMinor, currency: event.currency })}</dd></div>
+            <div><dt className="text-text-secondary">Tickets sold{IS_DEMO ? " " : " "}</dt><dd className="font-display text-2xl font-bold text-text-primary">{event.ticketsSold}</dd></div>
+            <div><dt className="text-text-secondary">Gross revenue{IS_DEMO ? " " : " "}</dt><dd className="font-display text-2xl font-bold text-text-primary">{formatMoney({ amountMinor: event.revenueMinor, currency: event.currency })}</dd></div>
             <div><dt className="text-text-secondary">Ticket types</dt><dd className="font-semibold text-text-primary">{event.nextOccurrence?.ticketTypes.map((t) => `${t.name} ${formatMoney(t.unitPrice)}`).join(" · ") ?? "—"}</dd></div>
           </dl>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -189,7 +189,7 @@ export function StudioEventDetailClient({ eventId }: { eventId: string }) {
           </div>
           {event.lifecycle === "PUBLISHED" ? (
             <p className="mt-4 text-sm text-text-secondary">{IS_DEMO
-              ? "Published demo event with sold inventory: destructive edits (deleting ticket types/seats already sold) are restricted in the editor preview."
+              ? "Published event with sold inventory: destructive edits (deleting ticket types/seats already sold) are restricted in the editor preview."
               : "Published event: ticket types and seats already sold cannot be destructively edited; layout versions in use are immutable."}</p>
           ) : null}
           {!IS_DEMO ? <EventLifecycleActions event={event} /> : null}

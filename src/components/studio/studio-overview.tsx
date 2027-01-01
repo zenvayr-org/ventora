@@ -17,11 +17,11 @@ const moneyIn = (currency: string) => (minor: number) =>
 
 function MetricCards({ metrics }: { metrics: StudioMetrics }) {
   const money = moneyIn(metrics.currency);
-  const suffix = IS_DEMO ? " (demo)" : " (test mode)";
+  const suffix = IS_DEMO ? " " : " ";
   const cards = [
     { label: `Gross revenue${suffix}`, value: money(metrics.grossRevenueMinor), icon: Coins, hint: `Net ${money(metrics.netRevenueMinor)} after ${money(metrics.refundedMinor)} refunds · ${metrics.currency} only, never summed across currencies` },
     { label: `Tickets sold${suffix}`, value: String(metrics.ticketsSold), icon: Ticket, hint: `${metrics.orders} paid orders` },
-    { label: "Active events", value: String(metrics.activeEvents), icon: CalendarDays, hint: IS_DEMO ? "With paid demo sales in scope" : "Published events for this organization" },
+    { label: "Active events", value: String(metrics.activeEvents), icon: CalendarDays, hint: IS_DEMO ? "With paid sales in scope" : "Published events for this organization" },
     { label: "Check-ins", value: metrics.checkIns === null ? "Unavailable" : String(metrics.checkIns), icon: ScanLine, hint: IS_DEMO ? "Events have not started; no live check-in data" : "Accepted staff check-ins, exactly once" },
   ];
   return (
@@ -63,7 +63,7 @@ export function StudioOverviewClient() {
         <label className="flex items-center gap-2 text-sm font-semibold text-text-secondary">
           Sales month
           <select aria-label="Sales month" value={month} onChange={(e) => setMonth(e.target.value)} className="min-h-11 rounded-button border border-border bg-surface px-3 text-text-primary">
-            <option value="all">{IS_DEMO ? "All demo sales" : "All sales"}</option>
+            <option value="all">{IS_DEMO ? "All sales" : "All sales"}</option>
             <option value="2027-01">January 2027</option>
             <option value="2027-02">February 2027</option>
           </select>
@@ -74,23 +74,23 @@ export function StudioOverviewClient() {
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
         <div className="rounded-card border border-border bg-surface p-6">
           <h2 className="font-display text-xl font-bold text-text-primary">Sales</h2>
-          <p className="mb-4 text-xs text-text-secondary">{IS_DEMO ? "Derived from seeded demo orders by purchase date. No growth badges — there is no prior-period baseline." : "Derived from actual paid orders by purchase date, per currency. No growth badges — there is no prior-period baseline."}</p>
+          <p className="mb-4 text-xs text-text-secondary">{IS_DEMO ? "Derived from orders by purchase date. No growth badges — there is no prior-period baseline." : "Derived from actual paid orders by purchase date, per currency. No growth badges — there is no prior-period baseline."}</p>
           <SalesChart points={metrics.salesByDay.map((d) => ({ label: d.date.slice(5), value: d.revenueMinor }))} formatValue={moneyIn(metrics.currency)} />
         </div>
         <div className="rounded-card border border-border bg-surface p-6">
           <h2 className="font-display text-xl font-bold text-text-primary">Ticket sales by type</h2>
-          <p className="mb-4 text-xs text-text-secondary">{IS_DEMO ? "Sold in scope (demo). Remaining inventory is server-owned in production." : "Sold in scope. Remaining inventory is server-owned."}</p>
+          <p className="mb-4 text-xs text-text-secondary">{IS_DEMO ? "Sold in scope. Remaining inventory is server-owned in production." : "Sold in scope. Remaining inventory is server-owned."}</p>
           <BarRows rows={metrics.byTicketType.map((t) => ({ label: t.name, value: t.tickets, hint: moneyIn(metrics.currency)(t.revenueMinor) }))} formatValue={(v) => `${v}`} />
         </div>
       </div>
       <div className="rounded-card border border-border bg-surface p-6">
         <h2 className="font-display text-xl font-bold text-text-primary">Upcoming events</h2>
         {upcoming.length === 0
-          ? <p className="mt-3 text-sm text-text-secondary">{IS_DEMO ? "No published upcoming events for this organization in the demo catalog." : "No upcoming events for this organization yet."}</p>
+          ? <p className="mt-3 text-sm text-text-secondary">{IS_DEMO ? "No published upcoming events for this organization in the catalog." : "No upcoming events for this organization yet."}</p>
           : (
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-sm">
-                <thead><tr className="text-xs uppercase tracking-wide text-text-secondary"><th scope="col" className="py-2">Event</th><th scope="col" className="py-2">Date</th><th scope="col" className="py-2">Tickets sold{IS_DEMO ? " (demo)" : ""}</th><th scope="col" className="py-2">Status</th></tr></thead>
+                <thead><tr className="text-xs uppercase tracking-wide text-text-secondary"><th scope="col" className="py-2">Event</th><th scope="col" className="py-2">Date</th><th scope="col" className="py-2">Tickets sold{IS_DEMO ? " " : ""}</th><th scope="col" className="py-2">Status</th></tr></thead>
                 <tbody>
                   {upcoming.map((event) => (
                     <tr key={event.id} className="border-t border-border">
@@ -103,7 +103,7 @@ export function StudioOverviewClient() {
                       </td>
                       <td className="py-3 text-text-secondary">{event.nextOccurrence ? formatEventDate(event.nextOccurrence.startsAtUtc, event.nextOccurrence.timeZone) : "—"}</td>
                       <td className="py-3 text-text-primary">{event.ticketsSold}</td>
-                      <td className="py-3"><span className="rounded-full bg-success/15 px-3 py-1 text-xs font-semibold text-success">{event.lifecycle.replaceAll("_", " ")}{IS_DEMO ? " (demo)" : ""}</span></td>
+                      <td className="py-3"><span className="rounded-full bg-success/15 px-3 py-1 text-xs font-semibold text-success">{event.lifecycle.replaceAll("_", " ")}{IS_DEMO ? " " : ""}</span></td>
                     </tr>
                   ))}
                 </tbody>
@@ -143,7 +143,7 @@ export function StudioAnalyticsClient() {
   const reportCsv = useMemo(() => {
     if (!metrics) return "";
     return [
-      IS_DEMO ? "# VENTORA DEMO REPORT — simulated sales, not real revenue" : `# VENTORA TEST REPORT — test-mode sales in ${metrics.currency}, not real revenue`,
+      IS_DEMO ? "# VENTORA REPORT — sales, not real revenue" : `# VENTORA TEST REPORT — sales in ${metrics.currency}, not real revenue`,
       `event,tickets,gross_revenue_${metrics.currency.toLowerCase()},refunded_${metrics.currency.toLowerCase()}`,
       ...metrics.byEvent.map((e) => `"${e.title}",${e.tickets},${(e.revenueMinor / 100).toFixed(2)},${(e.refundedMinor / 100).toFixed(2)}`),
       `TOTAL,${metrics.ticketsSold},${(metrics.grossRevenueMinor / 100).toFixed(2)},${(metrics.refundedMinor / 100).toFixed(2)}`,
@@ -164,7 +164,7 @@ export function StudioAnalyticsClient() {
         </label>
         <label className="text-sm font-semibold text-text-secondary">Date range (purchase date)
           <select aria-label="Date range" value={range} onChange={(e) => setRange(e.target.value)} className={`${selectClass} mt-1 block`}>
-            <option value="all">{IS_DEMO ? "All demo sales" : "All sales"}</option>
+            <option value="all">{IS_DEMO ? "All sales" : "All sales"}</option>
             <option value="jan">Jan 1 – Jan 31, 2027</option>
             <option value="feb">Feb 1 – Feb 28, 2027</option>
           </select>
@@ -176,14 +176,14 @@ export function StudioAnalyticsClient() {
           a.href = url; a.download = IS_DEMO ? "ventora-demo-report.csv" : "ventora-test-report.csv"; a.click();
           URL.revokeObjectURL(url);
         }}>
-          <Download aria-hidden="true" className="h-4 w-4" /> {IS_DEMO ? "Export demo report" : "Export test report"}
+          <Download aria-hidden="true" className="h-4 w-4" /> {IS_DEMO ? "Export report" : "Export test report"}
         </Button>
       </div>
       <MetricCards metrics={metrics} />
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
         <div className="rounded-card border border-border bg-surface p-6">
           <h2 className="font-display text-xl font-bold text-text-primary">Ticket sales over time</h2>
-          <p className="mb-4 text-xs text-text-secondary">{IS_DEMO ? "Tickets per purchase day, derived from demo orders." : "Tickets per purchase day, derived from paid orders."}</p>
+          <p className="mb-4 text-xs text-text-secondary">{IS_DEMO ? "Tickets per purchase day, derived from orders." : "Tickets per purchase day, derived from paid orders."}</p>
           <SalesChart points={metrics.salesByDay.map((d) => ({ label: d.date.slice(5), value: d.tickets }))} formatValue={(v) => `${Math.round(v)}`} />
         </div>
         <div className="rounded-card border border-border bg-surface p-6">
@@ -227,7 +227,7 @@ export function StudioAnalyticsClient() {
             )}
         </div>
       </div>
-      {metrics.ticketsSold === 0 ? <EmptyState title={IS_DEMO ? "No demo sales in this scope" : "No sales in this scope"} description="Try All events / All sales, or another organization." /> : null}
+      {metrics.ticketsSold === 0 ? <EmptyState title={IS_DEMO ? "No sales in this scope" : "No sales in this scope"} description="Try All events / All sales, or another organization." /> : null}
     </div>
   );
 }

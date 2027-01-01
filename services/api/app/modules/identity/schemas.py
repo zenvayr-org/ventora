@@ -65,3 +65,4 @@ class SessionOut(BaseModel):
 
 class MessageOut(BaseModel):
     message: str
+    auto_verified: bool = False

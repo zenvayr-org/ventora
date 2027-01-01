@@ -53,7 +53,7 @@ export function validateAuthForm(
     const name = (input.name ?? "").trim();
     if (name.length < 2) errors.name = "Enter your full name.";
     if (name.length > 80) errors.name = "Name is too long (80 characters maximum).";
-    if (!input.acceptTerms) errors.terms = "Accept the demo terms to continue.";
+    if (!input.acceptTerms) errors.terms = "Accept the terms to continue.";
   }
   if (mode === "sign-in" || mode === "register" || mode === "reset") {
     const passwordError = validatePassword(input.password ?? "", mode === "sign-in" ? "sign-in" : mode);
@@ -68,7 +68,7 @@ export function validateAuthForm(
 }
 
 export function validateVerifyCode(code: string): string | undefined {
-  if (!/^\d{6}$/.test(code.trim())) return "Enter the 6-digit demo code (try 123456).";
+  if (!/^\d{6}$/.test(code.trim())) return "Enter the 6-digit code (try 123456).";
   return undefined;
 }
 
@@ -141,12 +141,12 @@ export function refundEligibility(
   existing: RefundRequest[],
   now: Date = new Date(),
 ): { eligible: boolean; reason: string } {
-  if (order.status !== "PAID") return { eligible: false, reason: "Only paid demo bookings can request a refund." };
+  if (order.status !== "PAID") return { eligible: false, reason: "Only paid bookings can request a refund." };
   if (existing.some((r) => r.orderId === order.id)) {
-    return { eligible: false, reason: "A demo refund request already exists for this booking." };
+    return { eligible: false, reason: "A refund request already exists for this booking." };
   }
   void now;
-  return { eligible: true, reason: "Demo only: submitting records a simulated request; no money moves." };
+  return { eligible: true, reason: "only: submitting records a request; no money moves." };
 }
 
 export function validateRefundReason(reason: string): string | undefined {
@@ -158,16 +158,16 @@ export function validateRefundReason(reason: string): string | undefined {
 
 export function orderStatusLabel(status: Order["status"]): string {
   const labels: Record<Order["status"], string> = {
-    PENDING: "Pending (demo)",
-    PAYMENT_PENDING: "Payment pending (demo)",
-    PAID: "Test booking — paid (simulated)",
-    FAILED: "Failed (demo)",
-    EXPIRED: "Expired (demo)",
-    CANCELLED: "Cancelled (demo)",
-    PAYMENT_REVIEW: "Payment review (demo)",
-    REFUND_PENDING: "Refund pending (demo)",
-    PARTIALLY_REFUNDED: "Partially refunded (demo)",
-    REFUNDED: "Refunded (demo)",
+    PENDING: "Pending ",
+    PAYMENT_PENDING: "Payment pending ",
+    PAID: "Test booking — paid ()",
+    FAILED: "Failed ",
+    EXPIRED: "Expired ",
+    CANCELLED: "Cancelled ",
+    PAYMENT_REVIEW: "Payment review ",
+    REFUND_PENDING: "Refund pending ",
+    PARTIALLY_REFUNDED: "Partially refunded ",
+    REFUNDED: "Refunded ",
   };
   return labels[status];
 }

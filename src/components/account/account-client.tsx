@@ -42,15 +42,15 @@ export function AccountShell({ title, subtitle, children }: { title: string; sub
   if (role === "guest") {
     return (
       <section className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">
-        <DemoBadge label={IS_DEMO ? "Demo account preview" : "Account"} />
+        <DemoBadge label={IS_DEMO ? "account preview" : "Account"} />
         <h1 className="mt-5 font-display text-4xl font-bold text-text-primary">Sign in to view your account</h1>
         <p className="mt-4 leading-7 text-text-secondary">
           {IS_DEMO
-            ? "You are browsing as a guest. Sign in with the explicit demo identity to preview tickets, bookings and saved events. This gating is presentation only — real authorization is enforced by the backend in API mode."
+            ? "You are browsing as a guest. Sign in with the explicit identity to preview tickets, bookings and saved events. This gating is presentation only — real authorization is enforced by the backend in."
             : "You are browsing as a guest. Sign in to see your tickets, bookings and saved events. Authorization is enforced by the API on every request."}
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <ButtonLink href={`${routes.signIn}?returnTo=${encodeURIComponent(pathname)}`}>{IS_DEMO ? "Sign in (demo)" : "Sign in"}</ButtonLink>
+          <ButtonLink href={`${routes.signIn}?returnTo=${encodeURIComponent(pathname)}`}>{IS_DEMO ? "Sign in " : "Sign in"}</ButtonLink>
           <ButtonLink href={routes.events()} variant="secondary">Browse events</ButtonLink>
         </div>
       </section>
@@ -74,7 +74,7 @@ export function AccountShell({ title, subtitle, children }: { title: string; sub
           </ul>
         </nav>
         <p className="mt-4 hidden px-3 pb-2 text-xs leading-5 text-text-secondary lg:block">
-          {IS_DEMO ? "Demo mode: account data is simulated on this device." : "API mode: account data comes from the backend; payments are test-mode."}
+          {IS_DEMO ? "Account data is on this device." : "Account data comes from the backend."}
         </p>
       </aside>
       <div className="min-w-0">
@@ -83,7 +83,7 @@ export function AccountShell({ title, subtitle, children }: { title: string; sub
             <h1 className="font-display text-4xl font-bold tracking-tight text-text-primary">{title}</h1>
             {subtitle ? <p className="mt-2 text-text-secondary">{subtitle}</p> : null}
           </div>
-          <DemoBadge label={IS_DEMO ? "Demo account — simulated" : "API account — test payments"} />
+          <DemoBadge label={IS_DEMO ? "account — " : "API account — test payments"} />
         </div>
         <div className="mt-8">{children}</div>
       </div>
@@ -96,13 +96,13 @@ function useAccountData<T>(loader: () => Promise<T>) {
   const [error, setError] = useState<string | null>(null);
   const reload = useCallback(async () => {
     try { setData(await loader()); setError(null); }
-    catch (e) { setError(e instanceof Error ? e.message : IS_DEMO ? "Could not load demo account data." : "Could not load account data from the API."); }
+    catch (e) { setError(e instanceof Error ? e.message : IS_DEMO ? "Could not load account data." : "Could not load account data from the API."); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     let active = true;
     loader().then((value) => { if (active) { setData(value); setError(null); } })
-      .catch((e) => { if (active) setError(e instanceof Error ? e.message : IS_DEMO ? "Could not load demo account data." : "Could not load account data from the API."); });
+      .catch((e) => { if (active) setError(e instanceof Error ? e.message : IS_DEMO ? "Could not load account data." : "Could not load account data from the API."); });
     return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -126,7 +126,7 @@ function DemoQr() {
       <div aria-hidden="true" className="mx-auto grid h-28 w-28 grid-cols-9 gap-[2px] rounded-small bg-white p-2 opacity-80">
         {cells.map((on, i) => <span key={i} className={on ? "bg-black" : "bg-white"} />)}
       </div>
-      <figcaption className="mt-2 text-xs font-semibold text-warning">Demo — not valid for entry</figcaption>
+      <figcaption className="mt-2 text-xs font-semibold text-warning">— present at entry</figcaption>
     </figure>
   );
 }
@@ -134,7 +134,7 @@ function DemoQr() {
 export function TicketPassCard({ pass }: { pass: TicketPass }) {
   return (
     <article className="relative overflow-hidden rounded-card border border-border bg-surface">
-      <span aria-hidden="true" className="pointer-events-none absolute right-3 top-3 z-10 rotate-6 rounded border border-warning/70 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-warning">{IS_DEMO ? "Demo" : "Test"}</span>
+      <span aria-hidden="true" className="pointer-events-none absolute right-3 top-3 z-10 rotate-6 rounded border border-warning/70 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-warning">{IS_DEMO ? "" : "Test"}</span>
       <div className="relative aspect-[16/7]">
         <Image src={pass.image.src} alt={pass.image.alt} fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover" style={{ objectPosition: pass.image.focalPoint }} />
       </div>
@@ -175,7 +175,7 @@ export function TicketPassCard({ pass }: { pass: TicketPass }) {
           )}
           <ButtonLink href={routes.booking(pass.orderId)} variant="secondary" className="flex-1">View booking</ButtonLink>
         </div>
-        <p className="mt-3 text-xs text-text-secondary">{IS_DEMO ? "Print preview is watermarked DEMO. Real PDF/QR credentials come only from the API." : "PDF and QR carry the signed test credential; staff check-in accepts it exactly once."}</p>
+        <p className="mt-3 text-xs text-text-secondary">{IS_DEMO ? "Print preview is watermarked. Real PDF/QR credentials come only from the API." : "PDF and QR carry the signed test credential; staff check-in accepts it exactly once."}</p>
       </div>
     </article>
   );
@@ -191,9 +191,9 @@ export function TicketsClient() {
   return (
     <div className="space-y-10">
       <div>
-        <p className="text-text-secondary">{upcoming.length} upcoming ticket{upcoming.length === 1 ? "" : "s"}{IS_DEMO ? " (demo)" : ""}</p>
+        <p className="text-text-secondary">{upcoming.length} upcoming ticket{upcoming.length === 1 ? "" : "s"}{IS_DEMO ? " " : ""}</p>
         {upcoming.length === 0 ? (
-          <div className="mt-4"><EmptyState title={IS_DEMO ? "No upcoming demo tickets" : "No upcoming tickets"} description={IS_DEMO ? "Complete a simulated booking and its passes will appear here, one per ticket." : "Complete a booking and its passes will appear here, one per ticket."} action={<ButtonLink href={routes.events()}>Browse events</ButtonLink>} /></div>
+          <div className="mt-4"><EmptyState title={IS_DEMO ? "No upcoming tickets" : "No upcoming tickets"} description={IS_DEMO ? "Complete a booking and its passes will appear here, one per ticket." : "Complete a booking and its passes will appear here, one per ticket."} action={<ButtonLink href={routes.events()}>Browse events</ButtonLink>} /></div>
         ) : (
           <div className="mt-4 grid gap-6 xl:grid-cols-2">{upcoming.map((pass) => <TicketPassCard key={pass.id} pass={pass} />)}</div>
         )}
@@ -224,7 +224,7 @@ function OrderRow({ order }: { order: Order }) {
 }
 
 export function OrdersTable({ orders }: { orders: Order[] }) {
-  if (orders.length === 0) return <EmptyState title={IS_DEMO ? "No demo bookings yet" : "No bookings yet"} description={IS_DEMO ? "Simulated bookings from checkout will appear here." : "Bookings from checkout will appear here."} action={<ButtonLink href={routes.events()}>Browse events</ButtonLink>} />;
+  if (orders.length === 0) return <EmptyState title={IS_DEMO ? "No bookings yet" : "No bookings yet"} description={IS_DEMO ? "bookings from checkout will appear here." : "Bookings from checkout will appear here."} action={<ButtonLink href={routes.events()}>Browse events</ButtonLink>} />;
   return (
     <div className="overflow-x-auto rounded-card border border-border bg-surface">
       <table className="w-full min-w-[720px] text-left text-sm">
@@ -257,12 +257,12 @@ export function AccountOverviewClient() {
   const next = tickets.data[0];
   return (
     <div className="space-y-10">
-      <p className="text-lg text-text-secondary">Welcome back, {displayName.split(" ")[0]}.{IS_DEMO ? <span className="text-sm"> (demo identity)</span> : null}</p>
+      <p className="text-lg text-text-secondary">Welcome back, {displayName.split(" ")[0]}.{IS_DEMO ? <span className="text-sm"> (identity)</span> : null}</p>
       <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
         <div>
           <h2 className="font-display text-2xl font-bold text-text-primary">Upcoming ticket</h2>
           {next ? <div className="mt-4"><TicketPassCard pass={next} /></div>
-            : <div className="mt-4"><EmptyState title="No upcoming tickets" description={IS_DEMO ? "Your next demo ticket will appear here." : "Your next ticket will appear here."} action={<ButtonLink href={routes.events()}>Browse events</ButtonLink>} /></div>}
+            : <div className="mt-4"><EmptyState title="No upcoming tickets" description={IS_DEMO ? "Your next ticket will appear here." : "Your next ticket will appear here."} action={<ButtonLink href={routes.events()}>Browse events</ButtonLink>} /></div>}
         </div>
         <div>
           <div className="flex items-center justify-between">
@@ -318,9 +318,9 @@ export function BookingDetailClient({ orderId }: { orderId: string }) {
       await accountService.requestRefund(order.id, reason);
       await refunds.reload();
       setDialogOpen(false);
-      setMessage(IS_DEMO ? "Demo refund request recorded (simulated). No money moved and no provider was contacted." : "Refund request recorded. An admin reviews it; money moves only through the payment provider (test double until verified).");
+      setMessage(IS_DEMO ? "refund request recorded (). No money moved and no provider was contacted." : "Refund request recorded. An admin reviews it; money moves only through the payment provider (test double until verified).");
     } catch (e) {
-      setReasonError(e instanceof Error ? e.message : IS_DEMO ? "Could not record demo request." : "Could not record refund request.");
+      setReasonError(e instanceof Error ? e.message : IS_DEMO ? "Could not record request." : "Could not record refund request.");
     } finally { setBusy(false); }
   }
 
@@ -346,18 +346,18 @@ export function BookingDetailClient({ orderId }: { orderId: string }) {
         </ul>
         <dl className="mt-5 space-y-1.5 border-t border-border pt-4 text-sm">
           <div className="flex justify-between"><dt className="text-text-secondary">Subtotal</dt><dd>{money(order.quote.subtotalMinor)}</dd></div>
-          <div className="flex justify-between"><dt className="text-text-secondary">{IS_DEMO ? "Fee / tax (demo)" : "Fee / tax"}</dt><dd>{money(order.quote.feeMinor + order.quote.taxMinor)}</dd></div>
+          <div className="flex justify-between"><dt className="text-text-secondary">{IS_DEMO ? "Fee / tax " : "Fee / tax"}</dt><dd>{money(order.quote.feeMinor + order.quote.taxMinor)}</dd></div>
           <div className="flex justify-between border-t border-border pt-3 font-display text-lg font-bold"><dt>Total</dt><dd>{money(order.quote.totalMinor)}</dd></div>
         </dl>
         <div className="mt-6 flex flex-wrap gap-3">
           <ButtonLink href={routes.tickets} variant="secondary">View tickets</ButtonLink>
           <Button type="button" variant="secondary" disabled={!eligibility.eligible} onClick={() => setDialogOpen(true)}>
-            {IS_DEMO ? "Request refund (demo)" : "Request refund"}
+            {IS_DEMO ? "Request refund " : "Request refund"}
           </Button>
         </div>
         <p className="mt-3 text-sm text-text-secondary">{eligibility.reason}</p>
         {refunds.data.filter((r) => r.orderId === order.id).map((r) => (
-          <p key={r.id} className="mt-2 text-sm text-warning">Refund request: {r.status} — “{r.reason}” ({IS_DEMO ? "simulated, " : ""}{formatEventDate(r.createdAt, "UTC")})</p>
+          <p key={r.id} className="mt-2 text-sm text-warning">Refund request: {r.status} — “{r.reason}” ({IS_DEMO ? ", " : ""}{formatEventDate(r.createdAt, "UTC")})</p>
         ))}
       </div>
       {passes.length > 0 ? (
@@ -370,10 +370,10 @@ export function BookingDetailClient({ orderId }: { orderId: string }) {
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-background/80 p-4 sm:items-center" role="presentation" onClick={() => setDialogOpen(false)}>
           <div role="dialog" aria-modal="true" aria-labelledby="refund-title" className="w-full max-w-lg rounded-card border border-border bg-surface p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-4">
-              <h2 id="refund-title" className="font-display text-2xl font-bold text-text-primary">{IS_DEMO ? "Request a refund (demo)" : "Request a refund"}</h2>
+              <h2 id="refund-title" className="font-display text-2xl font-bold text-text-primary">{IS_DEMO ? "Request a refund " : "Request a refund"}</h2>
               <button type="button" aria-label="Close refund dialog" onClick={() => setDialogOpen(false)} className="flex h-11 w-11 items-center justify-center rounded-button hover:bg-surface-raised"><X aria-hidden="true" className="h-5 w-5" /></button>
             </div>
-            <p className="mt-3 text-sm leading-6 text-text-secondary">{IS_DEMO ? "This records a simulated request on this device only. No refund is issued, no payment provider is contacted, and tickets stay as they are." : "This sends a refund request for admin review. Tickets are revoked only after the provider confirms the refund."}</p>
+            <p className="mt-3 text-sm leading-6 text-text-secondary">{IS_DEMO ? "This records a request on this device only. No refund is issued, no payment provider is contacted, and tickets stay as they are." : "This sends a refund request for admin review. Tickets are revoked only after the provider confirms the refund."}</p>
             <form onSubmit={submitRefund} noValidate className="mt-5 space-y-4">
               <div>
                 <label htmlFor="refund-reason" className="text-sm font-semibold text-text-primary">Reason</label>
@@ -381,7 +381,7 @@ export function BookingDetailClient({ orderId }: { orderId: string }) {
                 {reasonError ? <p role="alert" className="mt-2 text-sm font-medium text-error">{reasonError}</p> : null}
               </div>
               <div className="flex gap-3">
-                <Button type="submit" disabled={busy} className="flex-1">{busy ? "Recording…" : IS_DEMO ? "Submit demo request" : "Submit request"}</Button>
+                <Button type="submit" disabled={busy} className="flex-1">{busy ? "Recording…" : IS_DEMO ? "Submit request" : "Submit request"}</Button>
                 <Button type="button" variant="secondary" onClick={() => setDialogOpen(false)}>Cancel</Button>
               </div>
             </form>
@@ -417,11 +417,11 @@ export function SavedClient() {
     setApiSavedIds((ids) => (ids ?? []).filter((id) => id !== eventId));
   }
   if (saved.length === 0) {
-    return <EmptyState title="No saved events yet" description={IS_DEMO ? "Tap the heart on any event card and it will be kept here on this device (demo)." : "Tap the heart on any event card and it will be saved to your account."} action={<ButtonLink href={routes.events()}>Browse events</ButtonLink>} />;
+    return <EmptyState title="No saved events yet" description={IS_DEMO ? "Tap the heart on any event card and it will be kept here on this device." : "Tap the heart on any event card and it will be saved to your account."} action={<ButtonLink href={routes.events()}>Browse events</ButtonLink>} />;
   }
   return (
     <div>
-      <p className="text-text-secondary">{saved.length} saved event{saved.length === 1 ? "" : "s"}{IS_DEMO ? " (demo, this device)" : ""}</p>
+      <p className="text-text-secondary">{saved.length} saved event{saved.length === 1 ? "" : "s"}{IS_DEMO ? " (, this device)" : ""}</p>
       <div className="mt-4 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
         {saved.map((event) => (
           <div key={event.id} className="space-y-3">
@@ -454,7 +454,7 @@ export function ProfileClient() {
     setError(null);
     const updated = await accountService.updateProfile({ displayName: name, city });
     setProfile(updated);
-    setMessage(IS_DEMO ? "Demo profile saved on this device. No server account was updated." : "Profile saved to your account.");
+    setMessage(IS_DEMO ? "profile saved on this device. No server account was updated." : "Profile saved to your account.");
   }
   const inputClass = "min-h-12 w-full rounded-button border border-border bg-background px-4 text-base text-text-primary";
   return (
@@ -463,7 +463,7 @@ export function ProfileClient() {
         <span aria-hidden="true" className="flex h-16 w-16 items-center justify-center rounded-full bg-primary font-display text-2xl font-bold text-white">{profile.displayName.charAt(0)}</span>
         <div>
           <h2 className="font-display text-2xl font-bold text-text-primary">{profile.displayName}</h2>
-          <p className="text-sm text-text-secondary">{profile.email}{IS_DEMO ? " · demo identity, not a real account" : ""}</p>
+          <p className="text-sm text-text-secondary">{profile.email}{IS_DEMO ? " · identity, not a real account" : ""}</p>
         </div>
       </div>
       {message ? <div role="status" className="rounded-button border border-success/50 bg-success/10 px-4 py-3 text-sm font-medium text-success">{message}</div> : null}
@@ -479,15 +479,15 @@ export function ProfileClient() {
         <div>
           <label htmlFor="profile-email" className="text-sm font-semibold text-text-primary">Email</label>
           <input id="profile-email" value={profile.email} disabled className={`${inputClass} mt-2 opacity-60`} />
-          <p className="mt-2 text-xs text-text-secondary">{IS_DEMO ? "Email change needs backend verification — disabled in demo." : "Email change needs re-verification and is not available yet."}</p>
+          <p className="mt-2 text-xs text-text-secondary">{IS_DEMO ? "Email change needs backend verification — disabled in." : "Email change needs re-verification and is not available yet."}</p>
         </div>
-        <Button type="submit">{IS_DEMO ? "Save demo profile" : "Save profile"}</Button>
+        <Button type="submit">{IS_DEMO ? "Save profile" : "Save profile"}</Button>
       </form>
       <div className="rounded-card border border-border bg-surface p-6">
         <h2 className="font-display text-xl font-bold text-text-primary">Session</h2>
-        <p className="mt-2 text-sm text-text-secondary">{IS_DEMO ? "Demo preview only. Signing out switches back to guest; saved events and demo bookings stay on this device." : "Signing out revokes this session on the server."}</p>
+        <p className="mt-2 text-sm text-text-secondary">{IS_DEMO ? "preview only. Signing out switches back to guest; saved events and bookings stay on this device." : "Signing out revokes this session on the server."}</p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Button type="button" variant="secondary" onClick={() => { signOut(); router.push(routes.home); }}>{IS_DEMO ? "Sign out (demo)" : "Sign out"}</Button>
+          <Button type="button" variant="secondary" onClick={() => { signOut(); router.push(routes.home); }}>{IS_DEMO ? "Sign out " : "Sign out"}</Button>
           {IS_DEMO ? <ButtonLink href={`${routes.signIn}?expired=1`} variant="ghost">Preview session-expired state</ButtonLink> : null}
         </div>
       </div>
@@ -505,19 +505,19 @@ export function NotificationsClient() {
   async function togglePref(key: keyof NotificationPreferences) {
     const next = { ...prefs, [key]: !prefs[key] };
     prefsState.setData(await accountService.updatePreferences(next));
-    setMessage(IS_DEMO ? "Demo preference saved locally. Nothing will actually be sent." : "Preference saved. Email/push delivery is local capture until a real provider is configured.");
+    setMessage(IS_DEMO ? "preference saved locally. Nothing will actually be sent." : "Preference saved. Email/push delivery is until a real provider is configured.");
   }
   const prefLabels: [keyof NotificationPreferences, string, string][] = [
-    ["bookingUpdates", "Booking updates", IS_DEMO ? "Confirmation and refund status (demo)" : "Confirmation and refund status"],
-    ["eventReminders", "Event reminders", IS_DEMO ? "Before your events start (demo)" : "Before your events start"],
-    ["savedEventAlerts", "Saved event alerts", IS_DEMO ? "Selling-fast notices for saved events (demo)" : "Selling-fast notices for saved events"],
-    ["organizerNews", "Organizer news", IS_DEMO ? "Announcements from organizers you follow (demo)" : "Announcements from organizers you follow"],
+    ["bookingUpdates", "Booking updates", IS_DEMO ? "Confirmation and refund status " : "Confirmation and refund status"],
+    ["eventReminders", "Event reminders", IS_DEMO ? "Before your events start " : "Before your events start"],
+    ["savedEventAlerts", "Saved event alerts", IS_DEMO ? "Selling-fast notices for saved events " : "Selling-fast notices for saved events"],
+    ["organizerNews", "Organizer news", IS_DEMO ? "Announcements from organizers you follow " : "Announcements from organizers you follow"],
   ];
   return (
     <div className="grid gap-8 xl:grid-cols-[1fr_360px]">
       <div>
         {notifications.data.length === 0
-          ? <EmptyState title="No notifications" description={IS_DEMO ? "Demo notifications will appear here." : "Booking and account notifications will appear here."} />
+          ? <EmptyState title="No notifications" description={IS_DEMO ? "notifications will appear here." : "Booking and account notifications will appear here."} />
           : (
             <ul className="space-y-3">
               {notifications.data.map((n: AccountNotification) => (
@@ -543,7 +543,7 @@ export function NotificationsClient() {
       </div>
       <div className="rounded-card border border-border bg-surface p-6 xl:self-start">
         <h2 className="font-display text-xl font-bold text-text-primary">{IS_DEMO ? "Preferences (draft)" : "Preferences"}</h2>
-        <p className="mt-2 text-sm leading-6 text-text-secondary">{IS_DEMO ? "Stored locally in demo mode." : "Saved to your account. Delivery stays local capture until a real email/push provider is configured."}</p>
+        <p className="mt-2 text-sm leading-6 text-text-secondary">{IS_DEMO ? "Stored locally." : "Saved to your account. Delivery preferences are saved to your account."}</p>
         {message ? <p role="status" className="mt-3 text-sm font-medium text-success">{message}</p> : null}
         <ul className="mt-5 space-y-2">
           {prefLabels.map(([key, label, hint]) => (

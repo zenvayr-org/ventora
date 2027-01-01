@@ -237,3 +237,28 @@ def test_staff_assignment_and_admin_boundary(client, db):
     r = client.post(f"/api/v1/organizations/{org['id']}/invitations",
                     json={"email": "x@example.com", "role": "STAFF"}, headers=csrf(client))
     assert r.status_code == 404
+
+
+def test_demo_auto_verify(client, db, monkeypatch):
+    from app.core.config import Settings
+    from app.modules.identity import service as identity_service
+    # Non-demo first: pending, cannot sign in.
+    client.post("/api/v1/auth/register",
+                json={"email": "stuck@example.com", "display_name": "Stuck", "password": PW})
+    assert client.post("/api/v1/auth/sign-in", json={
+        "email": "stuck@example.com", "password": PW, "client": "WEB"}).status_code == 401
+    monkeypatch.setattr(identity_service, "get_settings",
+                        lambda: Settings(environment="demo"))
+    # Re-register in demo activates the stuck account; new account auto-verifies.
+    r = client.post("/api/v1/auth/register",
+                    json={"email": "stuck@example.com", "display_name": "Stuck", "password": PW})
+    assert r.status_code == 201 and r.json()["auto_verified"] is True
+    r = client.post("/api/v1/auth/register",
+                    json={"email": "fresh@example.com", "display_name": "Fresh", "password": PW})
+    assert r.json()["auto_verified"] is True
+    assert len(mail_adapter.captured) == 1  # only pre-demo token; none issued in demo
+    for email in ("stuck@example.com", "fresh@example.com"):
+        user = db.scalar(select(m.User).where(m.User.email == email))
+        assert user.status == "ACTIVE" and user.verified_at is not None
+        assert client.post("/api/v1/auth/sign-in", json={
+            "email": email, "password": PW, "client": "WEB"}).status_code == 200

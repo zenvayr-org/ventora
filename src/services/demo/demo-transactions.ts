@@ -14,7 +14,7 @@ import { demoOccurrences } from "./catalog-fixture.ts";
 
 export const DEMO_CUSTOMER = {
   id: "user-demo-elara",
-  displayName: "Elara Demo",
+  displayName: "Elara ",
   email: "elara@example.com",
   city: "Lakeview",
 };

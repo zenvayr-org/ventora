@@ -43,7 +43,7 @@ export interface Venue {
   countryCode: string;
   timeZone: string;
   description: string;
-  /** Human capacity note for the demo layout, e.g. "160 seats (demo layout)". */
+  /** Human capacity note for the demo layout, e.g. "160 seats (layout)". */
   capacityLabel: string;
   accessibilityNotes: string[];
   image?: { src: string; alt: string };
@@ -276,7 +276,7 @@ export type PaymentOutcome = "success" | "failure" | "pending";
  * explicit errors — never silently fall back to demo data.
  */
 export interface BookingService {
-  readonly mode: "demo" | "api";
+  readonly mode: "" | "api";
   getInventory(occurrenceId: string): Promise<InventorySnapshot>;
   createHold(
     occurrenceId: string,
@@ -292,7 +292,7 @@ export interface BookingService {
   /**
    * API mode: create/reuse the durable payment attempt and return the
    * hosted-checkout handoff. With the test-double provider this is
-   * labelled test mode; the order is paid only after a verified webhook.
+   * labelled checkout; the order is paid only after a verified webhook.
    * Demo mode rejects explicitly (use simulatePayment there).
    */
   checkout(orderId: string): Promise<{
@@ -371,7 +371,7 @@ export interface NotificationPreferences {
  * the reviewed session contract and fails explicitly until backend exists.
  */
 export interface IdentityService {
-  readonly mode: "demo" | "api";
+  readonly mode: "" | "api";
   signInDemo(email: string): Promise<UserProfile>;
   registerDemo(name: string, email: string): Promise<UserProfile>;
   requestPasswordReset(email: string): Promise<{ simulated: boolean; message: string }>;
@@ -379,7 +379,7 @@ export interface IdentityService {
   verifyEmailDemo(code: string): Promise<{ simulated: boolean; message: string }>;
   /** Real session contract (API mode). Demo mode simulates and labels it. */
   signIn(email: string, password: string): Promise<UserProfile>;
-  register(name: string, email: string, password: string): Promise<{ simulated: boolean; message: string }>;
+  register(name: string, email: string, password: string): Promise<{ simulated: boolean; message: string; autoVerified?: boolean }>;
   verifyEmail(token: string): Promise<{ simulated: boolean; message: string }>;
   resetPassword(token: string, password: string): Promise<{ simulated: boolean; message: string }>;
   signOut(): Promise<void>;
@@ -390,7 +390,7 @@ export interface IdentityService {
 }
 
 export interface AccountService {
-  readonly mode: "demo" | "api";
+  readonly mode: "" | "api";
   getProfile(): Promise<UserProfile>;
   updateProfile(profile: Pick<UserProfile, "displayName" | "city">): Promise<UserProfile>;
   listOrders(): Promise<Order[]>;
@@ -483,7 +483,7 @@ export interface StudioEventDraftInput {
 }
 
 export interface StudioService {
-  readonly mode: "demo" | "api";
+  readonly mode: "" | "api";
   listOrganizations(): Promise<Organization[]>;
   listEvents(organizationId: string): Promise<StudioEventSummary[]>;
   getMetrics(organizationId: string, scope?: { eventId?: string; from?: string; to?: string }): Promise<StudioMetrics>;
@@ -598,7 +598,7 @@ export interface AdminOverview {
 }
 
 export interface AdminService {
-  readonly mode: "demo" | "api";
+  readonly mode: "" | "api";
   getOverview(): Promise<AdminOverview>;
   listModeration(): Promise<AdminEventReview[]>;
   moderate(eventId: string, decision: ModerationDecision, reason: string): Promise<AdminEventReview[]>;

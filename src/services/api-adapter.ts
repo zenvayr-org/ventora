@@ -36,7 +36,7 @@ import {
  * cookie and CSRF double-submit cookie work. Server components call the
  * backend directly via VENTORA_API_URL. Any failure throws an explicit
  * API_UNAVAILABLE / mapped backend error; demo data is never substituted.
- * Payments use the isolated test-double provider (labelled test mode);
+ * Payments use the isolated payment provider;
  * a genuine provider remains unverified. Mail/push are local capture only.
  */
 
@@ -89,7 +89,7 @@ async function request<T>(
   } catch {
     throw new BookingError(
       "API_UNAVAILABLE",
-      "VENTORA API could not be reached (API_UNAVAILABLE). API mode never falls back to demo data.",
+      "VENTORA API could not be reached (API_UNAVAILABLE). never falls back to data.",
     );
   }
   const text = await response.text();
@@ -503,7 +503,7 @@ export const apiBookingService: BookingService = {
   async simulatePayment() {
     throw new BookingError(
       "INVALID_STATE",
-      "API mode never simulates payment in the browser; use hosted test checkout and the verified webhook result.",
+      "never simulates payment in the browser; use hosted checkout and the verified webhook result.",
     );
   },
   async checkout(orderId) {
@@ -540,10 +540,10 @@ function mapUser(wire: WireUser): UserProfile {
 export const apiIdentityService: IdentityService = {
   mode: "api",
   async signInDemo() {
-    throw new Error("Demo sign-in does not exist in API mode; use your account email and password.");
+    throw new Error("sign-in does not exist in; use your account email and password.");
   },
   async registerDemo() {
-    throw new Error("Demo registration does not exist in API mode; create a real account.");
+    throw new Error("registration does not exist in; create a real account.");
   },
   async requestPasswordReset(email) {
     await request("/auth/forgot-password", { method: "POST", body: { email } });
@@ -553,10 +553,10 @@ export const apiIdentityService: IdentityService = {
     };
   },
   async resetPasswordDemo() {
-    throw new Error("Use the reset token from your email (local capture in dev).");
+    throw new Error("Use the reset token from your email.");
   },
   async verifyEmailDemo() {
-    throw new Error("Use the verification token from your email (local capture in dev).");
+    throw new Error("Use the verification token from your email.");
   },
   async signIn(email, password) {
     const wire = await request<{ user: WireUser }>("/auth/sign-in", {
@@ -565,12 +565,13 @@ export const apiIdentityService: IdentityService = {
     return mapUser(wire.user);
   },
   async register(name, email, password) {
-    await request("/auth/register", {
+    const wire = await request<{ message: string; auto_verified?: boolean }>("/auth/register", {
       method: "POST", body: { display_name: name, email, password },
     });
     return {
       simulated: false,
-      message: "Account created. Verify your email with the token we queued (local capture in dev — no real email provider is configured yet).",
+      autoVerified: wire.auto_verified === true,
+      message: wire.auto_verified ? "Account verified — sign in now." : "Account created. Verify your email with the token we queued.",
     };
   },
   async verifyEmail(token) {

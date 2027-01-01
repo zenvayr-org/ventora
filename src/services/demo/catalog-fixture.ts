@@ -38,7 +38,7 @@ const demoVenueBase: Omit<Venue, "description" | "capacityLabel" | "accessibilit
     timeZone: TZ,
     image: {
       src: "/images/venues/rivermere-concert-hall-1024.webp",
-      alt: "Rivermere Concert Hall at dusk, glass facade glowing violet (demo venue image)",
+      alt: "Rivermere Concert Hall at dusk, glass facade glowing violet (venue image)",
     },
   },
   {
@@ -112,7 +112,7 @@ const demoEventBase: Omit<Event, "description" | "policies">[] = [
     organizerId: "org-after-hours-touring",
     image: {
       src: "/images/events/after-hours-live.webp",
-      alt: "Singer performing under violet stage lights (demo event image)",
+      alt: "Singer performing under violet stage lights (event image)",
       focalPoint: "50% 35%",
     },
     trendingRank: 1,
@@ -125,7 +125,7 @@ const demoEventBase: Omit<Event, "description" | "policies">[] = [
     organizerId: "org-city-sports",
     image: {
       src: "/images/events/city-arena-finals.webp",
-      alt: "Floodlit stadium pitch at night with crowd in the foreground (demo event image)",
+      alt: "Floodlit stadium pitch at night with crowd in the foreground (event image)",
       focalPoint: "50% 55%",
     },
     trendingRank: 2,
@@ -138,7 +138,7 @@ const demoEventBase: Omit<Event, "description" | "policies">[] = [
     organizerId: "org-lantern-presents",
     image: {
       src: "/images/events/the-comedy-room.webp",
-      alt: "Stand-up comedian with a microphone against a brick wall (demo event image)",
+      alt: "Stand-up comedian with a microphone against a brick wall (event image)",
       focalPoint: "55% 30%",
     },
     trendingRank: 3,
@@ -151,7 +151,7 @@ const demoEventBase: Omit<Event, "description" | "policies">[] = [
     organizerId: "org-design-forward",
     image: {
       src: "/images/events/design-forward.webp",
-      alt: "Conference speaker presenting on a violet-lit stage (demo event image)",
+      alt: "Conference speaker presenting on a violet-lit stage (event image)",
       focalPoint: "45% 30%",
     },
     trendingRank: 4,
@@ -164,7 +164,7 @@ const demoEventBase: Omit<Event, "description" | "policies">[] = [
     organizerId: "org-lantern-presents",
     image: {
       src: "/images/events/midnight-jazz.webp",
-      alt: "Jazz saxophonist performing in a warm, dim club (demo event image)",
+      alt: "Jazz saxophonist performing in a warm, dim club (event image)",
       focalPoint: "50% 35%",
     },
     trendingRank: 5,
@@ -177,7 +177,7 @@ const demoEventBase: Omit<Event, "description" | "policies">[] = [
     organizerId: "org-aurora-arts",
     image: {
       src: "/images/events/aurora-art-week.webp",
-      alt: "Visitor viewing large colourful abstract paintings in a gallery (demo event image)",
+      alt: "Visitor viewing large colourful abstract paintings in a gallery (event image)",
       focalPoint: "45% 45%",
     },
     trendingRank: 6,
@@ -301,36 +301,36 @@ export const demoOccurrences: Occurrence[] = [
 
 /** Fictional descriptive copy merged into the base fixture records. */
 const venueDetails: Record<string, Pick<Venue, "description" | "capacityLabel" | "accessibilityNotes">> = {
-  "rivermere-concert-hall": { description: "A fictional mid-size concert hall with a raked floor, centre aisle and violet-lit glass foyer, created for the VENTORA demo catalog.", capacityLabel: "160 seats in the demo layout (rows A–H × 20)", accessibilityNotes: ["Step-free foyer entry (demo venue)", "Accessible seating can be requested from the organizer (demo)"] },
-  "grand-city-arena": { description: "A fictional indoor arena used for the demo sports final, with general-admission zones rather than assigned seats.", capacityLabel: "General admission zones (demo)", accessibilityNotes: ["Step-free concourse (demo venue)"] },
-  "the-lantern-house": { description: "A fictional intimate performance room for comedy and small gigs in the demo catalog.", capacityLabel: "General admission (demo)", accessibilityNotes: ["Ground-floor entry (demo venue)"] },
-  "summit-convention-center": { description: "A fictional conference venue with a main stage and workshop rooms for the demo Design Forward event.", capacityLabel: "Conference passes (demo)", accessibilityNotes: ["Lift access to all floors (demo venue)"] },
-  "the-velvet-room": { description: "A fictional late-night jazz club with reserved table seating in the demo catalog.", capacityLabel: "Reserved seating, demo layout rows A–H × 20", accessibilityNotes: ["Step-free entry via side door (demo venue)"] },
-  "aurora-gallery": { description: "A fictional gallery space hosting the demo Aurora Art Week exhibition.", capacityLabel: "Timed day/week passes (demo)", accessibilityNotes: ["Step-free galleries (demo venue)"] },
+  "rivermere-concert-hall": { description: "A mid-size concert hall with a raked floor, centre aisle and violet-lit glass foyer, created for the VENTORA catalog.", capacityLabel: "160 seats in the layout (rows A–H × 20)", accessibilityNotes: ["Step-free foyer entry (venue)", "Accessible seating can be requested from the organizer "] },
+  "grand-city-arena": { description: "A indoor arena used for the sports final, with general-admission zones rather than assigned seats.", capacityLabel: "General admission zones ", accessibilityNotes: ["Step-free concourse (venue)"] },
+  "the-lantern-house": { description: "A intimate performance room for comedy and small gigs in the catalog.", capacityLabel: "General admission ", accessibilityNotes: ["Ground-floor entry (venue)"] },
+  "summit-convention-center": { description: "A conference venue with a main stage and workshop rooms for the Design Forward event.", capacityLabel: "Conference passes ", accessibilityNotes: ["Lift access to all floors (venue)"] },
+  "the-velvet-room": { description: "A late-night jazz club with reserved table seating in the catalog.", capacityLabel: "Reserved seating, layout rows A–H × 20", accessibilityNotes: ["Step-free entry via side door (venue)"] },
+  "aurora-gallery": { description: "A gallery space hosting the Aurora Art Week exhibition.", capacityLabel: "Timed day/week passes ", accessibilityNotes: ["Step-free galleries (venue)"] },
 };
 export const demoVenues: Venue[] = demoVenueBase.map((venue) => ({ ...venue, ...venueDetails[venue.slug] }));
 
 const organizerDetails: Record<string, Pick<Organization, "description" | "contactEmail" | "city">> = {
-  "after-hours-touring": { description: "Fictional touring promoter behind the After Hours Live demo shows.", contactEmail: "hello@after-hours-touring.example.com", city: "Lakeview" },
-  "city-sports-group": { description: "Fictional sports events group behind the City Arena Finals demo.", contactEmail: "events@city-sports.example.com", city: "Lakeview" },
-  "lantern-presents": { description: "Fictional small-venue promoter for comedy and jazz demo nights.", contactEmail: "bookings@lantern-presents.example.com", city: "Lakeview" },
-  "design-forward-collective": { description: "Fictional design conference collective behind Design Forward.", contactEmail: "team@design-forward.example.com", city: "Northgate" },
-  "aurora-arts-trust": { description: "Fictional arts trust behind the Aurora Art Week demo exhibition.", contactEmail: "visit@aurora-arts.example.com", city: "Northgate" },
+  "after-hours-touring": { description: "touring promoter behind the After Hours Live shows.", contactEmail: "hello@after-hours-touring.example.com", city: "Lakeview" },
+  "city-sports-group": { description: "sports events group behind the City Arena Finals.", contactEmail: "events@city-sports.example.com", city: "Lakeview" },
+  "lantern-presents": { description: "small-venue promoter for comedy and jazz nights.", contactEmail: "bookings@lantern-presents.example.com", city: "Lakeview" },
+  "design-forward-collective": { description: "design conference collective behind Design Forward.", contactEmail: "team@design-forward.example.com", city: "Northgate" },
+  "aurora-arts-trust": { description: "arts trust behind the Aurora Art Week exhibition.", contactEmail: "visit@aurora-arts.example.com", city: "Northgate" },
 };
 export const demoOrganizers: Organization[] = demoOrganizerBase.map((org) => ({ ...org, ...organizerDetails[org.slug] }));
 
 const demoPolicies = {
-  refund: "Demo policy: in a live deployment, refunds follow the organizer policy shown before payment. No real tickets or refunds exist in this demo.",
-  transfer: "Demo policy: ticket transfer rules would be set by the organizer and enforced by the backend. Nothing can be transferred in this demo.",
-  entry: "Demo policy: doors open one hour before the listed start time. Demo tickets are not valid for entry anywhere.",
+  refund: "policy: in a live deployment, refunds follow the organizer policy shown before payment. No real tickets or refunds exist in this.",
+  transfer: "policy: ticket transfer rules would be set by the organizer and enforced by the backend. Nothing can be transferred in this.",
+  entry: "policy: doors open one hour before the listed start time. tickets are present at entry anywhere.",
 };
 const eventDescriptions: Record<string, string> = {
-  "after-hours-live": "A captivating live performance blending indie, electronic and soul, as After Hours brings their signature sound to Rivermere for two demo nights. Reserved seating: VIP rows A–B, Standard rows C–H.",
-  "city-arena-finals": "The fictional City Arena Finals: a championship night under the lights with general-admission zones and a premium viewing deck. No assigned seats for this demo event.",
-  "the-comedy-room": "A fictional stand-up night at The Lantern House — four demo comedians, one brick wall, general admission with a front-row ticket type.",
-  "design-forward": "A fictional one-day design conference on product, brand and AI-assisted workflows, with standard and pro demo passes.",
-  "midnight-jazz": "A fictional late set at The Velvet Room: reserved seats, low light and a quartet that only exists in this demo catalog.",
-  "aurora-art-week": "A fictional week of large-scale abstract painting at Aurora Gallery, with day and week demo passes.",
+  "after-hours-live": "A captivating live performance blending indie, electronic and soul, as After Hours brings their signature sound to Rivermere for two nights. Reserved seating: VIP rows A–B, Standard rows C–H.",
+  "city-arena-finals": "The City Arena Finals: a championship night under the lights with general-admission zones and a premium viewing deck. No assigned seats for this event.",
+  "the-comedy-room": "A stand-up night at The Lantern House — four comedians, one brick wall, general admission with a front-row ticket type.",
+  "design-forward": "A one-day design conference on product, brand and AI-assisted workflows, with standard and pro passes.",
+  "midnight-jazz": "A late set at The Velvet Room: reserved seats, low light and a quartet that only exists in this catalog.",
+  "aurora-art-week": "A week of large-scale abstract painting at Aurora Gallery, with day and week passes.",
 };
 export const demoEvents: Event[] = demoEventBase.map((event) => ({
   ...event,

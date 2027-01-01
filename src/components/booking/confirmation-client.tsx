@@ -22,15 +22,15 @@ function calendarHref(snapshot: InventorySnapshot, order: Order): string {
   const ics = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//VENTORA Demo//EN",
+    "PRODID:-//VENTORA //EN",
     "BEGIN:VEVENT",
     `UID:${order.id}@ventora.example.com`,
     `DTSTAMP:${stamp(order.createdAt)}`,
     `DTSTART:${stamp(occurrence.startsAtUtc)}`,
     `DTEND:${stamp(occurrence.endsAtUtc)}`,
-    `SUMMARY:${event.title}${IS_DEMO ? " (VENTORA demo — not valid for entry)" : " (VENTORA test booking)"}`,
-    `LOCATION:${occurrence.venue.name}\\, ${occurrence.venue.city}${IS_DEMO ? " (fictional demo venue)" : ""}`,
-    `DESCRIPTION:Test booking ${order.bookingReference}. ${IS_DEMO ? "Simulated demo — no real ticket." : "Test-mode payment; ticket QR is in your account."}`,
+    `SUMMARY:${event.title}${IS_DEMO? " (VENTORA — present at entry)": " (VENTORA test booking)"}`,
+    `LOCATION:${occurrence.venue.name}\\, ${occurrence.venue.city}${IS_DEMO? " (venue)": ""}`,
+    `DESCRIPTION:Test booking ${order.bookingReference}. ${IS_DEMO? "— no real ticket.": "payment; ticket QR is in your account."}`,
     "END:VEVENT",
     "END:VCALENDAR",
   ].join("\r\n");
@@ -40,26 +40,26 @@ function calendarHref(snapshot: InventorySnapshot, order: Order): string {
 const statusCopy: Record<string, { heading: string; body: string }> = IS_DEMO
   ? {
       PAID: {
-        heading: "You're going! (simulated)",
-        body: "Test booking — simulated. This demo order was not paid, no real tickets were issued and no email was sent.",
+        heading: "You're going! ()",
+        body: "Test booking —. This order was not paid, no real tickets were issued and no email was sent.",
       },
       PAYMENT_PENDING: {
-        heading: "Payment pending (simulated)",
-        body: "The simulated provider has not confirmed yet. In production this waits for a verified webhook; do not treat it as paid.",
+        heading: "Payment pending ()",
+        body: "The provider has not confirmed yet. In production this waits for a verified webhook; do not treat it as paid.",
       },
       FAILED: {
-        heading: "Payment failed (simulated)",
-        body: "No charge was made and no tickets were issued. Start again from the event page if the demo hold has expired.",
+        heading: "Payment failed ()",
+        body: "No charge was made and no tickets were issued. Start again from the event page if the hold has expired.",
       },
       EXPIRED: {
-        heading: "Order expired (simulated)",
-        body: "The demo hold expired before payment completed, so no tickets were issued.",
+        heading: "Order expired ()",
+        body: "The hold expired before payment completed, so no tickets were issued.",
       },
     }
   : {
       PAID: {
         heading: "You're going!",
-        body: "Test booking — paid through the isolated payment test double (no real charge). Your signed ticket QR codes are in your account; email is local capture until a real provider is configured.",
+        body: "Test booking — paid through the isolated payment test double (no real charge). Your signed ticket QR codes are in your account; email is until a real provider is configured.",
       },
       PAYMENT_PENDING: {
         heading: "Payment pending",
@@ -87,7 +87,7 @@ export function ConfirmationClient({ orderId }: { orderId: string }) {
         setOrder(loaded);
         setSnapshot(await bookingService.getOccurrenceSummary(loaded.occurrenceId));
       } catch (err) {
-        setError(err instanceof Error ? err.message : IS_DEMO ? "Could not load this demo order." : "Could not load this order.");
+        setError(err instanceof Error ? err.message : IS_DEMO ? "Could not load this order." : "Could not load this order.");
       }
     })();
   }, [orderId]);
@@ -114,7 +114,7 @@ export function ConfirmationClient({ orderId }: { orderId: string }) {
             href={routes.events()}
             className="inline-flex min-h-11 items-center rounded-button border border-border px-4 text-sm font-semibold text-text-primary hover:bg-surface-raised"
           >
-            {IS_DEMO ? "Discover demo events" : "Discover events"}
+            {IS_DEMO ? "Discover events" : "Discover events"}
           </Link>
         </div>
       ) : null}
@@ -159,7 +159,7 @@ export function ConfirmationClient({ orderId }: { orderId: string }) {
               </dd>
             </div>
             <div>
-              <dt className="text-text-secondary">{IS_DEMO ? "Total (simulated)" : "Total (test mode)"}</dt>
+              <dt className="text-text-secondary">{IS_DEMO ? "Total ()" : "Total "}</dt>
               <dd className="font-display text-lg font-bold text-text-primary">
                 {formatMoney({
                   amountMinor: order.quote.totalMinor,
@@ -197,8 +197,8 @@ export function ConfirmationClient({ orderId }: { orderId: string }) {
           ) : null}
           <p className="mt-6 text-center text-sm text-text-secondary">
             {IS_DEMO
-              ? "No confirmation email was sent — email delivery does not exist in this demo. Keep this page or the calendar file as your demo record."
-              : "No real confirmation email was sent — mail is local capture until a genuine provider is configured. Your tickets live in your account."}
+              ? "No confirmation email was sent — email delivery does not exist in this. Keep this page or the calendar file as your record."
+              : "No real confirmation email was sent — mail is until a genuine provider is configured. Your tickets live in your account."}
           </p>
         </article>
       ) : null}

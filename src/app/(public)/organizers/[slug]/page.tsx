@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const organizer = await catalogService.getOrganizerBySlug(slug);
   if (!organizer) return { title: "Organizer not found" };
-  return { title: organizer.name, description: `${organizer.description} Fictional VENTORA demo organizer.` };
+  return { title: organizer.name, description: `${organizer.description} VENTORA organizer.` };
 }
 
 export default async function OrganizerPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -47,7 +47,7 @@ export default async function OrganizerPage({ params }: { params: Promise<{ slug
           {organizer.name.charAt(0)}
         </span>
         <div>
-          <DemoBadge label={IS_DEMO ? "Demo organizer — fictional" : "Organizer"} />
+          <DemoBadge label={IS_DEMO ? "organizer — " : "Organizer"} />
           <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-text-primary">{organizer.name}</h1>
           <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-text-secondary">
             <span className="flex items-center gap-2"><MapPin aria-hidden="true" className="h-4 w-4 text-accent" />{organizer.city}</span>
@@ -62,7 +62,7 @@ export default async function OrganizerPage({ params }: { params: Promise<{ slug
           {organizer.events.map((event) => <EventCard key={event.id} event={event} />)}
         </div>
       ) : (
-        <div className="mt-6"><EmptyState title={IS_DEMO ? "No demo events yet" : "No events yet"} description={IS_DEMO ? "This fictional organizer has no events in the demo catalog." : "This organizer has no published events yet."} /></div>
+        <div className="mt-6"><EmptyState title={IS_DEMO ? "No events yet" : "No events yet"} description={IS_DEMO ? "This organizer has no events in the catalog." : "This organizer has no published events yet."} /></div>
       )}
     </section>
   );

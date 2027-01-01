@@ -107,9 +107,9 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
         if (!IS_DEMO) {
           setPublishedNote(`Lifecycle: ${event.lifecycle}. Saving here creates a new server draft event; the existing listing is not mutated. Use lifecycle actions on the event page to submit/publish.`);
         } else if (event.lifecycle === "PUBLISHED" && event.ticketsSold > 0) {
-          setPublishedNote(`Published demo event with ${event.ticketsSold} tickets sold: ticket types already sold cannot be deleted or repriced destructively in this preview. Saving creates a local draft copy — the published listing is not changed.`);
+          setPublishedNote(`Published event with ${event.ticketsSold} tickets sold: ticket types already sold cannot be deleted or repriced destructively in this preview. Saving creates a local draft copy — the published listing is not changed.`);
         } else if (event.lifecycle !== "DRAFT") {
-          setPublishedNote(`Lifecycle: ${event.lifecycle}. Saving here creates a local demo draft; no server state changes.`);
+          setPublishedNote(`Lifecycle: ${event.lifecycle}. Saving here creates a local draft; no server state changes.`);
         }
       }
       setLoaded(true);
@@ -140,7 +140,7 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
   async function onSaveDraft() {
     if (IS_DEMO) {
       persist("DRAFT");
-      setMessage("Draft saved on this device (demo). Nothing was sent to a server.");
+      setMessage("Draft saved on this device. Nothing was sent to a server.");
       return;
     }
     if (allErrors.length > 0) { setMessage("Fix the highlighted steps before saving."); return; }
@@ -165,7 +165,7 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
     if (allErrors.length > 0) { setMessage("Fix the highlighted steps before submitting for review."); return; }
     if (IS_DEMO) {
       const stored = persist("PENDING_REVIEW");
-      setMessage("Submitted for review (simulated). This is not publishing — an admin would review it in production.");
+      setMessage("Submitted for review (). This is not publishing — an admin would review it in production.");
       setTimeout(() => router.push(routes.studioEvent(stored.id)), 700);
       return;
     }
@@ -331,7 +331,7 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
             <Button type="button" variant="secondary" onClick={() => update({ ticketTypes: [...draft.ticketTypes, { name: "VIP", kind: "RESERVED", priceDollars: "120", quantity: "40" }] })}>
               <Plus aria-hidden="true" className="h-4 w-4" /> Add ticket type
             </Button>
-            <p className="text-sm text-text-secondary">{IS_DEMO ? "Promo-code administration is not part of this demo." : "Reserved seats map to ticket types by layout section name (VIP/Standard), else the first reserved type. Promo codes are managed via the API."}</p>
+            <p className="text-sm text-text-secondary">{IS_DEMO ? "Promo-code administration is not part of this." : "Reserved seats map to ticket types by layout section name (VIP/Standard), else the first reserved type. Promo codes are managed via the API."}</p>
           </div>
         ) : null}
 
@@ -346,7 +346,7 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
                 <p className="font-semibold">Fix before submitting:</p>
                 <ul className="mt-1 list-inside list-disc">{allErrors.map((e) => <li key={e}>{e}</li>)}</ul>
               </div>
-            ) : <p className="text-sm font-medium text-success">{IS_DEMO ? "All steps validate. Submitting sends this demo draft to “pending review” locally — it does not publish." : "All steps validate. Submitting creates the server event and sends it to platform review — it does not publish."}</p>}
+            ) : <p className="text-sm font-medium text-success">{IS_DEMO ? "All steps validate. Submitting sends this draft to “pending review” locally — it does not publish." : "All steps validate. Submitting creates the server event and sends it to platform review — it does not publish."}</p>}
             <dl className="grid gap-4 text-sm sm:grid-cols-2">
               <div><dt className="text-text-secondary">Slug / category</dt><dd className="font-semibold text-text-primary">/{draft.slug} · {draft.categoryId}</dd></div>
               <div><dt className="text-text-secondary">Venue</dt><dd className="font-semibold text-text-primary">{venues.find((v) => v.id === draft.venueId)?.name ?? draft.venueId}</dd></div>
@@ -361,15 +361,15 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {step > 0 ? <Button type="button" variant="secondary" onClick={() => setStep((s) => s - 1)}>Back</Button> : null}
-          <Button type="button" variant="secondary" disabled={busy} onClick={() => void onSaveDraft()}>{IS_DEMO ? "Save draft (demo)" : "Save server draft"}</Button>
+          <Button type="button" variant="secondary" disabled={busy} onClick={() => void onSaveDraft()}>{IS_DEMO ? "Save draft " : "Save server draft"}</Button>
           {dirty ? <span className="text-xs font-semibold text-warning">Unsaved changes</span> : null}
           <span className="ml-auto flex gap-3">
             <ButtonLink href={routes.studioEvents} variant="ghost" onClick={(e) => {
-              if (dirty && !window.confirm(IS_DEMO ? "Discard unsaved demo changes?" : "Discard unsaved changes?")) e.preventDefault();
+              if (dirty && !window.confirm(IS_DEMO ? "Discard unsaved changes?" : "Discard unsaved changes?")) e.preventDefault();
             }}>Cancel</ButtonLink>
             {step < 3
               ? <Button type="submit">Continue →</Button>
-              : <Button type="button" disabled={busy} onClick={() => void onSubmitReview()}>{IS_DEMO ? "Submit for review (demo)" : "Submit for review"}</Button>}
+              : <Button type="button" disabled={busy} onClick={() => void onSubmitReview()}>{IS_DEMO ? "Submit for review " : "Submit for review"}</Button>}
           </span>
         </div>
       </form>

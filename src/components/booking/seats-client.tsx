@@ -60,7 +60,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
         );
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : IS_DEMO ? "Could not load demo inventory." : "Could not load inventory from the API.");
+      setError(err instanceof Error ? err.message : IS_DEMO ? "Could not load inventory." : "Could not load inventory from the API.");
     }
   }, [occurrenceId, preferredTier]);
 
@@ -100,7 +100,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
       })
       .catch((err: unknown) => {
         if (active) {
-          setError(err instanceof Error ? err.message : IS_DEMO ? "Could not load demo inventory." : "Could not load inventory from the API.");
+          setError(err instanceof Error ? err.message : IS_DEMO ? "Could not load inventory." : "Could not load inventory from the API.");
         }
       });
     return () => {
@@ -231,7 +231,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
         setSelectedIds(new Set());
         await load();
       } else {
-        setError(err instanceof Error ? err.message : IS_DEMO ? "Could not create the demo hold." : "Could not create the hold.");
+        setError(err instanceof Error ? err.message : IS_DEMO ? "Could not create the hold." : "Could not create the hold.");
       }
       setSubmitting(false);
     }
@@ -286,7 +286,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
       {activeHold ? (
         <div role="status" className="mt-6 flex flex-wrap items-center gap-3 rounded-card border border-warning/50 bg-warning/10 px-5 py-4">
           <p className="flex-1 text-sm text-text-primary">
-            You already have an active <strong>{IS_DEMO ? "demo hold" : "server hold"}</strong> for this event. Resume checkout
+            You already have an active <strong>{IS_DEMO ? "hold" : "server hold"}</strong> for this event. Resume checkout
             before it expires, or release it to choose again. Expiry is never silently renewed.
           </p>
           <Link
@@ -300,7 +300,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
             onClick={() => void releaseActiveHold()}
             className="inline-flex min-h-11 items-center rounded-button border border-border px-4 text-sm font-semibold text-text-primary hover:bg-surface-raised"
           >
-            {IS_DEMO ? "Release demo hold" : "Release hold"}
+            {IS_DEMO ? "Release hold" : "Release hold"}
           </button>
         </div>
       ) : null}
@@ -322,7 +322,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
                 </h2>
                 <p className="mt-2 text-sm text-text-secondary">
                   {IS_DEMO
-                    ? "This demo event has no assigned seats. Choose quantities — remaining counts are simulated demo inventory."
+                    ? "This event has no assigned seats. Choose quantities — remaining counts are inventory."
                     : "This event has no assigned seats. Choose quantities — remaining counts are live server inventory."}
                 </p>
                 <div className="mt-5 space-y-3">
@@ -337,7 +337,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
                         <div className="flex-1">
                           <p className="font-display font-bold text-text-primary">{tier.name}</p>
                           <p className="text-xs text-text-secondary">
-                            {remaining} remaining{IS_DEMO ? " (demo)" : ""} · max {MAX_TICKETS_PER_ORDER} per order
+                            {remaining} remaining{IS_DEMO ? " " : ""} · max {MAX_TICKETS_PER_ORDER} per order
                           </p>
                         </div>
                         <p className="font-display text-lg font-bold text-text-primary">
@@ -419,11 +419,11 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
               onClick={() => void reserve()}
               className="mt-6 hidden min-h-12 w-full items-center justify-center rounded-button bg-primary px-5 text-base font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 md:flex"
             >
-              {submitting ? "Creating hold…" : IS_DEMO ? "Reserve demo hold & continue" : signedIn === false ? "Sign in to reserve" : "Reserve hold & continue"}
+              {submitting ? "Creating hold…" : IS_DEMO ? "Reserve hold & continue" : signedIn === false ? "Sign in to reserve" : "Reserve hold & continue"}
             </button>
             <p className="mt-3 text-center text-xs text-text-secondary">
               {IS_DEMO
-                ? "Confirming creates a simulated 8-minute demo hold. No real seats are reserved and no payment is taken."
+                ? "Confirming creates a 8-minute hold. No real seats are reserved and no payment is taken."
                 : "Confirming creates a real 8-minute server hold. Payment uses the test double until a genuine provider is verified."}
             </p>
           </aside>
@@ -436,7 +436,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
           <div className="flex items-center gap-3">
             <p className="flex-1 text-sm">
               <span className="block text-text-secondary">
-                {ticketCount} {ticketCount === 1 ? "ticket" : "tickets"}{IS_DEMO ? " (demo)" : ""}
+                {ticketCount} {ticketCount === 1 ? "ticket" : "tickets"}{IS_DEMO ? " " : ""}
               </span>
               <span className="font-display text-lg font-bold text-text-primary">
                 {formatMoney({ amountMinor: quote.totalMinor, currency: quote.currency })}
@@ -448,7 +448,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
               onClick={() => void reserve()}
               className="min-h-12 flex-1 rounded-button bg-primary px-4 text-base font-semibold text-white hover:bg-primary-hover disabled:opacity-50"
             >
-              {submitting ? "Creating hold…" : IS_DEMO ? "Reserve demo hold" : signedIn === false ? "Sign in to reserve" : "Reserve hold"}
+              {submitting ? "Creating hold…" : IS_DEMO ? "Reserve hold" : signedIn === false ? "Sign in to reserve" : "Reserve hold"}
             </button>
           </div>
         </div>

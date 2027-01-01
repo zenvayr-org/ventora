@@ -4831,6 +4831,11 @@
           "message": {
             "type": "string",
             "title": "Message"
+          },
+          "auto_verified": {
+            "type": "boolean",
+            "title": "Auto Verified",
+            "default": false
           }
         },
         "type": "object",

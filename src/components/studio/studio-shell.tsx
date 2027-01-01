@@ -80,11 +80,11 @@ export function StudioShell({
     <div className="mx-auto grid w-full max-w-[1440px] lg:grid-cols-[260px_1fr]">
       <aside className="hidden border-r border-border bg-surface/60 p-4 lg:block lg:min-h-[calc(100vh-4rem)]">
         <p className="px-2 pb-1 font-display text-lg font-bold text-text-primary">VENTORA <span className="text-accent">Studio</span></p>
-        <p className="px-2 pb-4 text-xs text-text-secondary">{IS_DEMO ? "Organizer workspace (demo)" : "Organizer workspace"}</p>
+        <p className="px-2 pb-4 text-xs text-text-secondary">{IS_DEMO ? "Organizer workspace " : "Organizer workspace"}</p>
         {nav}
         <p className="mt-6 px-2 text-xs leading-5 text-text-secondary">
           {IS_DEMO
-            ? "Role preview is presentation only. Real organizer authorization is enforced server-side in API mode."
+            ? "Role preview is presentation only. Real organizer authorization is enforced server-side in."
             : "Organization authorization is enforced server-side on every request."}
         </p>
       </aside>
@@ -97,13 +97,13 @@ export function StudioShell({
           </button>
           <label className="flex items-center gap-2 text-sm font-semibold text-text-secondary">
             Organization
-            <select aria-label={IS_DEMO ? "Organization (demo scope)" : "Organization"} value={orgId} onChange={(e) => setOrgId(e.target.value)}
+            <select aria-label={IS_DEMO ? "Organization (scope)" : "Organization"} value={orgId} onChange={(e) => setOrgId(e.target.value)}
               className="min-h-11 rounded-button border border-border bg-surface px-3 text-sm font-semibold text-text-primary">
               {orgs.length === 0 ? <option value={orgId}>{IS_DEMO ? "After Hours Touring" : "No organization yet"}</option> : null}
               {orgs.map((org) => <option key={org.id} value={org.id}>{org.name}</option>)}
             </select>
           </label>
-          <DemoBadge label={IS_DEMO ? "Demo data — simulated Studio" : "API mode — test payments, local mail capture"} />
+          <DemoBadge label={IS_DEMO ? "data — Studio" : "— test payments, local mail capture"} />
           <div className="ml-auto flex flex-wrap gap-3">{actions}</div>
         </div>
         {drawerOpen ? <div className="mt-4 rounded-card border border-border bg-surface p-3 lg:hidden">{nav}</div> : null}
