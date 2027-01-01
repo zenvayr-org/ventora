@@ -60,8 +60,8 @@ const ERROR_CODE_MAP: Record<string, BookingError["code"]> = {
   NOT_FOUND: "NOT_FOUND",
   VALIDATION: "VALIDATION",
   VALIDATION_FAILED: "VALIDATION",
-  UNAUTHORIZED: "NOT_FOUND",
-  INVALID_SESSION: "NOT_FOUND",
+  UNAUTHORIZED: "UNAUTHORIZED",
+  INVALID_SESSION: "UNAUTHORIZED",
   MAX_TICKETS_EXCEEDED: "VALIDATION",
 };
 
@@ -100,6 +100,7 @@ async function request<T>(
     if (code === "API_UNAVAILABLE" || response.status >= 502) {
       throw new BookingError("API_UNAVAILABLE", `${message} (API_UNAVAILABLE)`);
     }
+    if (response.status === 401) throw new BookingError("UNAUTHORIZED", message);
     throw new BookingError(ERROR_CODE_MAP[code] ?? "INVALID_STATE", message);
   }
   return payload as T;
@@ -589,7 +590,7 @@ export const apiIdentityService: IdentityService = {
     try {
       return mapUser(await request<WireUser>("/users/me"));
     } catch (err) {
-      if (err instanceof BookingError && err.code === "NOT_FOUND") return null;
+      if (err instanceof BookingError && (err.code === "UNAUTHORIZED" || err.code === "NOT_FOUND")) return null;
       throw err;
     }
   },

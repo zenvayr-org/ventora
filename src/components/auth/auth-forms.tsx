@@ -103,7 +103,7 @@ export function SignInForm() {
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const expired = params.get("expired") === "1";
-  const returnTo = safeReturnTo(params.get("returnTo"));
+  const returnTo = safeReturnTo(params.get("next") ?? params.get("returnTo"));
 
   const setRole = useDemoSession((s) => s.setRole);
   async function finish() {
@@ -156,7 +156,7 @@ export function SignInForm() {
         </Button>
       ) : null}
       <p className="text-center text-sm text-text-secondary">
-        New to VENTORA? <Link href={routes.createAccount} className="font-semibold text-accent underline">Create an account</Link>
+        New to VENTORA? <Link href={`${routes.createAccount}?next=${encodeURIComponent(returnTo)}`} className="font-semibold text-accent underline">Create an account</Link>
       </p>
     </form>
   );
@@ -174,7 +174,7 @@ export function RegisterForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const returnTo = safeReturnTo(params.get("returnTo"));
+  const returnTo = safeReturnTo(params.get("next") ?? params.get("returnTo"));
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -306,7 +306,7 @@ export function VerifyEmailForm() {
   const [code, setCode] = useState(() => params.get("token") ?? "");
   const [error, setError] = useState<string | undefined>();
   const [message, setMessage] = useState<string | null>(null);
-  const returnTo = safeReturnTo(params.get("returnTo"));
+  const returnTo = safeReturnTo(params.get("next") ?? params.get("returnTo"));
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     if (IS_DEMO) {

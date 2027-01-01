@@ -258,7 +258,7 @@ export interface InventorySnapshot {
 }
 
 export type BookingErrorCode =
-  | "NOT_FOUND" | "CONFLICT" | "EXPIRED" | "VALIDATION" | "API_UNAVAILABLE" | "INVALID_STATE";
+  | "NOT_FOUND" | "UNAUTHORIZED" | "CONFLICT" | "EXPIRED" | "VALIDATION" | "API_UNAVAILABLE" | "INVALID_STATE";
 
 export class BookingError extends Error {
   code: BookingErrorCode;

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Minus, Plus, X } from "lucide-react";
 import {
   BookingError,
@@ -10,7 +10,7 @@ import {
   type InventorySnapshot,
   type Seat,
 } from "@/services/contracts";
-import { IS_DEMO, bookingService } from "@/services";
+import { IS_DEMO, bookingService, identityService } from "@/services";
 import {
   MAX_TICKETS_PER_ORDER,
   lineItemsForQuantities,
@@ -31,6 +31,7 @@ import {
 
 export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const preferredTier = searchParams.get("tier");
   const [snapshot, setSnapshot] = useState<InventorySnapshot | null>(null);
@@ -40,6 +41,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
   const [activeHold, setActiveHold] = useState<Hold | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [announcement, setAnnouncement] = useState("");
+  const [signedIn, setSignedIn] = useState<boolean | null>(IS_DEMO ? true : null);
   const idempotencyKey = useRef("");
 
   const load = useCallback(async () => {
@@ -63,6 +65,15 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
   }, [occurrenceId, preferredTier]);
 
   useEffect(() => {
+    if (IS_DEMO) return;
+    let cancelled = false;
+    identityService.me()
+      .then((profile) => { if (!cancelled) setSignedIn(Boolean(profile)); })
+      .catch(() => { if (!cancelled) setSignedIn(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
     let active = true;
     Promise.all([
       bookingService.getInventory(occurrenceId),
@@ -72,6 +83,15 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
         if (!active) return;
         setSnapshot(inventory);
         setActiveHold(hold);
+        try {
+          const saved = sessionStorage.getItem(`ventora-selection-${occurrenceId}`);
+          if (saved) {
+            const parsed = JSON.parse(saved) as { seatIds?: string[]; quantities?: Record<string, number> };
+            if (parsed.seatIds?.length) setSelectedIds(new Set(parsed.seatIds));
+            if (parsed.quantities && Object.keys(parsed.quantities).length) setQuantities(parsed.quantities);
+            sessionStorage.removeItem(`ventora-selection-${occurrenceId}`);
+          }
+        } catch { /* selection restore is best-effort */ }
         if (inventory.seats.length === 0 && preferredTier) {
           setQuantities((current) =>
             Object.keys(current).length > 0 ? current : { [preferredTier]: 1 },
@@ -166,8 +186,24 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
     });
   }
 
+  function redirectToSignIn() {
+    try {
+      sessionStorage.setItem(
+        `ventora-selection-${occurrenceId}`,
+        JSON.stringify({ seatIds: [...selectedIds], quantities }),
+      );
+    } catch { /* best-effort */ }
+    const query = searchParams.toString();
+    const next = `${pathname}${query ? `?${query}` : ""}`;
+    router.push(`${routes.signIn}?next=${encodeURIComponent(next)}`);
+  }
+
   async function reserve() {
     if (!snapshot || ticketCount === 0 || submitting) return;
+    if (!IS_DEMO && signedIn === false) {
+      redirectToSignIn();
+      return;
+    }
     setSubmitting(true);
     setError(null);
     if (!idempotencyKey.current) {
@@ -181,6 +217,15 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
       );
       router.push(routes.checkout(hold.id));
     } catch (err) {
+      if (
+        !IS_DEMO &&
+        ((err instanceof BookingError && err.code === "UNAUTHORIZED") ||
+          (err instanceof Error && /authentication required/i.test(err.message)))
+      ) {
+        setSubmitting(false);
+        redirectToSignIn();
+        return;
+      }
       if (err instanceof BookingError && err.code === "CONFLICT") {
         setError(err.message);
         setSelectedIds(new Set());
@@ -374,7 +419,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
               onClick={() => void reserve()}
               className="mt-6 hidden min-h-12 w-full items-center justify-center rounded-button bg-primary px-5 text-base font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 md:flex"
             >
-              {submitting ? "Creating hold…" : IS_DEMO ? "Reserve demo hold & continue" : "Reserve hold & continue"}
+              {submitting ? "Creating hold…" : IS_DEMO ? "Reserve demo hold & continue" : signedIn === false ? "Sign in to reserve" : "Reserve hold & continue"}
             </button>
             <p className="mt-3 text-center text-xs text-text-secondary">
               {IS_DEMO
@@ -403,7 +448,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
               onClick={() => void reserve()}
               className="min-h-12 flex-1 rounded-button bg-primary px-4 text-base font-semibold text-white hover:bg-primary-hover disabled:opacity-50"
             >
-              {submitting ? "Creating hold…" : IS_DEMO ? "Reserve demo hold" : "Reserve hold"}
+              {submitting ? "Creating hold…" : IS_DEMO ? "Reserve demo hold" : signedIn === false ? "Sign in to reserve" : "Reserve hold"}
             </button>
           </div>
         </div>

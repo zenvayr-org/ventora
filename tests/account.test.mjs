@@ -38,6 +38,12 @@ test("safeReturnTo blocks open redirects", () => {
   assert.equal(safeReturnTo("/\\evil"), "/account");
   assert.equal(safeReturnTo(null), "/account");
   assert.equal(safeReturnTo("/auth/sign-in"), "/account");
+  // Booking return path with query (next param) is preserved; external is not.
+  assert.equal(
+    safeReturnTo("/booking/occurrences/abc/seats?tier=xyz"),
+    "/booking/occurrences/abc/seats?tier=xyz",
+  );
+  assert.equal(safeReturnTo("https://evil.example/booking"), "/account");
 });
 
 test("ticket derivation: canonical order yields two passes C5/C6, $120 total", () => {

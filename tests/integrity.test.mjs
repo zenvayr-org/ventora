@@ -58,6 +58,9 @@ test("demo honesty sweep: no dead links, fake health, mockup metrics or card fie
   assert.ok(all.includes("Test booking"), "simulated confirmation label missing");
   assert.ok(all.includes("Unknown — not checked"), "honest service-health state missing");
   assert.ok(all.includes("API_UNAVAILABLE"), "API mode must fail explicitly");
+  assert.ok(!all.includes("API mode — server hold"), "booking API-mode badge must be removed");
+  assert.ok(all.includes("Sign in to reserve"), "signed-out reserve must route to sign-in");
+  assert.ok(all.includes("Test mode — no real payment will be charged"), "checkout test label kept");
 });
 
 test("brand contrast meets WCAG AA for normal text", () => {
