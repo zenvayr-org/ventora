@@ -1,9 +1,7 @@
 import Image from "next/image";
-import { IS_DEMO } from "@/services";
 import { catalogService } from "@/services";
 import { SearchBar } from "@/components/events/search-bar";
 import { HomeSections } from "@/components/events/home-sections";
-import { DemoBadge } from "@/components/ui/badge";
 import { catalogMonths } from "@/lib/catalog";
 
 // Catalog data is live in API mode; never prerender against the backend.
@@ -38,10 +36,9 @@ export default async function HomePage() {
           className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background to-transparent"
         />
         <div className="relative mx-auto w-full max-w-[1440px] px-4 pb-14 pt-14 sm:px-6 sm:pt-20 lg:px-8 lg:pb-20 lg:pt-24">
-          <DemoBadge label={IS_DEMO ? "Portfolio demo — fictional events" : "Test mode — seeded catalog"} />
           <h1
             id="hero-heading"
-            className="mt-5 max-w-2xl font-display text-5xl font-bold leading-[1.02] tracking-tight text-white sm:text-6xl lg:text-7xl"
+            className="max-w-2xl font-display text-5xl font-bold leading-[1.02] tracking-tight text-white sm:text-6xl lg:text-7xl"
           >
             Be there when it happens.
           </h1>
