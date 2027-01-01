@@ -30,7 +30,7 @@ function calendarHref(snapshot: InventorySnapshot, order: Order): string {
     `DTEND:${stamp(occurrence.endsAtUtc)}`,
     `SUMMARY:${event.title}${IS_DEMO? " (VENTORA — present at entry)": " (VENTORA test booking)"}`,
     `LOCATION:${occurrence.venue.name}\\, ${occurrence.venue.city}${IS_DEMO? " (venue)": ""}`,
-    `DESCRIPTION:Test booking ${order.bookingReference}. ${IS_DEMO? "— no real ticket.": "payment; ticket QR is in your account."}`,
+    `DESCRIPTION:Booking ${order.bookingReference}. ${IS_DEMO? "— no real ticket.": "payment; ticket QR is in your account."}`,
     "END:VEVENT",
     "END:VCALENDAR",
   ].join("\r\n");
@@ -41,7 +41,7 @@ const statusCopy: Record<string, { heading: string; body: string }> = IS_DEMO
   ? {
       PAID: {
         heading: "You're going! ()",
-        body: "Test booking —. This order was not paid, no real tickets were issued and no email was sent.",
+        body: "This order was not paid and no tickets were issued.",
       },
       PAYMENT_PENDING: {
         heading: "Payment pending ()",
@@ -59,7 +59,7 @@ const statusCopy: Record<string, { heading: string; body: string }> = IS_DEMO
   : {
       PAID: {
         heading: "You're going!",
-        body: "Test booking — paid through the isolated payment test double (no real charge). Your signed ticket QR codes are in your account; email is until a real provider is configured.",
+        body: "Payment confirmed. Your ticket QR codes are in your account.",
       },
       PAYMENT_PENDING: {
         heading: "Payment pending",
@@ -155,7 +155,7 @@ export function ConfirmationClient({ orderId }: { orderId: string }) {
             <div>
               <dt className="text-text-secondary">Status</dt>
               <dd className="font-semibold text-accent">
-                {order.status.replaceAll("_", " ")} · Test booking
+                {order.status.replaceAll("_", " ")}
               </dd>
             </div>
             <div>

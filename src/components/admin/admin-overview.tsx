@@ -125,7 +125,7 @@ export function AdminOverviewClient() {
                   {[
                     ["Database", overview.health.database],
                     ["Redis", overview.health.redis],
-                    [`Payments (${overview.health.paymentProvider})`, overview.health.paymentProviderVerified ? "verified" : "unverified — test double"],
+                    [`Payments (${overview.health.paymentProvider})`, overview.health.paymentProviderVerified ? "verified" : "pending verification"],
                     [`Mail (${overview.health.mailAdapter})`, overview.health.mailVerified ? "verified" : "unverified — "],
                     ["Outbox", Object.entries(overview.health.outbox).map(([k, v]) => `${k} ${v}`).join(" · ") || "empty"],
                   ].map(([name, state]) => (

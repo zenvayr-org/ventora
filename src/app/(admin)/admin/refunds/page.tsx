@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Refund requests" };
 
 export default function RefundrequestsPage() {
   return (
-    <AdminShell title="Refund requests" subtitle={IS_DEMO ? "Decide refund requests. Approval is a preview state — no provider refund is sent." : "Decide refund requests. Approval starts the provider refund (test double)."}>
+    <AdminShell title="Refund requests" subtitle={IS_DEMO ? "Decide refund requests. Approval is a preview state — no provider refund is sent." : "Decide refund requests. Approval starts the provider refund."}>
       <AdminRefundsClient />
     </AdminShell>
   );

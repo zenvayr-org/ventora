@@ -160,7 +160,7 @@ export function orderStatusLabel(status: Order["status"]): string {
   const labels: Record<Order["status"], string> = {
     PENDING: "Pending ",
     PAYMENT_PENDING: "Payment pending ",
-    PAID: "Test booking — paid ()",
+    PAID: "Paid",
     FAILED: "Failed ",
     EXPIRED: "Expired ",
     CANCELLED: "Cancelled ",

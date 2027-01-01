@@ -65,7 +65,7 @@ def test_checkout_reuse_allowlist_and_success_fulfillment(client, db):
                             return_url="https://evil.example.com/x", provider=prov)
     assert exc.value.code == "RETURN_URL_NOT_ALLOWED"
     out = checkout(db, user, order, prov)
-    assert out["hosted_checkout_url"].startswith("https://payments.test-double.invalid/")
+    assert "/checkout/pay/" in out["hosted_checkout_url"] and ".invalid" not in out["hosted_checkout_url"]
     assert out["test_mode"] is True and out["attempt"]["amount_minor"] == 12000
     again = checkout(db, user, order, prov)  # one payable attempt reused
     assert again["attempt"]["id"] == out["attempt"]["id"]
@@ -329,3 +329,23 @@ def test_http_checkout_webhook_roundtrip(client, db):
     other = make_user(db, "http2@example.com"); db.commit()
     assert client.get(f"/api/v1/orders/{order['id']}",
                       headers=headers(other)).status_code == 404
+
+
+def test_internal_confirm_pays_idempotently_and_checks_ownership(client, db):
+    setup_sale(db)
+    user = make_user(db, "confirm@example.com"); db.commit()
+    other = make_user(db, "confirm-other@example.com"); db.commit()
+    order = make_order(db, user, seats=(("E", 5), ("E", 6)))
+    prov = provider()
+    out = checkout(db, user, order, prov)
+    attempt_id = uuid.UUID(out["attempt"]["id"])
+    assert out["hosted_checkout_url"].endswith(f"/checkout/pay/{attempt_id}")
+    with pytest.raises(ApiError) as exc:
+        pay.confirm_payment(db, other, attempt_id, provider=prov)
+    assert exc.value.status == 404
+    result = pay.confirm_payment(db, user, attempt_id, provider=prov)
+    assert result["order"]["status"] == "PAID"
+    assert len(tickets(db, order)) == 2
+    again = pay.confirm_payment(db, user, attempt_id, provider=prov)
+    assert again["order"]["status"] == "PAID"
+    assert len(tickets(db, order)) == 2  # idempotent, no duplicate tickets

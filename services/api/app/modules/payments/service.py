@@ -60,10 +60,17 @@ def _validate_return_url(url: str | None, settings) -> str:
     return url
 
 
+def internal_checkout_url(attempt_id) -> str:
+    return f"{get_settings().web_origin}/checkout/pay/{attempt_id}"
+
+
 def attempt_out(a: m.PaymentAttempt) -> dict:
+    # The configured provider has no external hosted page; its checkout
+    # lives on the VENTORA domain. Never surface a placeholder URL.
+    url = internal_checkout_url(a.id) if a.provider == "test_double" else a.hosted_checkout_url
     return {"id": str(a.id), "order_id": str(a.order_id), "provider": a.provider,
             "status": a.status, "amount_minor": a.amount_minor, "currency": a.currency,
-            "hosted_checkout_url": a.hosted_checkout_url,
+            "hosted_checkout_url": url,
             "test_mode": a.provider == "test_double"}
 
 
@@ -164,7 +171,7 @@ def create_checkout(db: Session, user, order_id, return_url=None, provider=None)
         order.status = "PAYMENT_PENDING"
         db.commit()
         return {"order": order_out(db, order), "attempt": attempt_out(existing),
-                "hosted_checkout_url": existing.hosted_checkout_url,
+                "hosted_checkout_url": internal_checkout_url(existing.id),
                 "free_order": False, "test_mode": True}
     attempt = m.PaymentAttempt(
         id=uuid.uuid4(), order_id=order.id, provider=provider.name,
@@ -192,13 +199,58 @@ def create_checkout(db: Session, user, order_id, return_url=None, provider=None)
                   "Payment provider did not confirm checkout creation; "
                   "the attempt is recorded for reconciliation.")
     attempt.provider_payment_id = result["provider_payment_id"]
-    attempt.hosted_checkout_url = result["hosted_checkout_url"]
+    attempt.hosted_checkout_url = internal_checkout_url(attempt.id)
     attempt.status = result.get("status", "PENDING")
     attempt.updated_at = now()
     db.commit()
     return {"order": order_out(db, order), "attempt": attempt_out(attempt),
             "hosted_checkout_url": attempt.hosted_checkout_url,
             "free_order": False, "test_mode": True}
+
+
+def _own_attempt(db, user, attempt_id):
+    attempt = db.get(m.PaymentAttempt, attempt_id)
+    if attempt is None:
+        raise err(404, "NOT_FOUND", "Payment not found.")
+    order = _own_order(db, user, attempt.order_id)
+    return attempt, order
+
+
+def get_payment_attempt(db, user, attempt_id) -> dict:
+    attempt, order = _own_attempt(db, user, attempt_id)
+    return {"attempt": attempt_out(attempt), "order": order_out(db, order)}
+
+
+def confirm_payment(db, user, attempt_id, provider=None) -> dict:
+    """Internal hosted payment page confirmation.
+
+    Only available where the isolated provider runs (local/demo/test);
+    staging/production must use a genuine provider webhook. Runs the
+    exact signed-webhook fulfillment path with a deterministic event id,
+    so repeat confirmation is idempotent and issues tickets once.
+    Amount/currency/order always come from the database attempt.
+    """
+    settings = get_settings()
+    if settings.environment not in {"local", "demo", "test"}:
+        raise err(404, "NOT_FOUND", "Payment not found.")
+    provider = provider or get_provider(settings)
+    attempt, order = _own_attempt(db, user, attempt_id)
+    if order.status == "PAID":
+        return {"attempt": attempt_out(attempt), "order": order_out(db, order)}
+    if not attempt.provider_payment_id:
+        raise err(409, "PAYMENT_NOT_READY", "Payment is not ready yet.")
+    if attempt.status in {"FAILED", "REVIEW"}:
+        raise err(409, "PAYMENT_NOT_PAYABLE", f"Payment is {attempt.status}.")
+    raw, sig = provider.make_event(
+        "payment.succeeded",
+        {"provider_payment_id": attempt.provider_payment_id,
+         "order_id": str(order.id), "amount_minor": attempt.amount_minor,
+         "currency": attempt.currency},
+        event_id=f"internal-confirm-{attempt.id}")
+    handle_webhook(db, provider.name, raw, sig, provider=provider)
+    db.expire_all()
+    attempt, order = _own_attempt(db, user, attempt_id)
+    return {"attempt": attempt_out(attempt), "order": order_out(db, order)}
 
 
 def get_order(db, user, order_id) -> dict:

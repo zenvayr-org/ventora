@@ -2,8 +2,8 @@
 
 NO genuine provider (sandbox or live) credentials exist for VENTORA.
 The only implementation is TestDoubleProvider: it never touches a network,
-never charges anything, and its hosted-checkout URL is on the reserved
-.invalid TLD, clearly labelled test. Genuine provider integration remains
+never charges anything, and its hosted checkout is the internal
+VENTORA payment page. Genuine provider integration remains
 UNVERIFIED until authorized sandbox credentials are provided and the same
 contract is exercised against that provider.
 """
@@ -62,7 +62,7 @@ class TestDoubleProvider:
         pid = f"td_pay_{secrets.token_hex(10)}"
         result = {"provider_payment_id": pid, "status": "PENDING",
                   "hosted_checkout_url":
-                      f"https://payments.test-double.invalid/checkout/{pid}",
+                      f"/checkout/pay/{attempt_id}",
                   "test_mode": True}
         self.payments[pid] = {"order_id": str(order_id), "amount_minor": amount_minor,
                               "currency": currency, "status": "PENDING"}

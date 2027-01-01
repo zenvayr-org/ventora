@@ -32,6 +32,18 @@ def checkout(order_id: uuid.UUID, body: CheckoutIn, db: Session = Depends(get_db
     return service.create_checkout(db, principal.user, order_id, body.return_url)
 
 
+@router.get("/payments/attempts/{attempt_id}", operation_id="getPaymentAttempt")
+def get_payment_attempt(attempt_id: uuid.UUID, db: Session = Depends(get_db),
+                        principal: Principal = Depends(require_csrf)):
+    return service.get_payment_attempt(db, principal.user, attempt_id)
+
+
+@router.post("/payments/attempts/{attempt_id}/confirm", operation_id="confirmPayment")
+def confirm_payment(attempt_id: uuid.UUID, db: Session = Depends(get_db),
+                    principal: Principal = Depends(require_csrf)):
+    return service.confirm_payment(db, principal.user, attempt_id)
+
+
 @router.get("/orders", operation_id="listOwnOrders")
 def list_orders(db: Session = Depends(get_db),
                 principal: Principal = Depends(require_csrf)):

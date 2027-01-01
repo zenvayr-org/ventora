@@ -371,6 +371,12 @@ export function createDemoBookingService(options?: {
       throw new BookingError("INVALID_STATE",
         "Hosted checkout exists only in; mode simulates the provider result.");
     },
+    async getPaymentAttempt() {
+      throw new BookingError("INVALID_STATE", "Payment page is unavailable.");
+    },
+    async confirmPayment() {
+      throw new BookingError("INVALID_STATE", "Payment page is unavailable.");
+    },
     async getOrder(orderId) {
       const state = reconcile(load());
       const order = state.orders.find((o) => o.id === orderId);

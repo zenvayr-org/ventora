@@ -17,6 +17,7 @@ import {
   type NotificationPreferences,
   type Occurrence,
   type Order,
+  type PaymentAttemptInfo,
   type Organization,
   type RefundRequest,
   type ResolvedOccurrence,
@@ -435,6 +436,19 @@ interface WireSnapshot {
   ga: { ticket_type_id: string; available: number }[];
 }
 
+interface WirePaymentAttempt {
+  attempt: { id: string; order_id: string; status: string; amount_minor: number; currency: string };
+  order: WireOrder;
+}
+function mapPaymentAttempt(w: WirePaymentAttempt): PaymentAttemptInfo {
+  return {
+    attemptId: w.attempt.id, orderId: w.order.id, holdId: w.order.hold_id,
+    bookingReference: w.order.booking_reference,
+    amountMinor: w.attempt.amount_minor, currency: w.attempt.currency,
+    status: w.attempt.status, orderStatus: w.order.status,
+  };
+}
+
 export const apiBookingService: BookingService = {
   mode: "api",
   async getInventory(occurrenceId): Promise<InventorySnapshot> {
@@ -526,6 +540,13 @@ export const apiBookingService: BookingService = {
   },
   async getOrder(orderId) {
     return mapOrder(await request<WireOrder>(`/orders/${orderId}`));
+  },
+  async getPaymentAttempt(attemptId) {
+    return mapPaymentAttempt(await request<WirePaymentAttempt>(`/payments/attempts/${attemptId}`));
+  },
+  async confirmPayment(attemptId) {
+    return mapPaymentAttempt(await request<WirePaymentAttempt>(
+      `/payments/attempts/${attemptId}/confirm`, { method: "POST" }));
   },
   async getOccurrenceSummary(occurrenceId) {
     return apiBookingService.getInventory(occurrenceId);

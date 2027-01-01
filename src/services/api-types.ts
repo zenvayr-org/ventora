@@ -84,6 +84,8 @@ export type ApiOperation =
   | { method: "GET"; path: "/api/v1/organizations/{organization_id}/venues"; operationId: "listOrgVenues" }
   | { method: "POST"; path: "/api/v1/organizations/{organization_id}/venues"; operationId: "createVenue" }
   | { method: "GET"; path: "/api/v1/organizations/{slug}/profile"; operationId: "getOrganizationProfile" }
+  | { method: "GET"; path: "/api/v1/payments/attempts/{attempt_id}"; operationId: "getPaymentAttempt" }
+  | { method: "POST"; path: "/api/v1/payments/attempts/{attempt_id}/confirm"; operationId: "confirmPayment" }
   | { method: "POST"; path: "/api/v1/payments/webhooks/{provider}"; operationId: "paymentWebhook" }
   | { method: "GET"; path: "/api/v1/readiness"; operationId: "readinessStatus" }
   | { method: "GET"; path: "/api/v1/recommendations"; operationId: "recommendations" }
@@ -110,4 +112,4 @@ export type ApiOperation =
 export type ApiPath = ApiOperation["path"];
 export type ApiOperationId = ApiOperation["operationId"];
 
-export const API_OPERATION_COUNT = 99;
+export const API_OPERATION_COUNT = 101;

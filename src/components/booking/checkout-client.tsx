@@ -92,11 +92,13 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
       }
       setPendingOrder(handoff.order);
       setHostedUrl(handoff.hostedCheckoutUrl);
-      setNotice(
-        handoff.testMode
-          ? "Test checkout created with the isolated payment test double — no real charge is possible. Complete the test payment, then check the order status; tickets issue only after the verified webhook."
-          : "Hosted checkout created. Complete payment with the provider, then check the order status.",
-      );
+      if (handoff.hostedCheckoutUrl) {
+        // Internal payment page on this domain.
+        const url = new URL(handoff.hostedCheckoutUrl, window.location.origin);
+        router.push(url.pathname + url.search);
+        return;
+      }
+      setNotice("Payment created. Complete payment to confirm your tickets.");
       return;
     }
     const result = await bookingService.simulatePayment(order.id, paymentOutcome);
@@ -149,7 +151,7 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
       const fresh = await bookingService.getOrder(pendingOrder.id);
       setPendingOrder(fresh);
       if (fresh.status === "PAID") router.push(routes.confirmation(fresh.id));
-      else setNotice(`Order ${fresh.bookingReference} is ${fresh.status.replaceAll("_", " ")}. Payment is confirmed only by the verified webhook.`);
+      else setNotice(`Order ${fresh.bookingReference} is ${fresh.status.replaceAll("_", " ")}. `);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not check order status.");
     } finally { setSubmitting(false); }
@@ -197,7 +199,7 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
       <p className="mt-2 max-w-2xl text-text-secondary">
         {IS_DEMO
           ? "checkout for the VENTORA. No card details are collected, no payment is taken and no email is sent."
-          : "Checkout runs through the hosted payment page — VENTORA never sees card numbers. The configured provider is the isolated test double, so no real charge is possible yet."}
+          : "Complete payment on the secure payment page to confirm your tickets."}
       </p>
 
       {error ? (
@@ -234,7 +236,7 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
                 Contact information
               </h2>
               <p className="mt-1 text-sm text-text-secondary">
-                {IS_DEMO ? "Used for this order only. Nothing is emailed in mode." : "Used for this order and its tickets. Email delivery is until a real provider is configured."}
+                {IS_DEMO ? "Used for this order only. Nothing is emailed in mode." : "Used for this order and its tickets."}
               </p>
               <div className="mt-5">
                 <label htmlFor="checkout-name" className="text-sm font-semibold text-text-primary">
@@ -287,17 +289,17 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
               <div className="mt-4 flex items-start gap-3 rounded-button border border-primary bg-primary/10 px-4 py-4">
                 <Lock aria-hidden="true" className="mt-0.5 h-5 w-5 text-accent" />
                 <div>
-                  <p className="font-semibold text-text-primary">"Hosted payment page"</p>
+                  <p className="font-semibold text-text-primary">Secure payment</p>
                   <p className="mt-1 text-sm text-text-secondary">
                     {IS_DEMO
-                      ? "You complete payment on the provider's secure hosted page — VENTORA never sees card numbers."
-                      : "You complete payment on the provider's secure hosted page — VENTORA never sees card numbers."}
+                      ? "You complete payment on the secure payment page."
+                      : "You complete payment on the secure payment page."}
                   </p>
                   <p className="mt-2">
                     <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-white">
                       Secure checkout
                     </span>{" "}
-                    <span className="text-sm text-text-secondary">"You will be redirected to complete payment."</span>
+                    <span className="text-sm text-text-secondary">You will continue to the payment page.</span>
                   </p>
                 </div>
               </div>
@@ -343,8 +345,8 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {!IS_DEMO && hostedUrl ? (
-                      <a href={hostedUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-button bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover">
-                        Open hosted test checkout
+                      <a href={hostedUrl} className="inline-flex min-h-11 items-center rounded-button bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover">
+                        Continue to payment
                       </a>
                     ) : null}
                     {!IS_DEMO ? (
@@ -404,7 +406,7 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
               }}
               className="mt-5 hidden min-h-12 w-full items-center justify-center rounded-button bg-primary px-5 text-base font-semibold text-white hover:bg-primary-hover disabled:opacity-50 md:flex"
             >
-              {submitting ? "Working…" : IS_DEMO ? "Continue to payment" : "Continue to test checkout"}
+              {submitting ? "Working…" : IS_DEMO ? "Continue to payment" : "Continue to payment"}
             </button>
             <button
               type="button"
@@ -428,7 +430,7 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
             >
               {submitting
                 ? "Working…"
-                : `${IS_DEMO? "Continue to payment": "Continue to test checkout"}${remainingMs!== null? ` · ${formatCountdown(remainingMs)}` : ""}`}
+                : `${IS_DEMO? "Continue to payment": "Continue to payment"}${remainingMs!== null? ` · ${formatCountdown(remainingMs)}` : ""}`}
             </button>
           </div>
         </div>

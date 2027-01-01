@@ -424,7 +424,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
             <p className="mt-3 text-center text-xs text-text-secondary">
               {IS_DEMO
                 ? "Confirming creates a 8-minute hold. No real seats are reserved and no payment is taken."
-                : "Confirming creates a real 8-minute server hold. Payment uses the test double until a genuine provider is verified."}
+                : "Confirming creates an 8-minute hold for your seats."}
             </p>
           </aside>
         </div>

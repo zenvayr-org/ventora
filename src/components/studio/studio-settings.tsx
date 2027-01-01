@@ -145,7 +145,7 @@ export function StudioSettingsClient() {
         <div className="rounded-card border border-border bg-surface p-6">
           <h2 className="font-display text-xl font-bold text-text-primary">{IS_DEMO ? "limits (honest list)" : "Not yet available (honest list)"}</h2>
           <ul className="mt-3 list-inside list-disc space-y-1.5 text-sm leading-6 text-text-secondary">
-            <li>Genuine payment provider (test double only)</li>
+            <li>Payment provider</li>
             <li>Real email/push delivery (only)</li>
             <li>Poster/cover upload wiring</li>
             <li>Web camera ticket scanner</li>

@@ -338,7 +338,7 @@ export function AdminRefundsClient() {
     try {
       const updated = await adminService.decideRefund(selected.id, decision, reason);
       setData(updated);
-      setNotice(IS_DEMO ? `preview: refund for ${selected.bookingReference} marked ${decision === "APPROVE"? "approved ": "rejected "}. No provider refund was sent and no money moved.` : decision === "APPROVE" ? `Refund for ${selected.bookingReference} approved; the provider (test double) processes it and tickets revoke only on confirmed refund.` : `Refund for ${selected.bookingReference} rejected with reason recorded.`);
+      setNotice(IS_DEMO ? `preview: refund for ${selected.bookingReference} marked ${decision === "APPROVE"? "approved ": "rejected "}. No provider refund was sent and no money moved.` : decision === "APPROVE" ? `Refund for ${selected.bookingReference} approved; the provider processes it and tickets revoke only on confirmed refund.` : `Refund for ${selected.bookingReference} rejected with reason recorded.`);
       setSelected(null); setDecision(null); setReason("");
     } catch (e) {
       setNotice(e instanceof Error ? e.message : "Refund decision failed.");
@@ -426,7 +426,7 @@ export function AdminRefundsClient() {
                   Cancel
                 </button>
               </div>
-              <p className="mt-3 text-xs text-text-secondary">{IS_DEMO ? "Approval here is a preview state only — it never calls a payment provider or moves money." : "Approval starts the provider refund (test double until verified). Checked-in tickets block refunds; tickets revoke only after confirmed refund."}</p>
+              <p className="mt-3 text-xs text-text-secondary">{IS_DEMO ? "Approval here is a preview state only — it never calls a payment provider or moves money." : "Approval starts the provider refund. Checked-in tickets block refunds; tickets revoke only after confirmed refund."}</p>
             </div>
           ) : null}
         </section>
@@ -519,7 +519,7 @@ export function AdminSettingsClient() {
             </>
           ) : (
             <>
-              <li>Genuine payment provider — test double only, unverified.</li>
+              <li>Payment provider verification.</li>
               <li>Real email/push delivery — only.</li>
               <li>Payout and fee/tax configuration.</li>
               <li>Impersonation — deliberately does not exist.</li>

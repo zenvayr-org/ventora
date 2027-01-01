@@ -268,6 +268,12 @@ export class BookingError extends Error {
   }
 }
 
+export interface PaymentAttemptInfo {
+  attemptId: string; orderId: string; holdId: string;
+  bookingReference: string; amountMinor: number; currency: string;
+  status: string; orderStatus: string;
+}
+
 export type PaymentOutcome = "success" | "failure" | "pending";
 
 /**
@@ -299,6 +305,8 @@ export interface BookingService {
     order: Order; hostedCheckoutUrl: string | null; testMode: boolean; freeOrder: boolean;
   }>;
   getOrder(orderId: string): Promise<Order>;
+  getPaymentAttempt(attemptId: string): Promise<PaymentAttemptInfo>;
+  confirmPayment(attemptId: string): Promise<PaymentAttemptInfo>;
   getOccurrenceSummary(occurrenceId: string): Promise<InventorySnapshot>;
 }
 

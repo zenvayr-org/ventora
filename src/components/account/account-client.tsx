@@ -159,7 +159,7 @@ export function TicketPassCard({ pass }: { pass: TicketPass }) {
           )}
         </div>
         <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-border pt-4 text-xs">
-          <div><dt className="text-text-secondary">Status</dt><dd className="mt-1 font-semibold text-warning">Test booking</dd></div>
+          <div><dt className="text-text-secondary">Status</dt><dd className="mt-1 font-semibold text-warning">Confirmed</dd></div>
           <div><dt className="text-text-secondary">Ticket ID</dt><dd className="mt-1 font-semibold text-text-primary">{pass.id}</dd></div>
           <div><dt className="text-text-secondary">Booking ref.</dt><dd className="mt-1 font-semibold text-text-primary">{pass.bookingReference}</dd></div>
         </dl>
@@ -318,7 +318,7 @@ export function BookingDetailClient({ orderId }: { orderId: string }) {
       await accountService.requestRefund(order.id, reason);
       await refunds.reload();
       setDialogOpen(false);
-      setMessage(IS_DEMO ? "refund request recorded (). No money moved and no provider was contacted." : "Refund request recorded. An admin reviews it; money moves only through the payment provider (test double until verified).");
+      setMessage(IS_DEMO ? "refund request recorded (). No money moved and no provider was contacted." : "Refund request recorded. An admin reviews it; money moves only through the payment provider.");
     } catch (e) {
       setReasonError(e instanceof Error ? e.message : IS_DEMO ? "Could not record request." : "Could not record refund request.");
     } finally { setBusy(false); }

@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     payment_provider: str = "test_double"
     payment_webhook_secret: str = "test-double-webhook-secret-local-only"
     payment_grace_minutes: int = 10
+    # Public web origin for internal hosted payment page links.
+    web_base_url: str | None = None
     free_orders_enabled: bool = True  # explicit policy: zero-total orders fulfil server-side
     # 5.6 tickets/check-in
     ticket_signing_keys: str = "k1:local-test-ticket-signing-secret-change-me"
@@ -70,6 +72,15 @@ class Settings(BaseSettings):
     @property
     def origins(self) -> list[str]:
         return [o.strip() for o in self.trusted_origins.split(",") if o.strip()]
+
+    @property
+    def web_origin(self) -> str:
+        if self.web_base_url:
+            return self.web_base_url.rstrip("/")
+        for origin in self.origins:
+            if origin.startswith("https://"):
+                return origin.rstrip("/")
+        return (self.origins[0] if self.origins else "http://localhost:3000").rstrip("/")
 
     @property
     def secure_cookies(self) -> bool:

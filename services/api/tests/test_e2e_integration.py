@@ -210,8 +210,8 @@ def test_full_journey_seed_to_checkin(client, db):  # client wires app engine to
     assert r.status_code == 200, r.text
     checkout = r.json()
     assert checkout["test_mode"] is True
-    assert checkout["hosted_checkout_url"].endswith(".invalid/checkout") or \
-        ".invalid" in checkout["hosted_checkout_url"]
+    assert "/checkout/pay/" in checkout["hosted_checkout_url"]
+    assert ".invalid" not in checkout["hosted_checkout_url"]
     # browser return alone never marks the order paid
     assert customer.get(f"/api/v1/orders/{order['id']}", headers=csrf(customer)).json()["status"] \
         != "PAID"
