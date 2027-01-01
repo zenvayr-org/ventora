@@ -77,7 +77,7 @@ export default function HoldSummary() {
   };
   return (
     <ScrollView style={s.page} contentContainerStyle={s.content}>
-      <ScreenTitle title="Reservation held" sub={`Expires in ${mm}:${ss}. Checkout arrives in the next step.`} />
+      <ScreenTitle title="Reservation held" sub={`Expires in ${mm}:${ss}. Complete checkout before the timer ends.`} />
       <Card>
         {data.items.map((i, idx) => (
           <View key={idx} style={s.row}>
@@ -92,7 +92,8 @@ export default function HoldSummary() {
         {data.quote.fee_minor > 0 ? <Text style={s.meta}>Includes fees {formatMoney(data.quote.fee_minor, data.currency)}</Text> : null}
         {data.quote.tax_minor > 0 ? <Text style={s.meta}>Includes tax {formatMoney(data.quote.tax_minor, data.currency)}</Text> : null}
       </Card>
-      <PrimaryButton label="Refresh status" onPress={() => hold.refetch()} />
+      <PrimaryButton label="Continue to checkout" onPress={() => router.push(`/checkout/${holdId}`)} />
+      <GhostButton label="Refresh status" onPress={() => hold.refetch()} />
       <GhostButton label={busy ? 'Releasing…' : 'Release seats'} onPress={busy ? undefined : release} />
     </ScrollView>
   );

@@ -71,3 +71,21 @@ export async function api<T>(path: string, opts: Options = {}): Promise<T> {
     opts.signal?.removeEventListener('abort', onAbort);
   }
 }
+
+/** Authenticated binary fetch (ticket QR/PDF) with one refresh retry. */
+export async function apiBinary(path: string): Promise<ArrayBuffer> {
+  const run = async () => {
+    const token = hooks.getAccessToken();
+    return fetch(`${config.apiBaseUrl}${path}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+  };
+  let res = await run();
+  if (res.status === 401 && await hooks.refresh()) res = await run();
+  if (!res.ok) throw new ApiError(res.status, 'HTTP_ERROR', `Request failed (${res.status})`);
+  return res.arrayBuffer();
+}
+export function authHeaders(): Record<string, string> {
+  const token = hooks.getAccessToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}

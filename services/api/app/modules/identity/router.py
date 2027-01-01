@@ -61,12 +61,12 @@ def resend(body: ForgotIn, request: Request, db: Session = Depends(get_db)):
 def sign_in(body: SignInIn, request: Request, response: Response, db: Session = Depends(get_db)):
     _rate(request, body.email)
     user = service.authenticate(db, body.email, body.password)
-    _, token = service.create_session(db, user, body.client)
+    row, token = service.create_session(db, user, body.client)
     out = {"user": service.user_out(db, user)}
     if body.client == "WEB":
         _set_web_cookies(response, token)
     else:
-        out.update(access_token=make_access_token(user.id), refresh_token=token,
+        out.update(access_token=make_access_token(user.id, row.family_id), refresh_token=token,
                    expires_in_seconds=get_settings().access_token_minutes * 60)
     return out
 
@@ -87,7 +87,7 @@ def refresh(body: RefreshIn, request: Request, response: Response, db: Session =
     if row.client == "WEB":
         _set_web_cookies(response, new_token_value)
     else:
-        out.update(access_token=make_access_token(user.id), refresh_token=new_token_value,
+        out.update(access_token=make_access_token(user.id, row.family_id), refresh_token=new_token_value,
                    expires_in_seconds=s.access_token_minutes * 60)
     return out
 

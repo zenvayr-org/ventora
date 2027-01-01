@@ -49,6 +49,15 @@ export default function Profile() {
       <Pressable accessibilityRole="button" style={s.row} onPress={() => router.push('/(tabs)/saved')}>
         <Text style={s.rowText}>Saved events</Text><Text style={s.chev}>›</Text>
       </Pressable>
+      <Pressable accessibilityRole="button" style={s.row} onPress={() => router.push('/orders')}>
+        <Text style={s.rowText}>Orders</Text><Text style={s.chev}>›</Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" style={s.row} onPress={() => router.push('/notifications')}>
+        <Text style={s.rowText}>Notifications</Text><Text style={s.chev}>›</Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" style={s.row} onPress={() => router.push('/staff')}>
+        <Text style={s.rowText}>Staff mode</Text><Text style={s.chev}>›</Text>
+      </Pressable>
       <GhostButton label="Sign out" onPress={doSignOut} />
     </ScrollView>
   );

@@ -262,3 +262,18 @@ def test_demo_auto_verify(client, db, monkeypatch):
         assert user.status == "ACTIVE" and user.verified_at is not None
         assert client.post("/api/v1/auth/sign-in", json={
             "email": email, "password": PW, "client": "WEB"}).status_code == 200
+
+
+def test_native_sign_out_revokes_refresh_family(client):
+    register_and_verify(client)
+    r = client.post("/api/v1/auth/sign-in",
+                    json={"email": "ada@example.com", "password": PW, "client": "NATIVE"})
+    assert r.status_code == 200
+    access, refresh = r.json()["access_token"], r.json()["refresh_token"]
+    h = {"Authorization": f"Bearer {access}"}
+    assert client.get("/api/v1/users/me", headers=h).status_code == 200
+    assert client.post("/api/v1/auth/sign-out", headers=h).status_code == 204
+    # Refresh family revoked and the access token itself no longer works.
+    assert client.post("/api/v1/auth/refresh",
+                       json={"refresh_token": refresh}).status_code == 401
+    assert client.get("/api/v1/users/me", headers=h).status_code == 401

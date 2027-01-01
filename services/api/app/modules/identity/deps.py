@@ -10,7 +10,7 @@ from app import models as m
 from app.core.config import get_settings
 from app.core.db import get_db
 from app.core.errors import ApiError
-from app.core.security import decode_access_token, token_digest
+from app.core.security import decode_access_claims, token_digest
 
 
 class Principal:
@@ -25,14 +25,29 @@ def _unauthorized():
 def current_principal(request: Request, db: Session = Depends(get_db)) -> Principal:
     auth = request.headers.get("authorization", "")
     if auth.lower().startswith("bearer "):
-        user_id = decode_access_token(auth[7:].strip())
-        if user_id:
+        claims = decode_access_claims(auth[7:].strip())
+        if claims and claims.get("sub"):
             try:
-                user = db.get(m.User, uuid.UUID(user_id))
+                user = db.get(m.User, uuid.UUID(claims["sub"]))
             except ValueError:
                 user = None
             if user is not None and user.status == "ACTIVE":
-                return Principal(user, None, "bearer")
+                session_row = None
+                if claims.get("fid"):
+                    try:
+                        family_id = uuid.UUID(claims["fid"])
+                    except ValueError:
+                        raise _unauthorized()
+                    session_row = db.scalar(
+                        select(m.SessionRow)
+                        .where(m.SessionRow.family_id == family_id,
+                               m.SessionRow.user_id == user.id,
+                               m.SessionRow.revoked_at.is_(None))
+                        .order_by(m.SessionRow.expires_at.desc()))
+                    if session_row is None:
+                        # Family revoked (sign-out / replay): access ends too.
+                        raise _unauthorized()
+                return Principal(user, session_row, "bearer")
         raise _unauthorized()
     s = get_settings()
     token = request.cookies.get(s.session_cookie_name)

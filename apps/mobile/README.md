@@ -1,7 +1,8 @@
 # VENTORA Mobile (Expo)
 
-Steps 2–5: Expo Router navigation, native auth/API, discovery/details, seat selection + holds.
-Stops at the active reservation summary. Checkout/tickets = Step 6, scanner/notifications = Step 7.
+Steps 2–7: Expo Router navigation, native auth/API, discovery/details, seat selection + holds,
+checkout + ticket wallet (Step 6), staff scanner + notifications (Step 7).
+Acceptance report: docs/MOBILE_STEPS_6-9_ACCEPTANCE.md
 
 ## Test on your Android phone (Windows PowerShell, 8 GB laptop, no emulator)
 
@@ -32,7 +33,9 @@ npm test
 npx expo export --platform android
 ```
 
-## Known gap
-Native sign-out returns 204 but the backend does not revoke the native refresh
-family (Bearer principal has no session row). Device credentials are cleared;
-server revocation needs the minimal backend fix documented in the Step 2–5 report.
+## Notes
+- Native sign-out revocation is fixed in backend code (family-bound access
+  tokens + test); live server needs the deploy in the acceptance report.
+- Remote push does not work in Expo Go; it activates in an installed build
+  with an EAS project. The app says so honestly instead of claiming delivery.
+- Staff scanning needs an organizer staff assignment for the occurrence.
