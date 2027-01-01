@@ -1,25 +1,35 @@
-import {useState} from 'react';
-import {KeyboardAvoidingView,Platform,ScrollView,StyleSheet,Text,TextInput} from 'react-native';
-import {router,useLocalSearchParams} from 'expo-router';
-import {PrimaryButton,ScreenTitle} from '../../components/ui';
-import {colors,fonts,radius} from '../../theme/tokens';
-export default function SignIn(){const {next}=useLocalSearchParams<{next?:string}>();
- const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [err,setErr]=useState('');
- const submit=()=>{if(!email.includes('@')){setErr('Enter a valid email address');return;}
-  if(!password){setErr('Password is required');return;}
-  // Step 3 wires native auth; resume intended destination after sign-in.
-  if(next)router.replace(next as never);else router.back();};
- return(<KeyboardAvoidingView style={s.flex} behavior={Platform.OS==='ios'?'padding':'height'}>
- <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps='handled'>
- <ScreenTitle title='Sign in' sub='Continue where you left off.'/>
- <Text style={s.label}>Email</Text>
- <TextInput value={email} onChangeText={setEmail} autoCapitalize='none' keyboardType='email-address' placeholder='you@example.com' placeholderTextColor={colors.secondary} style={s.input}/>
- <Text style={s.label}>Password</Text>
- <TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder='Password' placeholderTextColor={colors.secondary} style={s.input}/>
- {err?<Text style={s.err}>{err}</Text>:null}
- <PrimaryButton label='Sign in and continue' onPress={submit}/>
- </ScrollView></KeyboardAvoidingView>);}
-const s=StyleSheet.create({flex:{flex:1,backgroundColor:colors.background},content:{padding:20},
-label:{color:colors.text,fontFamily:fonts.bodyMedium,marginTop:18,marginBottom:8},
-input:{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:radius.button,color:colors.text,minHeight:52,paddingHorizontal:14,fontFamily:fonts.body},
-err:{color:colors.error,marginTop:12,fontFamily:fonts.body}});
+import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { AuthShell, Field, LinkText } from '../../components/AuthForm';
+import { useSession } from '../../features/session';
+import { friendlyError } from '../../lib/api';
+
+const ALLOWED_NEXT = /^\/((tabs)|events\/[a-z0-9-]+|venues\/[a-z0-9-]+|booking\/[0-9a-f-]+\/select)$/;
+export default function SignIn() {
+  const { next } = useLocalSearchParams<{ next?: string }>();
+  const { signIn } = useSession();
+  const [email, setEmail] = useState(''); const [password, setPassword] = useState('');
+  const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+  const submit = async () => {
+    if (!email.includes('@')) { setErr('Enter a valid email address'); return; }
+    if (!password) { setErr('Password is required'); return; }
+    setBusy(true); setErr('');
+    try {
+      await signIn(email, password);
+      if (next && ALLOWED_NEXT.test(next)) router.replace(next as never);
+      else router.replace('/(tabs)');
+    } catch (e) { setErr(friendlyError(e)); } finally { setBusy(false); }
+  };
+  return (
+    <AuthShell title="Sign in" sub="Continue where you left off." actionLabel="Sign in and continue"
+      onAction={submit} busy={busy}
+      footer={<>
+        <LinkText label="Forgot password?" onPress={() => router.push('/auth/forgot-password')} />
+        <LinkText label="Create account" onPress={() => router.push('/auth/register')} />
+        <LinkText label="Continue as guest" onPress={() => router.replace('/(tabs)')} />
+      </>}>
+      <Field label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoComplete="email" />
+      <Field label="Password" value={password} onChangeText={setPassword} secure autoComplete="password" error={err} />
+    </AuthShell>
+  );
+}

@@ -1,18 +1,38 @@
 # VENTORA Mobile (Expo)
 
-Step 2: Expo + React Native + TypeScript + Expo Router setup and navigation.
-Tabs Explore/Saved/Tickets/Profile, stack routes for event, venue, booking, checkout,
-confirmation, ticket, sign-in, notifications and staff scanner. Placeholder content only;
-Step 3 adds auth/API, Step 4 the live catalog.
+Steps 2–5: Expo Router navigation, native auth/API, discovery/details, seat selection + holds.
+Stops at the active reservation summary. Checkout/tickets = Step 6, scanner/notifications = Step 7.
 
-## Preview on your phone (Expo Go)
-Install Expo Go, then from this folder:
+## Test on your Android phone (Windows PowerShell, 8 GB laptop, no emulator)
 
-    npm install
-    npx expo start --tunnel
+Install Expo Go on the phone. Phone and laptop on the same trusted Wi-Fi.
 
-Scan the QR code with Expo Go (Android) or the Camera app (iOS).
-Tunnel mode works when the phone is not on the same Wi-Fi as this computer.
+```powershell
+git clone https://github.com/zenvayr-org/ventora.git
+Set-Location .\ventora\apps\mobile
+npm ci
+npx expo start
+```
+
+Scan the QR code with Expo Go. If Wi-Fi blocks it:
+
+```powershell
+npx expo start --tunnel
+```
+
+Optional `.env.local` (see `.env.example`) to point at a local/staging API.
+Default API is the live web proxy for read-only catalog browsing; use a local or
+staging API for registration/favorites/hold testing — do not create holds on production.
 
 ## Checks
-    npm run typecheck
+
+```powershell
+npm run typecheck
+npm test
+npx expo export --platform android
+```
+
+## Known gap
+Native sign-out returns 204 but the backend does not revoke the native refresh
+family (Bearer principal has no session row). Device credentials are cleared;
+server revocation needs the minimal backend fix documented in the Step 2–5 report.

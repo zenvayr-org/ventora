@@ -3,5 +3,5 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 export default defineConfig([
   ...nextVitals, ...nextTs,
-  globalIgnores([".next/**", "design-package/**"]),
+  globalIgnores([".next/**", "design-package/**", "apps/mobile/**", "mobile-step01-prototype/**"]),
 ]);
