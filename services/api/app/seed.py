@@ -189,7 +189,7 @@ def seed(db: Session) -> dict:
                            status="ACTIVE", verified_at=datetime.now(timezone.utc))
         db.add(demo_user)
     else:
-        demo_user.display_name = "Demo Customer"
+        demo_user.display_name = "Guest Customer"
         demo_user.password_hash = hash_password(DEMO_CUSTOMER_PASSWORD)
         demo_user.status = "ACTIVE"
         if demo_user.verified_at is None:
