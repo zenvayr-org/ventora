@@ -2,7 +2,6 @@ import Link from "next/link";
 import { IS_DEMO } from "@/services";
 import { routes } from "@/lib/routes";
 import { Wordmark } from "@/components/layout/wordmark";
-import { DemoBadge } from "@/components/ui/badge";
 
 const columns: { heading: string; links: { label: string; href: string }[] }[] = [
   {
@@ -42,9 +41,6 @@ export function Footer() {
           <p className="mt-3 max-w-xs text-sm leading-6 text-text-secondary">
             Experience more. Be there. Premium event discovery and ticketing by ZENVAYR.
           </p>
-          <div className="mt-4">
-            <DemoBadge label={IS_DEMO ? "Portfolio demo — fictional events" : "Test mode — seeded catalog, no real charges"} />
-          </div>
         </div>
         {columns.map((column) => (
           <nav key={column.heading} aria-label={column.heading}>
