@@ -118,5 +118,5 @@ test("demo studio service: org scoping + lifecycle states", async () => {
   const attendees = await studio.listAttendees("occ-after-hours-live");
   assert.ok(attendees.some((a) => a.seatLabel === "C5"));
   const occurrences = await studio.listOccurrences("org-after-hours-touring");
-  assert.equal(occurrences.length, 2);
+  assert.equal(occurrences.length, 5);
 });

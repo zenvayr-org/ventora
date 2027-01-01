@@ -21,7 +21,7 @@ test("admin overview counts reconcile to seeded dataset (no mockup numbers)", as
   const paid = demoSeedOrders.filter((o) => o.status === "PAID");
   const refunded = demoSeedOrders.filter((o) => o.status === "REFUNDED");
   assert.equal(overview.publishedEvents, moderation.filter((e) => e.lifecycle === "PUBLISHED").length);
-  assert.equal(overview.publishedEvents, 6);
+  assert.equal(overview.publishedEvents, 25);
   assert.equal(overview.pendingReviews, 3);
   assert.equal(overview.activeOrganizations, demoOrganizers.filter((o) => o.status === "ACTIVE").length);
   assert.equal(overview.confirmedBookings, paid.length);
@@ -52,7 +52,7 @@ test("moderation state machine requires reasons and valid transitions", async ()
   assert.equal(audit[0].simulated, true);
   const overview = await service.getOverview();
   assert.equal(overview.pendingReviews, 2);
-  assert.equal(overview.publishedEvents, 7);
+  assert.equal(overview.publishedEvents, 26);
   await assert.rejects(() => service.moderate("evt-nope", "APPROVE", ""), /not found/);
 });
 

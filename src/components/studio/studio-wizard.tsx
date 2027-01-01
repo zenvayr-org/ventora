@@ -240,7 +240,7 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
                 {coverUrl
                   // eslint-disable-next-line @next/next/no-img-element
                   ? <img src={coverUrl} alt="Poster preview" className="h-full w-full object-cover" />
-                  : <Image src="/images/events/after-hours-live.webp" alt="Poster preview" fill sizes="360px" className="object-cover" />}
+                  : <Image src="/images/ventora/events/after-hours-live.webp" alt="Poster preview" fill sizes="360px" className="object-cover" />}
               </div>
             </div>
           </div>

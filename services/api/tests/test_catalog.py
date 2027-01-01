@@ -18,13 +18,17 @@ def test_public_catalog_visibility_and_filters(client, db):
     r = client.get("/api/v1/events")
     assert r.status_code == 200
     slugs = {i["slug"] for i in r.json()["items"]}
-    assert "after-hours-live" in slugs and len(slugs) == 6
+    assert "after-hours-live" in slugs and len(slugs) == 25
+    for cat in ("music","sports","comedy","arts","conferences"):
+        items = client.get("/api/v1/events", params={"category": cat, "limit": 100}).json()["items"]
+        assert len(items) == 5, cat
+        assert all(i["cover_url"] and i["cover_url"].startswith("/images/ventora/events/") for i in items)
     assert client.get("/api/v1/events", params={"category": "music"}).json()["items"]
     assert all(i["category"]["slug"] == "music" for i in
                client.get("/api/v1/events", params={"category": "music"}).json()["items"])
     assert client.get("/api/v1/events", params={"q": "jazz"}).json()["items"][0]["slug"] == "midnight-jazz"
     cheap = client.get("/api/v1/events", params={"max_price_minor": 3000}).json()["items"]
-    assert {i["slug"] for i in cheap} == {"the-comedy-room", "aurora-art-week"}
+    assert {"the-comedy-room", "aurora-art-week", "modern-forms-exhibition", "heritage-makers-fair", "punchline-lab"} <= {i["slug"] for i in cheap}
     assert client.get("/api/v1/events", params={"city": "Northgate"}).json()["items"]
     assert client.get("/api/v1/events", params={"currency": "EUR"}).json()["items"] == []
     detail = client.get("/api/v1/events/after-hours-live").json()

@@ -55,7 +55,7 @@ export function StudioEventsClient() {
         id: d.id, slug: d.input.slug, title: d.input.title || "Untitled draft",
         categoryId: (d.input.categoryId || "music") as StudioEventSummary["categoryId"],
         categoryLabel: d.input.categoryId, organizationId: orgId, lifecycle: d.lifecycle,
-        image: { src: "/images/events/after-hours-live.webp", alt: "event image", focalPoint: "50% 35%" },
+        image: { src: "/images/ventora/events/after-hours-live.webp", alt: "event image", focalPoint: "50% 35%" },
         nextOccurrence: null, ticketsSold: 0, revenueMinor: 0, currency: "USD", simulated: true,
       }));
     return [...local, ...(events ?? [])].filter((e) =>

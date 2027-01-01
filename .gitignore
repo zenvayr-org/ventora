@@ -13,3 +13,4 @@ services/api/.venv/
 __pycache__/
 *.pyc
 services/api/.env
+asset-pack/

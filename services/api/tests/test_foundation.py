@@ -41,7 +41,7 @@ def test_error_envelope(client):
 def test_seed_canonical_catalog(db):
     counts = seed(db)
     db.commit()
-    assert counts == {"categories": 5, "organizations": 5, "venues": 6, "events": 6, "occurrences": 7, "demo_users": 1}
+    assert counts == {"categories": 5, "organizations": 5, "venues": 7, "events": 25, "occurrences": 26, "demo_users": 1}
     occ = db.get(m.EventOccurrence, uid("occ-after-hours-live"))
     assert occ.starts_at.isoformat() == "2027-02-21T04:00:00+00:00"  # 20 Feb 8pm PT
     tiers = {t.name: t.price_minor for t in db.scalars(
@@ -57,7 +57,7 @@ def test_seed_canonical_catalog(db):
     # idempotent re-seed
     seed(db)
     db.commit()
-    assert len(db.scalars(select(m.Event)).all()) == 6
+    assert len(db.scalars(select(m.Event)).all()) == 25
     # exactly one verified demo customer seeded; no orders
     users = db.scalars(select(m.User)).all()
     assert len(users) == 1

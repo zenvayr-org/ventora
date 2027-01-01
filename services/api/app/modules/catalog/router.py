@@ -210,7 +210,7 @@ def list_events(q: str | None = None, category: str | None = None, city: str | N
                 currency: str | None = None, max_price_minor: int | None = None,
                 starts_after: datetime | None = None, starts_before: datetime | None = None,
                 sort: str = Query("starts_at", pattern="^(starts_at|price_asc|price_desc|title)$"),
-                cursor: str | None = None, limit: int = Query(20, ge=1, le=100),
+                cursor: str | None = None, limit: int = Query(50, ge=1, le=100),
                 db: Session = Depends(get_db)):
     key = ("events", q, category, city, currency, max_price_minor,
            starts_after, starts_before, sort, cursor, limit)

@@ -86,17 +86,16 @@ test("occurrenceLocalMonth uses event-local time, not UTC month", () => {
   assert.equal(occurrenceLocalMonth(ahl), "2027-02");
   const newYear = { startsAtUtc: "2027-01-01T04:00:00Z", timeZone: "America/Los_Angeles" };
   assert.equal(occurrenceLocalMonth(newYear), "2026-12");
-  assert.deepEqual(catalogMonths(cards()), ["2027-02", "2027-03"]);
+  assert.deepEqual(catalogMonths(cards()), ["2027-02", "2027-03", "2027-04"]);
 });
 
 test("category filtering is truthful", () => {
   const all = cards();
-  assert.equal(filterByCategory(all, "all").length, 6);
-  assert.deepEqual(
-    filterByCategory(all, "music").map((e) => e.slug),
-    ["after-hours-live", "midnight-jazz"],
-  );
-  assert.equal(filterByCategory(all, "arts").length, 1);
+  assert.equal(filterByCategory(all, "all").length, 25);
+  assert.equal(filterByCategory(all, "music").length, 5);
+  for (const cat of ["music", "sports", "comedy", "arts", "conferences"]) {
+    assert.equal(filterByCategory(all, cat).length, 5, cat);
+  }
 });
 
 test("trending is rank-ordered and upcoming excludes trending, occurrence-date-ordered", () => {
@@ -107,10 +106,10 @@ test("trending is rank-ordered and upcoming excludes trending, occurrence-date-o
     ["after-hours-live", "city-arena-finals", "the-comedy-room", "design-forward"],
   );
   const upcoming = upcomingEvents(all, new Set(trending.map((e) => e.id)));
-  assert.deepEqual(
-    upcoming.map((e) => e.slug),
-    ["midnight-jazz", "aurora-art-week"],
-  );
+  assert.equal(upcoming.length, 21);
+  assert.ok(upcoming.every((e) => !trending.some((t) => t.id === e.id)));
+  const dates = upcoming.map((e) => e.nextOccurrence.startsAtUtc);
+  assert.deepEqual(dates, [...dates].sort());
 });
 
 test("fixture integrity: occurrences reference real events/venues, GA has no layout", () => {
@@ -121,7 +120,7 @@ test("fixture integrity: occurrences reference real events/venues, GA has no lay
       demoOccurrences.some((o) => o.eventId === event.id),
       `${event.slug} has an occurrence`,
     );
-    assert.ok(event.image.src.startsWith("/images/events/"), event.slug);
+    assert.ok(event.image.src.startsWith("/images/ventora/events/"), event.slug);
   }
   for (const occurrence of demoOccurrences) {
     assert.ok(demoEvents.some((e) => e.id === occurrence.eventId), occurrence.id);

@@ -142,7 +142,7 @@ interface WireEvent {
 interface WireVenue {
   id: string; slug: string; name: string; address: string; city: string;
   country_code: string; timezone: string; capacity: number | null;
-  description: string | null; organization_id: string;
+  description: string | null; media_url?: string | null; organization_id: string;
 }
 interface WireOrg { id: string; slug: string; name: string; status: string }
 interface WireLine {
@@ -168,18 +168,19 @@ interface WireUser {
   roles: string[]; organizations: { id: string; name: string; role: string }[];
 }
 
-const EVENT_IMAGE_FALLBACK: Record<string, string> = {
-  "after-hours-live": "/images/events/after-hours-live.webp",
-  "city-arena-finals": "/images/events/city-arena-finals.webp",
-  "the-comedy-room": "/images/events/the-comedy-room.webp",
-  "design-forward": "/images/events/design-forward.webp",
-  "midnight-jazz": "/images/events/midnight-jazz.webp",
-  "aurora-art-week": "/images/events/aurora-art-week.webp",
+const VENUE_IMAGE_FALLBACK: Record<string, string> = {
+  "rivermere-concert-hall": "/images/ventora/venues/rivermere-concert-hall.webp",
+  "grand-city-arena": "/images/ventora/venues/grand-city-arena.webp",
+  "the-lantern-house": "/images/ventora/venues/the-lantern-house.webp",
+  "summit-convention-center": "/images/ventora/venues/summit-convention-center.webp",
+  "the-velvet-room": "/images/ventora/venues/venue-alternate.webp",
+  "aurora-gallery": "/images/ventora/venues/aurora-gallery.webp",
+  "the-blue-note-theater": "/images/ventora/venues/the-blue-note-theater.webp",
 };
 
 function imageFor(event: { slug: string; cover_url: string | null }): Event["image"] {
   return {
-    src: event.cover_url ?? EVENT_IMAGE_FALLBACK[event.slug] ?? "/images/hero-concert-1280.webp",
+    src: event.cover_url ?? `/images/ventora/events/${event.slug}.webp`,
     alt: "",
     focalPoint: "50% 35%",
   };
@@ -192,8 +193,8 @@ function mapVenue(wire: WireVenue): Venue {
     description: wire.description ?? "",
     capacityLabel: wire.capacity ? `${wire.capacity} capacity` : "Capacity not published",
     accessibilityNotes: [],
-    image: wire.slug === "rivermere-concert-hall"
-      ? { src: "/images/venues/rivermere-concert-hall-1024.webp", alt: "" }
+    image: (wire.media_url ?? VENUE_IMAGE_FALLBACK[wire.slug])
+      ? { src: wire.media_url ?? VENUE_IMAGE_FALLBACK[wire.slug], alt: `${wire.name} exterior` }
       : undefined,
   };
 }

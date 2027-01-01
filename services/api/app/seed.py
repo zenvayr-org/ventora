@@ -47,15 +47,37 @@ VENUES = [
     ("summit-convention-center", "Summit Convention Center", "Northgate", "400 Summit Blvd, Northgate", "design-forward-collective"),
     ("the-velvet-room", "The Velvet Room", "Lakeview", "12 Velvet Court, Lakeview", "lantern-presents"),
     ("aurora-gallery", "Aurora Gallery", "Northgate", "7 Aurora Square, Northgate", "aurora-arts-trust"),
+    ("the-blue-note-theater", "The Blue Note Theater", "Lakeview", "210 Blue Note Ave, Lakeview", "lantern-presents"),
 ]
-# slug, title, category, org
+VENUE_IMAGES = {slug: f"/images/ventora/venues/{slug}.webp" for slug, *_ in VENUES}
+VENUE_IMAGES["the-velvet-room"] = "/images/ventora/venues/venue-alternate.webp"
+# slug, title, category, org, description (25 events, 5 per category)
 EVENTS = [
-    ("after-hours-live", "After Hours Live", "music", "after-hours-touring"),
-    ("city-arena-finals", "City Arena Finals", "sports", "city-sports-group"),
-    ("the-comedy-room", "The Comedy Room", "comedy", "lantern-presents"),
-    ("design-forward", "Design Forward", "conferences", "design-forward-collective"),
-    ("midnight-jazz", "Midnight Jazz", "music", "lantern-presents"),
-    ("aurora-art-week", "Aurora Art Week", "arts", "aurora-arts-trust"),
+    ("aurora-art-week", "Aurora Art Week", "arts", "aurora-arts-trust", "Explore contemporary paintings, curator-led highlights and original work in an inviting gallery setting."),
+    ("canvas-after-dark", "Canvas After Dark", "arts", "aurora-arts-trust", "Step inside an immersive digital art installation with light, color and atmospheric sound."),
+    ("modern-forms-exhibition", "Modern Forms Exhibition", "arts", "aurora-arts-trust", "Discover contemporary sculpture, ceramics and thoughtfully presented abstract forms."),
+    ("city-dance-festival", "City Dance Festival", "arts", "aurora-arts-trust", "An evening of expressive contemporary dance featuring a fictional ensemble and varied choreography."),
+    ("heritage-makers-fair", "Heritage Makers Fair", "arts", "aurora-arts-trust", "Meet fictional artisan makers and explore ceramics, textiles and handmade design in a curated market."),
+    ("the-comedy-room", "The Comedy Room", "comedy", "lantern-presents", "A relaxed stand-up evening with a rotating fictional lineup and fresh original material."),
+    ("laugh-lines-live", "Laugh Lines Live", "comedy", "lantern-presents", "Enjoy observational comedy and storytelling in an intimate performance space."),
+    ("punchline-lab", "Punchline Lab", "comedy", "lantern-presents", "A showcase of experimental routines and new comedic voices in a cozy black-box stage."),
+    ("stand-up-after-hours", "Stand-Up After Hours", "comedy", "lantern-presents", "A late-evening live comedy showcase with energetic performances and an intimate audience."),
+    ("improv-junction", "Improv Junction", "comedy", "lantern-presents", "A playful ensemble performs improvised scenes inspired by audience suggestions."),
+    ("design-forward", "Design Forward", "conferences", "design-forward-collective", "A fictional design conference exploring digital experiences, creative practice and product innovation."),
+    ("futurestack-summit", "FutureStack Summit", "conferences", "design-forward-collective", "Talks and demonstrations about software engineering, cloud technology and practical AI."),
+    ("founders-exchange", "Founders Exchange", "conferences", "design-forward-collective", "Panel discussions and networking for fictional early-stage founders and product builders."),
+    ("creative-tech-forum", "Creative Tech Forum", "conferences", "design-forward-collective", "Explore interactive experiences, digital media and creative technology through talks and demonstrations."),
+    ("sustainability-next", "Sustainability Next", "conferences", "design-forward-collective", "A one-day forum on responsible design and practical sustainability initiatives."),
+    ("after-hours-live", "After Hours Live", "music", "after-hours-touring", "A cinematic live performance blending indie, electronic and soul music in a fictional concert setting."),
+    ("midnight-jazz", "Midnight Jazz", "music", "lantern-presents", "An intimate jazz evening featuring expressive saxophone, percussion and warm club ambience."),
+    ("neon-vale-live", "Neon Vale Live", "music", "after-hours-touring", "An energetic fictional indie band brings layered guitars and atmospheric electronic textures to the stage."),
+    ("strings-at-dusk", "Strings at Dusk", "music", "after-hours-touring", "A refined string quartet program in a warm concert hall with classical and original arrangements."),
+    ("rhythm-district", "Rhythm District", "music", "after-hours-touring", "A fictional live percussion and electronic performance with energetic rhythms and immersive lighting."),
+    ("city-arena-finals", "City Arena Finals", "sports", "city-sports-group", "A fictional football finals event with stadium atmosphere and competitive play."),
+    ("riverside-classic", "Riverside Classic", "sports", "city-sports-group", "A lively fictional indoor basketball showcase featuring competitive teams."),
+    ("metro-cup", "Metro Cup", "sports", "city-sports-group", "A fictional tennis competition featuring exciting matches and a vibrant sporting atmosphere."),
+    ("grand-city-track-invitational", "Grand City Track Invitational", "sports", "city-sports-group", "A fictional athletics invitational with track races and an energetic stadium audience."),
+    ("court-kings-open", "Court Kings Open", "sports", "city-sports-group", "A fictional indoor volleyball showcase with fast-paced rallies and enthusiastic spectators."),
 ]
 # key, event slug, venue slug, layout key|None, start, end, [(name,kind,minor,capacity)]
 OCCURRENCES = [
@@ -80,6 +102,63 @@ OCCURRENCES = [
     ("occ-aurora-art-week", "aurora-art-week", "aurora-gallery", None,
      "2027-03-06T18:00:00Z", "2027-03-07T02:00:00Z",
      [("Day pass", "GENERAL_ADMISSION", 2500, 600), ("Week pass", "GENERAL_ADMISSION", 4000, 300)]),
+    ("occ-canvas-after-dark", "canvas-after-dark", "aurora-gallery", None,
+     "2027-03-06T03:00:00Z", "2027-03-06T05:00:00Z",
+     [("General admission", "GENERAL_ADMISSION", 4500, 600), ("Premium", "GENERAL_ADMISSION", 8100, 120)]),
+    ("occ-modern-forms-exhibition", "modern-forms-exhibition", "aurora-gallery", None,
+     "2027-03-13T22:00:00Z", "2027-03-14T00:00:00Z",
+     [("General admission", "GENERAL_ADMISSION", 2800, 600), ("Premium", "GENERAL_ADMISSION", 5000, 120)]),
+    ("occ-city-dance-festival", "city-dance-festival", "the-blue-note-theater", None,
+     "2027-03-22T01:30:00Z", "2027-03-22T03:30:00Z",
+     [("General admission", "GENERAL_ADMISSION", 5500, 400), ("Premium", "GENERAL_ADMISSION", 9900, 80)]),
+    ("occ-heritage-makers-fair", "heritage-makers-fair", "summit-convention-center", None,
+     "2027-04-04T18:00:00Z", "2027-04-04T22:00:00Z",
+     [("General admission", "GENERAL_ADMISSION", 2400, 800), ("Premium", "GENERAL_ADMISSION", 4300, 160)]),
+    ("occ-laugh-lines-live", "laugh-lines-live", "the-lantern-house", None,
+     "2027-03-07T03:30:00Z", "2027-03-07T05:30:00Z",
+     [("General admission", "GENERAL_ADMISSION", 3500, 220), ("Premium", "GENERAL_ADMISSION", 6300, 44)]),
+    ("occ-punchline-lab", "punchline-lab", "the-lantern-house", None,
+     "2027-03-15T03:00:00Z", "2027-03-15T05:00:00Z",
+     [("General admission", "GENERAL_ADMISSION", 2500, 220), ("Premium", "GENERAL_ADMISSION", 4500, 44)]),
+    ("occ-stand-up-after-hours", "stand-up-after-hours", "the-blue-note-theater", None,
+     "2027-03-28T04:00:00Z", "2027-03-28T06:00:00Z",
+     [("General admission", "GENERAL_ADMISSION", 3900, 400), ("Premium", "GENERAL_ADMISSION", 7000, 80)]),
+    ("occ-improv-junction", "improv-junction", "the-lantern-house", None,
+     "2027-04-11T02:00:00Z", "2027-04-11T04:00:00Z",
+     [("General admission", "GENERAL_ADMISSION", 3200, 220), ("Premium", "GENERAL_ADMISSION", 5800, 44)]),
+    ("occ-futurestack-summit", "futurestack-summit", "summit-convention-center", None,
+     "2027-03-12T17:00:00Z", "2027-03-13T00:00:00Z",
+     [("General admission", "GENERAL_ADMISSION", 18900, 800), ("Premium", "GENERAL_ADMISSION", 34000, 160)]),
+    ("occ-founders-exchange", "founders-exchange", "summit-convention-center", None,
+     "2027-03-20T17:00:00Z", "2027-03-20T22:00:00Z",
+     [("General admission", "GENERAL_ADMISSION", 9900, 800), ("Premium", "GENERAL_ADMISSION", 17800, 160)]),
+    ("occ-creative-tech-forum", "creative-tech-forum", "summit-convention-center", None,
+     "2027-04-02T17:00:00Z", "2027-04-02T23:00:00Z",
+     [("General admission", "GENERAL_ADMISSION", 11900, 800), ("Premium", "GENERAL_ADMISSION", 21400, 160)]),
+    ("occ-sustainability-next", "sustainability-next", "summit-convention-center", None,
+     "2027-04-16T16:30:00Z", "2027-04-16T22:30:00Z",
+     [("General admission", "GENERAL_ADMISSION", 12900, 800), ("Premium", "GENERAL_ADMISSION", 23200, 160)]),
+    ("occ-neon-vale-live", "neon-vale-live", "rivermere-concert-hall", "layout-rivermere-v1",
+     "2027-03-20T02:30:00Z", "2027-03-20T04:30:00Z",
+     [("Standard", "RESERVED", 6900, None), ("VIP", "RESERVED", 12400, None)]),
+    ("occ-strings-at-dusk", "strings-at-dusk", "rivermere-concert-hall", "layout-rivermere-v1",
+     "2027-03-29T01:00:00Z", "2027-03-29T03:00:00Z",
+     [("Standard", "RESERVED", 4900, None), ("VIP", "RESERVED", 8800, None)]),
+    ("occ-rhythm-district", "rhythm-district", "rivermere-concert-hall", "layout-rivermere-v1",
+     "2027-04-10T04:00:00Z", "2027-04-10T07:00:00Z",
+     [("Standard", "RESERVED", 7500, None), ("VIP", "RESERVED", 13500, None)]),
+    ("occ-riverside-classic", "riverside-classic", "grand-city-arena", None,
+     "2027-03-08T01:00:00Z", "2027-03-08T03:00:00Z",
+     [("General admission", "GENERAL_ADMISSION", 7900, 5000), ("Premium", "GENERAL_ADMISSION", 14200, 1000)]),
+    ("occ-metro-cup", "metro-cup", "grand-city-arena", None,
+     "2027-03-22T21:00:00Z", "2027-03-23T00:00:00Z",
+     [("General admission", "GENERAL_ADMISSION", 5500, 5000), ("Premium", "GENERAL_ADMISSION", 9900, 1000)]),
+    ("occ-grand-city-track-invitational", "grand-city-track-invitational", "grand-city-arena", None,
+     "2027-04-03T22:00:00Z", "2027-04-04T01:00:00Z",
+     [("General admission", "GENERAL_ADMISSION", 3500, 5000), ("Premium", "GENERAL_ADMISSION", 6300, 1000)]),
+    ("occ-court-kings-open", "court-kings-open", "grand-city-arena", None,
+     "2027-04-18T23:00:00Z", "2027-04-19T01:00:00Z",
+     [("General admission", "GENERAL_ADMISSION", 4900, 5000), ("Premium", "GENERAL_ADMISSION", 8800, 1000)]),
 ]
 
 
@@ -122,24 +201,26 @@ def seed(db: Session) -> dict:
         if venue is None:
             db.add(m.Venue(id=uid(f"venue:{slug}"), organization_id=uid(f"org:{org}"), name=name,
                            slug=slug, address=address, city=city, country_code="US", timezone=TZ,
-                           description=description, status="ACTIVE"))
-        elif "fictional" in (venue.description or "").lower() or "demo" in (venue.description or "").lower():
-            venue.description = description
+                           description=description, media_url=VENUE_IMAGES[slug], status="ACTIVE"))
+        else:
+            venue.media_url = VENUE_IMAGES[slug]
+            if "fictional" in (venue.description or "").lower() or "demo" in (venue.description or "").lower():
+                venue.description = description
     db.flush()
     _layout(db, "layout-rivermere-v1", "rivermere-concert-hall", list("ABCDEFGH"), 20, {"A", "B"})
     _layout(db, "layout-velvet-room-v1", "the-velvet-room", list("ABCD"), 10, {"A"})
-    for slug, title, cat, org in EVENTS:
+    for slug, title, cat, org, description in EVENTS:
         event = db.get(m.Event, uid(f"event:{slug}"))
-        description = f"{title} live on VENTORA. Book your tickets in minutes."
         policy = "Tickets are issued to your account after payment. Present your signed QR at entry."
         if event is None:
             db.add(m.Event(id=uid(f"event:{slug}"), organization_id=uid(f"org:{org}"),
                            category_id=uid(f"category:{cat}"), slug=slug, title=title,
                            description=description,
-                           state="PUBLISHED", cover_url=f"/images/events/{slug}.webp",
+                           state="PUBLISHED", cover_url=f"/images/ventora/events/{slug}.webp",
                            policy_text=policy))
         else:
-            if "fictional" in (event.description or "").lower() or "demo" in (event.description or "").lower():
+            event.cover_url = f"/images/ventora/events/{slug}.webp"
+            if "fictional" in (event.description or "").lower() or "demo" in (event.description or "").lower() or "live on VENTORA" in (event.description or ""):
                 event.description = description
             if "demo" in (event.policy_text or "").lower() or "test" in (event.policy_text or "").lower():
                 event.policy_text = policy
