@@ -9,7 +9,7 @@ export default function NotFound() {
         This page is not on the bill
       </h1>
       <p className="mx-auto mt-3 max-w-md text-base text-text-secondary">
-        The page you are looking for does not exist in this demo yet.
+        The page you are looking for does not exist.
       </p>
       <div className="mt-8">
         <ButtonLink href={routes.home}>Back to homepage</ButtonLink>

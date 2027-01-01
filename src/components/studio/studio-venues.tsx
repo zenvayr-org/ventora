@@ -301,7 +301,7 @@ export function VenueDesignerClient({ venueId }: { venueId: string }) {
             <li className="flex items-center gap-2"><span aria-hidden="true" className="h-3 w-3 rounded-full outline outline-2 outline-accent" /> Accessible</li>
             <li>Centre aisle after seat 10 · canonical A–H × 20</li>
           </ul>
-          {preview ? <p className="mt-3 text-sm text-text-secondary">Customer preview: seats are not selectable here. The live seat picker uses this same layout model.</p> : null}
+          {preview ? <p className="mt-3 text-sm text-text-secondary">View event page: seats are not selectable here. The live seat picker uses this same layout model.</p> : null}
         </div>
 
         <aside className="rounded-card border border-border bg-surface p-5 xl:self-start" aria-label="Section properties">

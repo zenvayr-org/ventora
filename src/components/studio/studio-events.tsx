@@ -184,12 +184,12 @@ export function StudioEventDetailClient({ eventId }: { eventId: string }) {
           <div className="mt-6 flex flex-wrap gap-3">
             <ButtonLink href={routes.studioEventEdit(event.id)}>Edit</ButtonLink>
             {event.nextOccurrence ? <ButtonLink href={routes.studioAttendees(event.nextOccurrence.id)} variant="secondary">Attendees</ButtonLink> : null}
-            {event.lifecycle === "PUBLISHED" ? <ButtonLink href={routes.event(event.slug)} variant="secondary">Customer preview</ButtonLink> : null}
+            {event.lifecycle === "PUBLISHED" ? <ButtonLink href={routes.event(event.slug)} variant="secondary">View event page</ButtonLink> : null}
             <ButtonLink href={routes.studioEvents} variant="ghost">Back to events</ButtonLink>
           </div>
           {event.lifecycle === "PUBLISHED" ? (
             <p className="mt-4 text-sm text-text-secondary">{IS_DEMO
-              ? "Published event with sold inventory: destructive edits (deleting ticket types/seats already sold) are restricted in the editor preview."
+              ? "Published event with sold inventory: destructive edits (deleting ticket types/seats already sold) are restricted in the editor."
               : "Published event: ticket types and seats already sold cannot be destructively edited; layout versions in use are immutable."}</p>
           ) : null}
           {!IS_DEMO ? <EventLifecycleActions event={event} /> : null}

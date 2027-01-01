@@ -49,7 +49,7 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
         </div>
       ) : null}
       <div className="mt-6">
-        <DemoBadge label={IS_DEMO ? "venue — " : "Venue"} />
+        <DemoBadge label={IS_DEMO ? "Venue" : "Venue"} />
         <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-text-primary sm:text-5xl">{venue.name}</h1>
         <p className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-text-secondary">
           <span className="flex items-center gap-2"><MapPin aria-hidden="true" className="h-5 w-5 text-accent" />{venue.address}</span>

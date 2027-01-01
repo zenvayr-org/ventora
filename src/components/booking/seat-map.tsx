@@ -244,8 +244,8 @@ export function SeatMap({ seats, ticketTypes, selectedIds, onToggle }: Props) {
         </div>
       )}
       <p className="mt-4 text-xs text-text-secondary">
-        Demo inventory: grey seats are sold, held or blocked in this simulation. Selecting a seat
-        does not reserve it — only confirming a demo hold starts the 8-minute countdown.
+        Grey seats are sold, held or blocked. Selecting a seat
+        does not reserve it — confirming your hold starts the 8-minute countdown.
       </p>
     </section>
   );

@@ -49,8 +49,8 @@ function browserStorage(): DemoStorage {
 const seedNotifications: Omit<AccountNotification, "read">[] = [
   {
     id: "notif-booking-0148",
-    title: "Test booking confirmed ()",
-    body: "After Hours Live · Row C, Seats 5–6 · VNT-2027-0148. only — no email was sent and tickets are present at entry.",
+    title: "Booking confirmed",
+    body: "After Hours Live · Row C, Seats 5–6 · VNT-2027-0148. Present your ticket QR at entry.",
     createdAt: "2027-01-18T18:24:00Z",
     href: "/account/tickets",
     simulated: true,
@@ -128,7 +128,7 @@ export function createDemoAccountService(options?: { storage?: DemoStorage; now?
       const state = load();
       state.profile.displayName = name.trim() || state.profile.displayName;
       save(state);
-      return { simulated: true, message: "account preview created. No real account or email exists." };
+      return { simulated: true, message: "Account created. You can sign in now." };
     },
     async verifyEmail(token) { return identity.verifyEmailDemo(token); },
     async resetPassword() { return identity.resetPasswordDemo(); },

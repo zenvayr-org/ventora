@@ -47,7 +47,7 @@ export default async function OrganizerPage({ params }: { params: Promise<{ slug
           {organizer.name.charAt(0)}
         </span>
         <div>
-          <DemoBadge label={IS_DEMO ? "organizer — " : "Organizer"} />
+          <DemoBadge label={IS_DEMO ? "Organizer" : "Organizer"} />
           <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-text-primary">{organizer.name}</h1>
           <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-text-secondary">
             <span className="flex items-center gap-2"><MapPin aria-hidden="true" className="h-4 w-4 text-accent" />{organizer.city}</span>

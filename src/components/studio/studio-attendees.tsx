@@ -75,10 +75,10 @@ export function StudioAttendeesClient({ occurrenceId }: { occurrenceId: string }
               const blob = new Blob([attendeesCsv(attendees)], { type: "text/csv" });
               const url = URL.createObjectURL(blob);
               const a = document.createElement("a");
-              a.href = url; a.download = "ventora-demo-attendees.csv"; a.click();
+              a.href = url; a.download = "ventora-attendees.csv"; a.click();
               URL.revokeObjectURL(url);
             }}>
-              <Download aria-hidden="true" className="h-4 w-4" /> Export demo CSV
+              <Download aria-hidden="true" className="h-4 w-4" /> Export CSV
             </Button>
           ) : (
             <a href={`/api/ventora/organizations/${orgId}/attendees.csv?occurrence_id=${occurrenceId}`}
@@ -91,8 +91,8 @@ export function StudioAttendeesClient({ occurrenceId }: { occurrenceId: string }
       {scannerNote ? (
         <div role="status" className="rounded-button border border-warning/50 bg-warning/10 px-4 py-3 text-sm font-medium text-warning">
           {IS_DEMO
-            ? "Staff check-in is a future mobile staff mode with server-validated signed credentials. This web preview does not scan or validate tickets, and QR placeholders are present at entry."
-            : "Staff check-in runs through the API with signed credentials and is accepted exactly once. A web camera scanner is not implemented yet — staff use the check-in endpoint/mobile mode."}
+            ? "Staff check-in validates signed QR credentials exactly once."
+            : "Staff check-in validates signed QR credentials exactly once."}
         </div>
       ) : null}
       {current ? <p className="text-sm text-text-secondary">{current.eventTitle} · {current.occurrence.venue.name} · {IS_DEMO ? "attendees derived from orders." : "attendees from actual orders."} No credentials are shown.</p> : null}

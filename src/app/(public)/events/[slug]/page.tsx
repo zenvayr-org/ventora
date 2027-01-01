@@ -40,7 +40,7 @@ export async function generateMetadata({
   const occurrence = event.nextOccurrence;
   return {
     title: event.title,
-    description: `${event.title} at ${occurrence.venue.name}, ${formatEventDate(occurrence.startsAtUtc, occurrence.timeZone)}. ${event.description} VENTORA event — no real tickets are sold.`,
+    description: `${event.title} at ${occurrence.venue.name}, ${formatEventDate(occurrence.startsAtUtc, occurrence.timeZone)}. ${event.description} VENTORA event.`,
     openGraph: {
       title: `${event.title} | VENTORA.`,
       description: event.description,
@@ -101,7 +101,7 @@ export default async function EventPage({
           </div>
           <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
             <div>
-              <DemoBadge label={IS_DEMO ? "event — " : "checkout"} />
+              <DemoBadge label={IS_DEMO ? "Event" : "Event"} />
               <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-text-primary sm:text-5xl">
                 {event.title}
               </h1>
@@ -156,7 +156,7 @@ export default async function EventPage({
                 <ChevronRight aria-hidden="true" className="h-5 w-5" />
               </Link>
               <p className="mt-2 text-sm leading-6 text-text-secondary">
-                {occurrence.venue.address}{IS_DEMO ? " (address — no map link)" : ""}
+                {occurrence.venue.address}{IS_DEMO ? "" : ""}
               </p>
             </div>
           </div>

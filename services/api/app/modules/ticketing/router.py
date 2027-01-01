@@ -63,7 +63,7 @@ def get_pdf(ticket_id: uuid.UUID, db: Session = Depends(get_db),
     return Response(content=service.ticket_pdf(db, principal.user, ticket_id),
                     media_type="application/pdf",
                     headers={**NO_STORE,
-                             "Content-Disposition": "attachment; filename=ventora-test-ticket.pdf"})
+                             "Content-Disposition": "attachment; filename=ventora-ticket.pdf"})
 
 
 @router.post("/check-ins", operation_id="createCheckin")

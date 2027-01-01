@@ -38,7 +38,7 @@ export function EventCard({
           />
           {occurrence.salesStatus === "CANCELLED" ? (
             <span className="absolute left-3 top-3 rounded-full bg-background/85 px-3 py-1 text-xs font-semibold text-error backdrop-blur">
-              Cancelled (demo)
+              Cancelled
             </span>
           ) : stateBadge[occurrence.availability] ? (
             <span className="absolute left-3 top-3 rounded-full bg-background/85 px-3 py-1 text-xs font-semibold text-warning backdrop-blur">

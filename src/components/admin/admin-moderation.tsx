@@ -187,7 +187,7 @@ export function AdminModerationClient() {
                   </button>
                 ) : null}
                 {reviewing.lifecycle !== "PENDING_REVIEW" && reviewing.lifecycle !== "PUBLISHED" ? (
-                  <p className="text-sm text-text-secondary">No moderation action is available for a {prettyStatus(reviewing.lifecycle).toLowerCase()} event{IS_DEMO ? " in this preview" : ""}.</p>
+                  <p className="text-sm text-text-secondary">No moderation action is available for a {prettyStatus(reviewing.lifecycle).toLowerCase()} event{IS_DEMO ? "" : ""}.</p>
                 ) : null}
               </div>
             </fieldset>
@@ -200,7 +200,7 @@ export function AdminModerationClient() {
                 <textarea id="moderation-reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={3}
                   aria-invalid={reasonRequired && reason.trim().length < 3}
                   className="mt-2 w-full rounded-button border border-border bg-surface-raised px-3 py-2 text-sm text-text-primary"
-                  placeholder={IS_DEMO ? "Recorded in the audit preview only" : "Recorded in the audit log (redacted)"} />
+                  placeholder={IS_DEMO ? "Recorded in the audit log" : "Recorded in the audit log (redacted)"} />
                 {reasonRequired && reason.trim().length < 3 ? (
                   <p role="alert" className="mt-2 text-sm font-medium text-error">A reason of at least 3 characters is required.</p>
                 ) : null}
@@ -214,7 +214,7 @@ export function AdminModerationClient() {
                     Cancel
                   </button>
                 </div>
-                <p className="mt-3 text-xs text-text-secondary">{IS_DEMO ? "only: this updates local preview state and the audit preview. No production publication changes." : "This changes the server lifecycle and writes a redacted audit entry. Support accounts are read-only."}</p>
+                <p className="mt-3 text-xs text-text-secondary">{IS_DEMO ? "This updates the event and writes an audit entry." : "This changes the server lifecycle and writes a redacted audit entry. Support accounts are read-only."}</p>
               </div>
             ) : null}
           </div>

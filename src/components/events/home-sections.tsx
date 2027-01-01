@@ -190,7 +190,7 @@ export function HomeSections({
               </h2>
               <p className="mt-3 text-base leading-7 text-text-secondary">
                 {IS_DEMO
-                  ? "Organizer Studio — event creation, venue designer, attendees and analytics — is previewed with data."
+                  ? "Organizer Studio — event creation, venue designer, attendees and analytics in one place."
                   : "Organizer Studio — event creation, venue designer, attendees and analytics — with server-side inventory and review."}
               </p>
             </div>

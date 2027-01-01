@@ -101,7 +101,7 @@ function FilterFields({ categories, cities, months, filters, prefix }: Props & {
       </div>
       <div>
         <label htmlFor={`${prefix}-availability`} className={legendClass}>
-          Availability (demo)
+          Availability
         </label>
         <select
           id={`${prefix}-availability`}

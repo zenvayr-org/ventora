@@ -117,20 +117,32 @@ def seed(db: Session) -> dict:
             db.add(m.Organization(id=uid(f"org:{slug}"), slug=slug, name=name, status="ACTIVE"))
     db.flush()
     for slug, name, city, address, org in VENUES:
-        if not db.get(m.Venue, uid(f"venue:{slug}")):
+        venue = db.get(m.Venue, uid(f"venue:{slug}"))
+        description = f"{name} — live events, reserved seating and general admission."
+        if venue is None:
             db.add(m.Venue(id=uid(f"venue:{slug}"), organization_id=uid(f"org:{org}"), name=name,
                            slug=slug, address=address, city=city, country_code="US", timezone=TZ,
-                           description=f"Fictional demo venue: {name}.", status="ACTIVE"))
+                           description=description, status="ACTIVE"))
+        elif "fictional" in (venue.description or "").lower() or "demo" in (venue.description or "").lower():
+            venue.description = description
     db.flush()
     _layout(db, "layout-rivermere-v1", "rivermere-concert-hall", list("ABCDEFGH"), 20, {"A", "B"})
     _layout(db, "layout-velvet-room-v1", "the-velvet-room", list("ABCD"), 10, {"A"})
     for slug, title, cat, org in EVENTS:
-        if not db.get(m.Event, uid(f"event:{slug}")):
+        event = db.get(m.Event, uid(f"event:{slug}"))
+        description = f"{title} live on VENTORA. Book your tickets in minutes."
+        policy = "Tickets are issued to your account after payment. Present your signed QR at entry."
+        if event is None:
             db.add(m.Event(id=uid(f"event:{slug}"), organization_id=uid(f"org:{org}"),
                            category_id=uid(f"category:{cat}"), slug=slug, title=title,
-                           description=f"Fictional demo event: {title}. No real tickets are sold.",
+                           description=description,
                            state="PUBLISHED", cover_url=f"/images/events/{slug}.webp",
-                           policy_text="Demo policy: fictional event, test bookings only."))
+                           policy_text=policy))
+        else:
+            if "fictional" in (event.description or "").lower() or "demo" in (event.description or "").lower():
+                event.description = description
+            if "demo" in (event.policy_text or "").lower() or "test" in (event.policy_text or "").lower():
+                event.policy_text = policy
     db.flush()
     # Demo sales already open (past date) so booking flows are testable now.
     sales_open = datetime(2026, 12, 1, tzinfo=timezone.utc)
@@ -172,7 +184,7 @@ def seed(db: Session) -> dict:
     demo_user = db.scalar(select(m.User).where(m.User.email == DEMO_CUSTOMER_EMAIL))
     if demo_user is None:
         demo_user = m.User(id=uid("user:demo-customer"), email=DEMO_CUSTOMER_EMAIL,
-                           display_name="Demo Customer",
+                           display_name="Guest Customer",
                            password_hash=hash_password(DEMO_CUSTOMER_PASSWORD),
                            status="ACTIVE", verified_at=datetime.now(timezone.utc))
         db.add(demo_user)

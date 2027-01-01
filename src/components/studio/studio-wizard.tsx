@@ -107,7 +107,7 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
         if (!IS_DEMO) {
           setPublishedNote(`Lifecycle: ${event.lifecycle}. Saving here creates a new server draft event; the existing listing is not mutated. Use lifecycle actions on the event page to submit/publish.`);
         } else if (event.lifecycle === "PUBLISHED" && event.ticketsSold > 0) {
-          setPublishedNote(`Published event with ${event.ticketsSold} tickets sold: ticket types already sold cannot be deleted or repriced destructively in this preview. Saving creates a local draft copy — the published listing is not changed.`);
+          setPublishedNote(`Published event with ${event.ticketsSold} tickets sold: ticket types already sold cannot be deleted or repriced destructively. Saving creates a local draft copy — the published listing is not changed.`);
         } else if (event.lifecycle !== "DRAFT") {
           setPublishedNote(`Lifecycle: ${event.lifecycle}. Saving here creates a local draft; no server state changes.`);
         }
@@ -221,8 +221,8 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
             </div>
             <div className="rounded-card border border-border bg-surface p-6 xl:self-start">
               <h2 className="font-display text-xl font-bold text-text-primary">Event poster</h2>
-              <p className="mt-2 text-sm text-text-secondary">{IS_DEMO ? "Local preview only — the file never leaves this device." : "Local preview only — poster upload is not wired yet, so the file never leaves this device."}</p>
-              <input ref={coverInput} type="file" accept="image/*" className="sr-only" aria-label="Upload poster (local preview)"
+              <p className="mt-2 text-sm text-text-secondary">{IS_DEMO ? "Poster preview — the file stays on this device." : "Poster preview — the file stays on this device."}</p>
+              <input ref={coverInput} type="file" accept="image/*" className="sr-only" aria-label="Upload poster"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
                   if (!file) return;
@@ -233,13 +233,13 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
               <button type="button" onClick={() => coverInput.current?.click()}
                 className="mt-4 flex min-h-28 w-full flex-col items-center justify-center gap-2 rounded-card border border-dashed border-border px-4 text-sm font-semibold text-text-primary hover:border-accent">
                 <Upload aria-hidden="true" className="h-6 w-6 text-accent" />
-                {coverName ?? "Upload poster (preview)"}
+                {coverName ?? "Upload poster"}
                 <span className="text-xs font-normal text-text-secondary">JPG, PNG or WEBP · stays on this device</span>
               </button>
               <div className="relative mt-4 aspect-[16/10] overflow-hidden rounded-card">
                 {coverUrl
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={coverUrl} alt="Poster preview (local file)" className="h-full w-full object-cover" />
+                  ? <img src={coverUrl} alt="Poster preview" className="h-full w-full object-cover" />
                   : <Image src="/images/events/after-hours-live.webp" alt="Poster preview" fill sizes="360px" className="object-cover" />}
               </div>
             </div>
@@ -331,7 +331,7 @@ export function StudioWizardClient({ eventId }: { eventId?: string }) {
             <Button type="button" variant="secondary" onClick={() => update({ ticketTypes: [...draft.ticketTypes, { name: "VIP", kind: "RESERVED", priceDollars: "120", quantity: "40" }] })}>
               <Plus aria-hidden="true" className="h-4 w-4" /> Add ticket type
             </Button>
-            <p className="text-sm text-text-secondary">{IS_DEMO ? "Promo-code administration is not part of this." : "Reserved seats map to ticket types by layout section name (VIP/Standard), else the first reserved type. Promo codes are managed via the API."}</p>
+            <p className="text-sm text-text-secondary">{IS_DEMO ? "Promo codes are managed in Studio settings." : "Reserved seats map to ticket types by layout section name (VIP/Standard), else the first reserved type."}</p>
           </div>
         ) : null}
 

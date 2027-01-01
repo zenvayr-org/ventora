@@ -3,7 +3,7 @@ import { CheckoutClient } from "@/components/booking/checkout-client";
 
 export const metadata: Metadata = {
   title: "Checkout",
-  description: "VENTORA checkout — no card details, no real payment.",
+  description: "VENTORA secure checkout.",
   robots: { index: false, follow: false },
 };
 

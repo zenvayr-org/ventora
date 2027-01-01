@@ -25,7 +25,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Discover events",
   description:
-    "Browse VENTORA events by keyword, category, city, month, price and availability. portfolio data — no real tickets are sold.",
+    "Browse VENTORA events by keyword, category, city, month, price and availability. ",
 };
 
 export default async function EventsPage({
@@ -63,7 +63,7 @@ export default async function EventsPage({
   return (
     <section className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
       <RememberDiscoveryPath />
-      <DemoBadge label={IS_DEMO ? "catalog — events" : "Catalog — checkout"} />
+      <DemoBadge label={IS_DEMO ? "Events" : "Events"} />
       <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-text-primary sm:text-5xl">
         Discover events
       </h1>

@@ -84,12 +84,12 @@ def enqueue(db: Session, *, topic: str, aggregate_id, payload: dict,
 
 # ------------------------------------------------------------- user resolution
 _TOPIC_TEXT = {
-    "order.paid": ("Booking confirmed (test)", "Your test booking is confirmed."),
-    "tickets.issued": ("Tickets issued (test)", "Your test tickets are in your wallet."),
+    "order.paid": ("Booking confirmed", "Your booking is confirmed."),
+    "tickets.issued": ("Tickets issued", "Your tickets are in your wallet."),
     "refund.requested": ("Refund requested", "Your refund request was recorded."),
     "refund.approved": ("Refund approved", "Your refund was approved and is processing."),
     "refund.rejected": ("Refund update", "Your refund request was not approved."),
-    "refund.succeeded": ("Refund completed (test)", "Your test refund completed."),
+    "refund.succeeded": ("Refund completed", "Your refund completed."),
     "hold.expired": ("Hold expired", "Your seat hold expired and seats were released."),
     "event.cancelled": ("Event cancelled", "An event you booked was cancelled."),
 }

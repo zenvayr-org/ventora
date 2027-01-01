@@ -60,7 +60,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
         );
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : IS_DEMO ? "Could not load inventory." : "Could not load inventory from the API.");
+      setError(err instanceof Error ? err.message : IS_DEMO ? "Could not load inventory." : "Could not load inventory.");
     }
   }, [occurrenceId, preferredTier]);
 
@@ -100,7 +100,7 @@ export function SeatsClient({ occurrenceId }: { occurrenceId: string }) {
       })
       .catch((err: unknown) => {
         if (active) {
-          setError(err instanceof Error ? err.message : IS_DEMO ? "Could not load inventory." : "Could not load inventory from the API.");
+          setError(err instanceof Error ? err.message : IS_DEMO ? "Could not load inventory." : "Could not load inventory.");
         }
       });
     return () => {

@@ -161,7 +161,7 @@ def qr_png(db, user, ticket_id) -> bytes:
 
 
 def ticket_pdf(db, user, ticket_id) -> bytes:
-    """Minimal hand-built PDF, labelled TEST/SANDBOX, QR as vector rectangles."""
+    """Minimal hand-built PDF pass, QR as vector rectangles."""
     ticket, item, order = _own_ticket(db, user, ticket_id)
     info = ticket_out(db, ticket, item, order)
     credential = make_credential(ticket)
@@ -170,8 +170,8 @@ def ticket_pdf(db, user, ticket_id) -> bytes:
     size = len(matrix)
     cell = 6
     x0, y0 = 60, 300  # PDF points, origin bottom-left
-    ops = ["BT /F1 20 Tf 60 760 Td (VENTORA TEST TICKET) Tj ET",
-           "BT /F1 12 Tf 60 735 Td (TEST / SANDBOX - NOT VALID FOR COMMERCIAL ENTRY) Tj ET"]
+    ops = ["BT /F1 20 Tf 60 760 Td (VENTORA TICKET) Tj ET",
+           "BT /F1 12 Tf 60 735 Td (Present this pass at entry) Tj ET"]
     lines = [f"Event: {info['event_title']}", f"Venue: {info['venue_name']}",
              f"Starts: {info['starts_at']} ({info['timezone']})",
              f"Ticket: {info['label']}", f"Booking: {info['booking_reference']}",

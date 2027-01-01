@@ -65,9 +65,8 @@ def test_ownership_credential_no_pii_rotation_qr_pdf(client, db):
     import zxingcpp
     decoded = [r.text for r in zxingcpp.read_barcodes(Image.open(io.BytesIO(png)))]
     assert decoded == [cred]
-    # PDF labelled test/sandbox
     pdf = tick.ticket_pdf(db, user, tix[0].id)
-    assert pdf.startswith(b"%PDF") and b"TEST / SANDBOX" in pdf
+    assert pdf.startswith(b"%PDF") and b"VENTORA TICKET" in pdf and b"SANDBOX" not in pdf
     # rotation invalidates the old credential
     rotated = tick.rotate_credential(db, user, tix[0].id)["credential"]
     assert rotated != cred
@@ -83,6 +82,16 @@ def test_ownership_credential_no_pii_rotation_qr_pdf(client, db):
                       headers=headers(other)).status_code == 404
     r = client.get(f"/api/v1/tickets/{tix[0].id}/pdf", headers=h)
     assert r.status_code == 200 and r.content.startswith(b"%PDF")
+    # Browser <img> QR request: session cookie only, no CSRF header possible.
+    from app.core.security import token_digest
+    db.add(m.SessionRow(id=uuid.uuid4(), user_id=user.id,
+                        refresh_token_hash=token_digest("qr-cookie-token"),
+                        expires_at=datetime.now(timezone.utc) + timedelta(days=1)))
+    db.commit()
+    client.cookies.set("ventora_session", "qr-cookie-token")
+    r = client.get(f"/api/v1/tickets/{tix[0].id}/qr.png")
+    assert r.status_code == 200 and r.headers["content-type"] == "image/png"
+    assert r.content.startswith(b"\x89PNG")
 
 
 def test_checkin_outcomes_and_idempotency(client, db):

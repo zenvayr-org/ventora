@@ -39,7 +39,7 @@ def _rate(request: Request, email: str) -> None:
 def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
     _rate(request, body.email)
     if service.register(db, body.email, body.display_name, body.password):
-        return {"message": "Demo account auto-verified — no verification token needed. You can sign in now.",
+        return {"message": "Account verified. You can sign in now.",
                 "auto_verified": True}
     return GENERIC_REGISTER
 

@@ -65,7 +65,7 @@ export function Footer() {
       <div className="border-t border-border/60">
         <p className="mx-auto w-full max-w-[1440px] px-4 py-5 text-xs leading-5 text-text-secondary sm:px-6 lg:px-8">
           {IS_DEMO
-            ? "VENTORA is a ZENVAYR portfolio project in development. Events, venues, prices and availability shown here are data — no real tickets are sold."
+            ? "VENTORA by ZENVAYR — discover events and book tickets in minutes."
             : "VENTORA by ZENVAYR — discover events and book tickets in minutes."}
         </p>
       </div>

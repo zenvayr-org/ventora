@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Admin organizers" };
 
 export default function OrganizersPage() {
   return (
-    <AdminShell title="Organizers" subtitle={IS_DEMO ? "organizations on the platform. Enforcement actions need the backend phase." : "Organizations on the platform. Activate or suspend with a reason."}>
+    <AdminShell title="Organizers" subtitle={IS_DEMO ? "Organizations on the platform." : "Organizations on the platform. Activate or suspend with a reason."}>
       <AdminOrganizersClient />
     </AdminShell>
   );

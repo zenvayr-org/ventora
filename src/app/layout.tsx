@@ -19,7 +19,7 @@ const inter = Inter({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://ventora-ivory.vercel.app";
 const description =
-  "Premium event discovery and ticketing by ZENVAYR. Portfolio with events — no real tickets are sold.";
+  "Premium event discovery and ticketing by ZENVAYR.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

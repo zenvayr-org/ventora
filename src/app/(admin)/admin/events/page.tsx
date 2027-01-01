@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Event moderation" };
 
 export default function EventmoderationPage() {
   return (
-    <AdminShell title="Event moderation" subtitle={IS_DEMO ? "Review submitted events. Decisions are recorded locally with an audit preview entry." : "Review submitted events. Decisions change server state and write audit entries."}>
+    <AdminShell title="Event moderation" subtitle={IS_DEMO ? "Review submitted events and record decisions." : "Review submitted events. Decisions change server state and write audit entries."}>
       <Suspense fallback={<AdminLoading />}><AdminModerationClient /></Suspense>
     </AdminShell>
   );

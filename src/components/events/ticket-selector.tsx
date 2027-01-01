@@ -115,7 +115,7 @@ export function TicketSelector({ occurrences }: { occurrences: ResolvedOccurrenc
       </fieldset>
 
       <p aria-live="polite" className="mt-4 text-sm text-text-secondary">
-        {availabilityLabel[occurrence.availability]} · Demo checkout — no real tickets are sold.
+        {availabilityLabel[occurrence.availability]} · Secure checkout.
       </p>
 
       {bookable && tier ? (

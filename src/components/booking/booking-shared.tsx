@@ -45,7 +45,7 @@ export function BookingStepper({ current }: { current: 0 | 1 | 2 }) {
 export function ModeBadge() {
   // API mode: no badge on booking pages; checkout keeps its test-payment label.
   return IS_DEMO ? (
-    <DemoBadge label="mode — booking, no real tickets" />
+    <DemoBadge label="Booking" />
   ) : null;
 }
 

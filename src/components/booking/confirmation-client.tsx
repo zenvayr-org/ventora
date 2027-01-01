@@ -28,9 +28,9 @@ function calendarHref(snapshot: InventorySnapshot, order: Order): string {
     `DTSTAMP:${stamp(order.createdAt)}`,
     `DTSTART:${stamp(occurrence.startsAtUtc)}`,
     `DTEND:${stamp(occurrence.endsAtUtc)}`,
-    `SUMMARY:${event.title}${IS_DEMO? " (VENTORA — present at entry)": " (VENTORA test booking)"}`,
+    `SUMMARY:${event.title}${IS_DEMO? " (VENTORA — present at entry)": " (VENTORA booking)"}`,
     `LOCATION:${occurrence.venue.name}\\, ${occurrence.venue.city}${IS_DEMO? " (venue)": ""}`,
-    `DESCRIPTION:Booking ${order.bookingReference}. ${IS_DEMO? "— no real ticket.": "payment; ticket QR is in your account."}`,
+    `DESCRIPTION:Booking ${order.bookingReference}. ${IS_DEMO? "Present your ticket QR at entry.": "Your ticket QR is in your account."}`,
     "END:VEVENT",
     "END:VCALENDAR",
   ].join("\r\n");
@@ -40,19 +40,19 @@ function calendarHref(snapshot: InventorySnapshot, order: Order): string {
 const statusCopy: Record<string, { heading: string; body: string }> = IS_DEMO
   ? {
       PAID: {
-        heading: "You're going! ()",
+        heading: "You're going!",
         body: "This order was not paid and no tickets were issued.",
       },
       PAYMENT_PENDING: {
-        heading: "Payment pending ()",
+        heading: "Payment pending",
         body: "The provider has not confirmed yet. In production this waits for a verified webhook; do not treat it as paid.",
       },
       FAILED: {
-        heading: "Payment failed ()",
+        heading: "Payment failed",
         body: "No charge was made and no tickets were issued. Start again from the event page if the hold has expired.",
       },
       EXPIRED: {
-        heading: "Order expired ()",
+        heading: "Order expired",
         body: "The hold expired before payment completed, so no tickets were issued.",
       },
     }
@@ -63,7 +63,7 @@ const statusCopy: Record<string, { heading: string; body: string }> = IS_DEMO
       },
       PAYMENT_PENDING: {
         heading: "Payment pending",
-        body: "The provider has not confirmed yet. The order becomes paid only after the backend verifies the payment webhook — refresh the status below.",
+        body: "Payment is still being confirmed — refresh the status below.",
       },
       FAILED: {
         heading: "Payment failed",
@@ -159,7 +159,7 @@ export function ConfirmationClient({ orderId }: { orderId: string }) {
               </dd>
             </div>
             <div>
-              <dt className="text-text-secondary">{IS_DEMO ? "Total ()" : "Total "}</dt>
+              <dt className="text-text-secondary">{IS_DEMO ? "Total" : "Total"}</dt>
               <dd className="font-display text-lg font-bold text-text-primary">
                 {formatMoney({
                   amountMinor: order.quote.totalMinor,
@@ -179,7 +179,7 @@ export function ConfirmationClient({ orderId }: { orderId: string }) {
             </Link>
             <a
               href={calendarHref(snapshot, order)}
-              download={IS_DEMO ? "ventora-demo-event.ics" : "ventora-event.ics"}
+              download={IS_DEMO ? "ventora-event.ics" : "ventora-event.ics"}
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-button border border-border px-5 font-semibold text-text-primary hover:bg-surface-raised"
             >
               <CalendarPlus aria-hidden="true" className="h-5 w-5" />
@@ -197,8 +197,8 @@ export function ConfirmationClient({ orderId }: { orderId: string }) {
           ) : null}
           <p className="mt-6 text-center text-sm text-text-secondary">
             {IS_DEMO
-              ? "No confirmation email was sent — email delivery does not exist in this. Keep this page or the calendar file as your record."
-              : "No real confirmation email was sent — mail is until a genuine provider is configured. Your tickets live in your account."}
+              ? "Your tickets are saved in your account. Keep this page or the calendar file as your record."
+              : "Your tickets are saved in your account."}
           </p>
         </article>
       ) : null}

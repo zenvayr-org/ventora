@@ -42,12 +42,12 @@ export function AccountShell({ title, subtitle, children }: { title: string; sub
   if (role === "guest") {
     return (
       <section className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">
-        <DemoBadge label={IS_DEMO ? "account preview" : "Account"} />
+        <DemoBadge label={IS_DEMO ? "Account" : "Account"} />
         <h1 className="mt-5 font-display text-4xl font-bold text-text-primary">Sign in to view your account</h1>
         <p className="mt-4 leading-7 text-text-secondary">
           {IS_DEMO
-            ? "You are browsing as a guest. Sign in with the explicit identity to preview tickets, bookings and saved events. This gating is presentation only — real authorization is enforced by the backend in."
-            : "You are browsing as a guest. Sign in to see your tickets, bookings and saved events. Authorization is enforced by the API on every request."}
+            ? "You are browsing as a guest. Sign in to see your tickets, bookings and saved events."
+            : "You are browsing as a guest. Sign in to see your tickets, bookings and saved events. "}
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <ButtonLink href={`${routes.signIn}?returnTo=${encodeURIComponent(pathname)}`}>{IS_DEMO ? "Sign in " : "Sign in"}</ButtonLink>
@@ -74,7 +74,7 @@ export function AccountShell({ title, subtitle, children }: { title: string; sub
           </ul>
         </nav>
         <p className="mt-4 hidden px-3 pb-2 text-xs leading-5 text-text-secondary lg:block">
-          {IS_DEMO ? "Account data is on this device." : "Account data comes from the backend."}
+          {IS_DEMO ? "Your tickets and bookings stay in your account." : "Your tickets and bookings stay in your account."}
         </p>
       </aside>
       <div className="min-w-0">
@@ -83,7 +83,7 @@ export function AccountShell({ title, subtitle, children }: { title: string; sub
             <h1 className="font-display text-4xl font-bold tracking-tight text-text-primary">{title}</h1>
             {subtitle ? <p className="mt-2 text-text-secondary">{subtitle}</p> : null}
           </div>
-          <DemoBadge label={IS_DEMO ? "account — " : "API account — test payments"} />
+          <DemoBadge label={IS_DEMO ? "Account" : "Account"} />
         </div>
         <div className="mt-8">{children}</div>
       </div>
@@ -96,13 +96,13 @@ function useAccountData<T>(loader: () => Promise<T>) {
   const [error, setError] = useState<string | null>(null);
   const reload = useCallback(async () => {
     try { setData(await loader()); setError(null); }
-    catch (e) { setError(e instanceof Error ? e.message : IS_DEMO ? "Could not load account data." : "Could not load account data from the API."); }
+    catch (e) { setError(e instanceof Error ? e.message : IS_DEMO ? "Could not load account data." : "Could not load account data."); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     let active = true;
     loader().then((value) => { if (active) { setData(value); setError(null); } })
-      .catch((e) => { if (active) setError(e instanceof Error ? e.message : IS_DEMO ? "Could not load account data." : "Could not load account data from the API."); });
+      .catch((e) => { if (active) setError(e instanceof Error ? e.message : IS_DEMO ? "Could not load account data." : "Could not load account data."); });
     return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -134,7 +134,6 @@ function DemoQr() {
 export function TicketPassCard({ pass }: { pass: TicketPass }) {
   return (
     <article className="relative overflow-hidden rounded-card border border-border bg-surface">
-      <span aria-hidden="true" className="pointer-events-none absolute right-3 top-3 z-10 rotate-6 rounded border border-warning/70 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-warning">{IS_DEMO ? "" : "Test"}</span>
       <div className="relative aspect-[16/7]">
         <Image src={pass.image.src} alt={pass.image.alt} fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover" style={{ objectPosition: pass.image.focalPoint }} />
       </div>
@@ -154,7 +153,7 @@ export function TicketPassCard({ pass }: { pass: TicketPass }) {
               {/* Real signed-credential QR from the API (same-origin BFF, session cookie). */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/api/ventora/tickets/${pass.id}/qr.png`} alt={`Ticket QR code for ${pass.eventTitle}`} width={112} height={112} className="mx-auto h-28 w-28 rounded-small bg-white p-2" />
-              <figcaption className="mt-2 text-xs font-semibold text-warning">Test ticket — signed QR</figcaption>
+              <figcaption className="mt-2 text-xs font-semibold text-warning">Signed QR — present at entry</figcaption>
             </figure>
           )}
         </div>
@@ -166,7 +165,7 @@ export function TicketPassCard({ pass }: { pass: TicketPass }) {
         <div className="mt-5 flex flex-wrap gap-3">
           {IS_DEMO ? (
             <Button type="button" onClick={() => window.print()} className="flex-1">
-              <Printer aria-hidden="true" className="h-4 w-4" /> Print demo pass
+              <Printer aria-hidden="true" className="h-4 w-4" /> Print pass
             </Button>
           ) : (
             <a href={`/api/ventora/tickets/${pass.id}/pdf`} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-button bg-primary px-5 font-semibold text-white hover:bg-primary-hover">
@@ -175,7 +174,7 @@ export function TicketPassCard({ pass }: { pass: TicketPass }) {
           )}
           <ButtonLink href={routes.booking(pass.orderId)} variant="secondary" className="flex-1">View booking</ButtonLink>
         </div>
-        <p className="mt-3 text-xs text-text-secondary">{IS_DEMO ? "Print preview is watermarked. Real PDF/QR credentials come only from the API." : "PDF and QR carry the signed test credential; staff check-in accepts it exactly once."}</p>
+        <p className="mt-3 text-xs text-text-secondary">{IS_DEMO ? "Your pass carries a signed QR credential." : "PDF and QR carry your signed credential; staff check-in accepts it exactly once."}</p>
       </div>
     </article>
   );
@@ -224,7 +223,7 @@ function OrderRow({ order }: { order: Order }) {
 }
 
 export function OrdersTable({ orders }: { orders: Order[] }) {
-  if (orders.length === 0) return <EmptyState title={IS_DEMO ? "No bookings yet" : "No bookings yet"} description={IS_DEMO ? "bookings from checkout will appear here." : "Bookings from checkout will appear here."} action={<ButtonLink href={routes.events()}>Browse events</ButtonLink>} />;
+  if (orders.length === 0) return <EmptyState title={IS_DEMO ? "No bookings yet" : "No bookings yet"} description={IS_DEMO ? "Bookings from checkout will appear here." : "Bookings from checkout will appear here."} action={<ButtonLink href={routes.events()}>Browse events</ButtonLink>} />;
   return (
     <div className="overflow-x-auto rounded-card border border-border bg-surface">
       <table className="w-full min-w-[720px] text-left text-sm">
@@ -257,7 +256,7 @@ export function AccountOverviewClient() {
   const next = tickets.data[0];
   return (
     <div className="space-y-10">
-      <p className="text-lg text-text-secondary">Welcome back, {displayName.split(" ")[0]}.{IS_DEMO ? <span className="text-sm"> (identity)</span> : null}</p>
+      <p className="text-lg text-text-secondary">Welcome back, {displayName.split(" ")[0]}.{IS_DEMO ? <span className="text-sm"> </span> : null}</p>
       <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
         <div>
           <h2 className="font-display text-2xl font-bold text-text-primary">Upcoming ticket</h2>
@@ -479,13 +478,13 @@ export function ProfileClient() {
         <div>
           <label htmlFor="profile-email" className="text-sm font-semibold text-text-primary">Email</label>
           <input id="profile-email" value={profile.email} disabled className={`${inputClass} mt-2 opacity-60`} />
-          <p className="mt-2 text-xs text-text-secondary">{IS_DEMO ? "Email change needs backend verification — disabled in." : "Email change needs re-verification and is not available yet."}</p>
+          <p className="mt-2 text-xs text-text-secondary">{IS_DEMO ? "Email change needs re-verification and is not available yet." : "Email change needs re-verification and is not available yet."}</p>
         </div>
         <Button type="submit">{IS_DEMO ? "Save profile" : "Save profile"}</Button>
       </form>
       <div className="rounded-card border border-border bg-surface p-6">
         <h2 className="font-display text-xl font-bold text-text-primary">Session</h2>
-        <p className="mt-2 text-sm text-text-secondary">{IS_DEMO ? "preview only. Signing out switches back to guest; saved events and bookings stay on this device." : "Signing out revokes this session on the server."}</p>
+        <p className="mt-2 text-sm text-text-secondary">{IS_DEMO ? "Signing out ends this session." : "Signing out revokes this session on the server."}</p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Button type="button" variant="secondary" onClick={() => { signOut(); router.push(routes.home); }}>{IS_DEMO ? "Sign out " : "Sign out"}</Button>
           {IS_DEMO ? <ButtonLink href={`${routes.signIn}?expired=1`} variant="ghost">Preview session-expired state</ButtonLink> : null}

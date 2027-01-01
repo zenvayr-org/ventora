@@ -143,7 +143,7 @@ export function StudioAnalyticsClient() {
   const reportCsv = useMemo(() => {
     if (!metrics) return "";
     return [
-      IS_DEMO ? "# VENTORA REPORT — sales, not real revenue" : `# VENTORA TEST REPORT — sales in ${metrics.currency}, not real revenue`,
+      IS_DEMO ? "# VENTORA REPORT — sales summary" : `# VENTORA REPORT — sales in ${metrics.currency}`,
       `event,tickets,gross_revenue_${metrics.currency.toLowerCase()},refunded_${metrics.currency.toLowerCase()}`,
       ...metrics.byEvent.map((e) => `"${e.title}",${e.tickets},${(e.revenueMinor / 100).toFixed(2)},${(e.refundedMinor / 100).toFixed(2)}`),
       `TOTAL,${metrics.ticketsSold},${(metrics.grossRevenueMinor / 100).toFixed(2)},${(metrics.refundedMinor / 100).toFixed(2)}`,
@@ -173,10 +173,10 @@ export function StudioAnalyticsClient() {
           const blob = new Blob([reportCsv], { type: "text/csv" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
-          a.href = url; a.download = IS_DEMO ? "ventora-demo-report.csv" : "ventora-test-report.csv"; a.click();
+          a.href = url; a.download = IS_DEMO ? "ventora-report.csv" : "ventora-report.csv"; a.click();
           URL.revokeObjectURL(url);
         }}>
-          <Download aria-hidden="true" className="h-4 w-4" /> {IS_DEMO ? "Export report" : "Export test report"}
+          <Download aria-hidden="true" className="h-4 w-4" /> {IS_DEMO ? "Export report" : "Export report"}
         </Button>
       </div>
       <MetricCards metrics={metrics} />

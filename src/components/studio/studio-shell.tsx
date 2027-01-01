@@ -84,7 +84,7 @@ export function StudioShell({
         {nav}
         <p className="mt-6 px-2 text-xs leading-5 text-text-secondary">
           {IS_DEMO
-            ? "Role preview is presentation only. Real organizer authorization is enforced server-side in."
+            ? "Organizer access is limited to organization members."
             : "Organization authorization is enforced server-side on every request."}
         </p>
       </aside>
@@ -97,13 +97,13 @@ export function StudioShell({
           </button>
           <label className="flex items-center gap-2 text-sm font-semibold text-text-secondary">
             Organization
-            <select aria-label={IS_DEMO ? "Organization (scope)" : "Organization"} value={orgId} onChange={(e) => setOrgId(e.target.value)}
+            <select aria-label={IS_DEMO ? "Organization" : "Organization"} value={orgId} onChange={(e) => setOrgId(e.target.value)}
               className="min-h-11 rounded-button border border-border bg-surface px-3 text-sm font-semibold text-text-primary">
               {orgs.length === 0 ? <option value={orgId}>{IS_DEMO ? "After Hours Touring" : "No organization yet"}</option> : null}
               {orgs.map((org) => <option key={org.id} value={org.id}>{org.name}</option>)}
             </select>
           </label>
-          <DemoBadge label={IS_DEMO ? "data — Studio" : "— test payments, local mail capture"} />
+          <DemoBadge label={IS_DEMO ? "Studio" : "Studio"} />
           <div className="ml-auto flex flex-wrap gap-3">{actions}</div>
         </div>
         {drawerOpen ? <div className="mt-4 rounded-card border border-border bg-surface p-3 lg:hidden">{nav}</div> : null}
@@ -111,11 +111,10 @@ export function StudioShell({
         {subtitle ? <p className="mt-2 max-w-3xl text-text-secondary">{subtitle}</p> : null}
         {role !== "organizer" && role !== "admin" ? (
           <div role="status" className="mt-6 rounded-card border border-warning/50 bg-warning/10 p-5">
-            <h2 className="font-display text-lg font-bold text-warning">{IS_DEMO ? "Organizer preview" : "Organizer sign-in required"}</h2>
+            <h2 className="font-display text-lg font-bold text-warning">{IS_DEMO ? "Organizer sign-in required" : "Organizer sign-in required"}</h2>
             <p className="mt-2 text-sm leading-6 text-text-secondary">
               {IS_DEMO ? (
-                <>You are previewing as <strong className="text-text-primary">{role}</strong>. Studio is shown for
-                demonstration; in production only authorized organization members could open it, enforced by the API.</>
+                <>You are signed in as <strong className="text-text-primary">{role}</strong>. Only authorized organization members can open Studio.</>
               ) : (
                 <>Studio needs a signed-in organization member. The API enforces organization
                 authorization on every request — sign in, or create an organization from
@@ -125,7 +124,7 @@ export function StudioShell({
             {IS_DEMO ? (
               <button type="button" onClick={() => setRole("organizer")}
                 className="mt-4 inline-flex min-h-11 items-center rounded-button bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover">
-                Switch to organizer demo preview
+                Open organizer studio
               </button>
             ) : (
               <ButtonLink href={routes.signIn} className="mt-4">Sign in</ButtonLink>

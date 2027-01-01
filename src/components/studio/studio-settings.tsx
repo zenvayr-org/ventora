@@ -7,7 +7,7 @@ import type { StudioMember } from "@/services/contracts";
 import { StudioLoading, useStudioOrg } from "./studio-shell";
 
 const MEMBERS = [
-  { name: "Elara", email: "elara@ventora.app", role: "Owner", permissions: "All Studio actions (preview)" },
+  { name: "Elara", email: "elara@ventora.app", role: "Owner", permissions: "All Studio actions" },
   { name: "Alex Morgan", email: "alex.morgan@ventora.app", role: "Event manager", permissions: "Events, attendees (scoped)" },
   { name: "Priya Shah", email: "priya.shah@ventora.app", role: "Box office", permissions: "Attendees, reports (scoped)" },
   { name: "Jordan Lee", email: "jordan.lee@ventora.app", role: "Staff", permissions: "Future mobile check-in only" },
@@ -99,8 +99,8 @@ export function StudioSettingsClient() {
           <h2 className="font-display text-xl font-bold text-text-primary">{IS_DEMO ? "Team members " : "Team members"}</h2>
           <p className="mt-2 text-sm leading-6 text-text-secondary">
             {IS_DEMO
-              ? "Presentation only — permissions are enforced by the API in production, scoped per organization/event."
-              : "Permissions are enforced by the API, scoped per organization. Owners manage members; managers run events; staff check in tickets."}
+              ? "Permissions are scoped per organization and event."
+              : "Owners manage members; managers run events; staff check in tickets."}
           </p>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[520px] text-left text-sm">
@@ -143,7 +143,7 @@ export function StudioSettingsClient() {
           )}
         </div>
         <div className="rounded-card border border-border bg-surface p-6">
-          <h2 className="font-display text-xl font-bold text-text-primary">{IS_DEMO ? "limits (honest list)" : "Not yet available (honest list)"}</h2>
+          <h2 className="font-display text-xl font-bold text-text-primary">{IS_DEMO ? "Not yet available" : "Not yet available"}</h2>
           <ul className="mt-3 list-inside list-disc space-y-1.5 text-sm leading-6 text-text-secondary">
             <li>Payment provider</li>
             <li>Real email/push delivery (only)</li>

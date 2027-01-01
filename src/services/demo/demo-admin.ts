@@ -190,7 +190,7 @@ export function createDemoAdminService(options?: { storage?: DemoStorage; now?: 
         createdAt: seed.createdAt, simulated: true,
       });
     }
-    // Customer-submitted demo refund requests from the account preview.
+    // Customer-submitted demo refund requests from the Account.
     try {
       const raw = storage.getItem(ACCOUNT_KEY);
       const requests = raw

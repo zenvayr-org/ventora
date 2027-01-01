@@ -306,7 +306,7 @@ export function CheckoutClient({ holdId }: { holdId: string }) {
               {IS_DEMO ? (
               <fieldset className="mt-5">
                 <legend className="text-sm font-semibold text-text-primary">
-                  Simulated provider result (demo control)
+                  Payment result
                 </legend>
                 <div className="mt-2 grid gap-2 sm:grid-cols-3">
                   {(

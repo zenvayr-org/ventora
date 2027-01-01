@@ -3,7 +3,7 @@ import { ConfirmationClient } from "@/components/booking/confirmation-client";
 
 export const metadata: Metadata = {
   title: "Booking confirmation",
-  description: "VENTORA test booking confirmation —, present at entry.",
+  description: "VENTORA booking confirmation — present your ticket at entry.",
   robots: { index: false, follow: false },
 };
 

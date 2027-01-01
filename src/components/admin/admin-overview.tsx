@@ -103,11 +103,11 @@ export function AdminOverviewClient() {
             {IS_DEMO || !overview.health ? (
               <>
                 <p className="mt-1 text-sm text-text-secondary">
-                  No backend is connected in demo mode, so service health is honestly unknown —
+                  Service health is unavailable right now —
                   never shown as operational without a real check.
                 </p>
                 <ul className="mt-4 space-y-3 text-sm">
-                  {["Event publishing", "Bookings & checkout", "Payments (processing)", "Notifications", "Admin tools"].map((name) => (
+                  {["Event publishing", "Bookings & Event", "Payments (processing)", "Notifications", "Admin tools"].map((name) => (
                     <li key={name} className="flex items-center justify-between gap-3">
                       <span className="text-text-primary">{name}</span>
                       <StatusPill label="Unknown — not checked" tone="neutral" />
@@ -146,9 +146,9 @@ export function AdminOverviewClient() {
                 View audit log →
               </Link>
             </div>
-            <p className="mt-1 text-sm text-text-secondary">{IS_DEMO ? "audit preview entries only." : "Redacted server audit entries."}</p>
+            <p className="mt-1 text-sm text-text-secondary">{IS_DEMO ? "Audit entries." : "Redacted server audit entries."}</p>
             {audit.length === 0 ? (
-              <p className="mt-4 text-sm text-text-secondary">{IS_DEMO ? "No audit preview entries yet." : "No audit entries yet."}</p>
+              <p className="mt-4 text-sm text-text-secondary">{IS_DEMO ? "No audit entries yet." : "No audit entries yet."}</p>
             ) : (
               <ul className="mt-4 space-y-4">
                 {audit.map((entry) => (

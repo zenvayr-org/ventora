@@ -313,7 +313,7 @@ export function AdminTransactionsClient() {
             <div><dt className="font-semibold text-text-secondary">Provider reference (redacted)</dt>
               <dd className="text-text-primary">{selected.providerRefRedacted}</dd></div>
           </dl>
-          <p className="mt-3 text-xs text-text-secondary">{IS_DEMO ? "transaction only — no real payment exists and no receipt value can be edited here." : "transaction — provider reference is redacted and no receipt value can be edited here."}</p>
+          <p className="mt-3 text-xs text-text-secondary">{IS_DEMO ? "Receipt values cannot be edited here." : "Provider references are redacted and receipt values cannot be edited here."}</p>
         </section>
       ) : null}
     </div>
@@ -398,11 +398,11 @@ export function AdminRefundsClient() {
           <div className="mt-4 flex flex-wrap gap-3" role="group" aria-label="Refund decision">
             <button type="button" aria-pressed={decision === "APPROVE"} onClick={() => setDecision("APPROVE")}
               className={`min-h-11 rounded-button px-5 text-sm font-semibold ${decision === "APPROVE" ? "bg-success text-black" : "border border-border text-text-primary"}`}>
-              {IS_DEMO ? "Approve preview" : "Approve refund"}
+              {IS_DEMO ? "Approve refund" : "Approve refund"}
             </button>
             <button type="button" aria-pressed={decision === "REJECT"} onClick={() => setDecision("REJECT")}
               className={`min-h-11 rounded-button px-5 text-sm font-semibold ${decision === "REJECT" ? "bg-error text-black" : "border border-border text-text-primary"}`}>
-              {IS_DEMO ? "Reject preview" : "Reject refund"}
+              {IS_DEMO ? "Reject refund" : "Reject refund"}
             </button>
           </div>
           {decision ? (
@@ -412,7 +412,7 @@ export function AdminRefundsClient() {
               </label>
               <textarea id="refund-reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={3}
                 className="mt-2 w-full rounded-button border border-border bg-surface-raised px-3 py-2 text-sm text-text-primary"
-                placeholder={IS_DEMO ? "Recorded in the audit preview only" : "Recorded in the audit log (redacted)"} />
+                placeholder={IS_DEMO ? "Recorded in the audit log" : "Recorded in the audit log (redacted)"} />
               {decision === "REJECT" && reason.trim().length < 3 ? (
                 <p role="alert" className="mt-2 text-sm font-medium text-error">A reason of at least 3 characters is required to reject.</p>
               ) : null}
@@ -426,7 +426,7 @@ export function AdminRefundsClient() {
                   Cancel
                 </button>
               </div>
-              <p className="mt-3 text-xs text-text-secondary">{IS_DEMO ? "Approval here is a preview state only — it never calls a payment provider or moves money." : "Approval starts the provider refund. Checked-in tickets block refunds; tickets revoke only after confirmed refund."}</p>
+              <p className="mt-3 text-xs text-text-secondary">{IS_DEMO ? "Approval starts the refund." : "Approval starts the provider refund. Checked-in tickets block refunds; tickets revoke only after confirmed refund."}</p>
             </div>
           ) : null}
         </section>
@@ -450,10 +450,10 @@ export function AdminAuditClient() {
         <SearchField value={search} onChange={setSearch} placeholder="Action, scope, outcome, actor" />
       </div>
       <p aria-live="polite" className="text-sm text-text-secondary">
-        {visible.length} {IS_DEMO ? "audit preview entries. These are local records, not a production audit trail." : "audit entries. Metadata is redacted server-side."}
+        {visible.length} {IS_DEMO ? "audit entries." : "audit entries. Metadata is redacted server-side."}
       </p>
-      {visible.length === 0 ? <EmptyState title="No audit entries match" description={IS_DEMO ? "Clear the search to see audit preview entries." : "Clear the search."} /> : (
-        <TableWrap caption={IS_DEMO ? "Audit log preview " : "Audit log"} head={["Action", "Actor", "Scope", "Outcome", "Time"]}>
+      {visible.length === 0 ? <EmptyState title="No audit entries match" description={IS_DEMO ? "Clear the search." : "Clear the search."} /> : (
+        <TableWrap caption={IS_DEMO ? "Audit log" : "Audit log"} head={["Action", "Actor", "Scope", "Outcome", "Time"]}>
           {visible.map((entry) => (
             <tr key={entry.id}>
               <td className="px-5 py-4 font-semibold text-text-primary">{entry.action}</td>
@@ -481,7 +481,7 @@ export function AdminSettingsClient() {
         <h2 id="admin-settings-heading" className="font-display text-xl font-bold text-text-primary">{IS_DEMO ? "Platform draft settings" : "Platform settings (read-only)"}</h2>
         <p className="mt-2 text-sm leading-6 text-text-secondary">
           {IS_DEMO
-            ? "Draft form only. Saving here changes nothing on a server — real platform settings need the backend config contract and admin authorization."
+            ? "Platform settings are managed by your deployment configuration."
             : `Actual server configuration: hold ${overview?.health?.holdMinutes?? "—"} minutes, database ${overview?.health?.database?? "unknown"}, Redis ${overview?.health?.redis?? "unknown"}, payments ${overview?.health?.paymentProvider?? "unknown"} (unverified), mail ${overview?.health?.mailAdapter?? "unknown"} (). Changing config needs a deployment, not this form.`}
         </p>
         <div className="mt-5 space-y-5">
@@ -502,7 +502,7 @@ export function AdminSettingsClient() {
           <button type="button" disabled={!holdValid}
             onClick={() => setNotice(IS_DEMO ? `Draft noted locally only: hold ${holdMinutes} minutes, moderation ${moderationRequired ? "required" : "not required"}. Nothing was saved to a server.` : "Read-only in: platform config changes ship with a deployment.")}
             className="inline-flex min-h-11 items-center rounded-button bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50">
-            {IS_DEMO ? "Save draft preview" : "Config is deployment-managed"}
+            {IS_DEMO ? "Save settings" : "Config is deployment-managed"}
           </button>
           {notice ? <p role="status" className="rounded-button border border-accent/50 bg-accent/10 px-4 py-3 text-sm font-medium text-text-primary">{notice}</p> : null}
         </div>

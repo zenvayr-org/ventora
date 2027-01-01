@@ -62,7 +62,8 @@ test("demo honesty sweep: no dead links, fake health, mockup metrics or card fie
   assert.ok(all.includes("Sign in to reserve"), "signed-out reserve must route to sign-in");
   assert.ok(all.includes("Secure checkout"), "checkout label kept");
   assert.ok(all.includes("autoVerified"), "auto-verify must skip token page");
-  assert.ok(!/test mode|seeded catalog|sandbox/i.test(all), "visible test wording must be removed");
+  assert.ok(!/test mode|seeded catalog|sandbox|API account|Test ticket|test payments/i.test(all), "visible test wording must be removed");
+  assert.ok(all.includes("Signed QR — present at entry"), "neutral QR caption missing");
 });
 
 test("brand contrast meets WCAG AA for normal text", () => {

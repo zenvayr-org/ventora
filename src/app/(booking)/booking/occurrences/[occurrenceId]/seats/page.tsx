@@ -5,7 +5,7 @@ import { BookingLoading } from "@/components/booking/booking-shared";
 
 export const metadata: Metadata = {
   title: "Choose seats",
-  description: "VENTORA seat selection — inventory, no real reservation.",
+  description: "VENTORA seat selection — live inventory and seat holds.",
 };
 
 export default async function SeatsPage({

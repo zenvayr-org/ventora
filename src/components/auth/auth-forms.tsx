@@ -30,7 +30,7 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
       </div>
       <div className="flex items-center justify-center px-4 py-12 sm:px-6">
         <div className="w-full max-w-md">
-          <DemoBadge label={IS_DEMO ? "identity — not real authentication" : "— real session; mail is in dev"} />
+          <DemoBadge label={IS_DEMO ? "Welcome back" : "Welcome back"} />
           <h1 className="mt-5 font-display text-4xl font-bold tracking-tight text-text-primary">{title}</h1>
           <div className="mt-8">{children}</div>
         </div>
@@ -132,7 +132,7 @@ export function SignInForm() {
   }
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">
-      {expired ? <Notice tone="error">{IS_DEMO ? "Your session expired. Sign in again to continue — this preview never held a real session." : "Your session expired. Sign in again to continue."}</Notice> : null}
+      {expired ? <Notice tone="error">{IS_DEMO ? "Your session expired. Sign in again to continue." : "Your session expired. Sign in again to continue."}</Notice> : null}
       {formError ? <Notice tone="error">{formError}</Notice> : null}
       <Field id="email" label="Email" error={errors.email}>
         <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@email.com" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} className={inputClass} />
@@ -150,7 +150,7 @@ export function SignInForm() {
       </Button>
       {IS_DEMO ? (
         <Button type="button" variant="secondary" disabled={busy} className="w-full" onClick={async () => { setBusy(true); try { await finish(); } catch (e) { setFormError(e instanceof Error ? e.message : "Unavailable."); } finally { setBusy(false); } }}>
-          Continue as demo customer (Elara Demo)
+          Continue as Elara
         </Button>
       ) : null}
       <p className="text-center text-sm text-text-secondary">
@@ -213,7 +213,7 @@ export function RegisterForm() {
       <div>
         <label className="flex min-h-11 items-start gap-3 text-sm text-text-secondary">
           <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-1 h-5 w-5 accent-[#8055ff]" />
-          {IS_DEMO ? "I understand this is a account preview — no real account, email or password is created or stored." : "I agree to the terms. A verification token will be queued."}
+          {IS_DEMO ? "I agree to the terms." : "I agree to the terms."}
         </label>
         {errors.terms ? <p role="alert" className="text-sm font-medium text-error">{errors.terms}</p> : null}
       </div>
@@ -332,7 +332,7 @@ export function VerifyEmailForm() {
       {IS_DEMO ? (
         <p className="text-sm leading-6 text-text-secondary">verification code: <strong className="text-text-primary">123456</strong>. No email was sent in mode.</p>
       ) : (
-        <p className="text-sm leading-6 text-text-secondary">Enter the verification token queued for your email. In local dev it is captured by the backend instead of sent — no real email provider is configured yet.</p>
+        <p className="text-sm leading-6 text-text-secondary">Enter the verification token sent to your email.</p>
       )}
       {message ? <Notice tone="success">{message}</Notice> : null}
       <Field id="code" label={IS_DEMO ? "6-digit code" : "Verification token"} error={error}>

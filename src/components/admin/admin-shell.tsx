@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  CalendarCheck2, FlaskConical, Home, Layers, Menu, ReceiptText, ScrollText,
+  CalendarCheck2, Home, Layers, Menu, ReceiptText, ScrollText,
   Settings, ShieldCheck, Undo2, Users, X,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -65,7 +65,7 @@ export function AdminShell({ title, subtitle, children }: { title: string; subti
         {nav}
         <p className="mt-6 px-2 text-xs leading-5 text-text-secondary">
           {IS_DEMO
-            ? "Platform scope, separate from organizer Studio. role preview is presentation only — real admin permission is verified server-side in."
+            ? "Platform scope, separate from organizer Studio."
             : "Platform scope, separate from organizer Studio. Admin permission is verified server-side on every request; there is no impersonation."}
         </p>
       </aside>
@@ -76,11 +76,7 @@ export function AdminShell({ title, subtitle, children }: { title: string; subti
             className="flex h-11 w-11 items-center justify-center rounded-button border border-border text-text-primary lg:hidden">
             {drawerOpen ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-5 w-5" />}
           </button>
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-text-secondary">
-            <FlaskConical aria-hidden="true" className="h-3.5 w-3.5" />
-            {IS_DEMO ? "environment — admin data" : "— test payments, local mail capture"}
-          </span>
-          {IS_DEMO ? <DemoBadge label="No real publication, refund or user action" /> : null}
+          {IS_DEMO ? <DemoBadge label="Admin" /> : null}
         </div>
         {drawerOpen ? <div className="mt-4 rounded-card border border-border bg-surface p-3 lg:hidden">{nav}</div> : null}
         <h1 className="mt-6 font-display text-4xl font-bold tracking-tight text-text-primary">{title}</h1>
@@ -88,13 +84,12 @@ export function AdminShell({ title, subtitle, children }: { title: string; subti
         {role !== "admin" ? (
           <div role="status" className="mt-8 rounded-card border border-warning/50 bg-warning/10 p-6">
             <h2 className="flex items-center gap-2 font-display text-xl font-bold text-warning">
-              <ShieldCheck aria-hidden="true" className="h-5 w-5" /> {IS_DEMO ? "Admin preview required" : "Platform admin sign-in required"}
+              <ShieldCheck aria-hidden="true" className="h-5 w-5" /> {IS_DEMO ? "Admin sign-in required" : "Platform admin sign-in required"}
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-text-secondary">
               {IS_DEMO ? (
-                <>You are previewing as <strong className="text-text-primary">{role}</strong>. Admin data is hidden
-                until you switch to the explicit admin demo preview. This switch is presentation only and grants
-                no real permission — production admin access is authorized by the API, never by the browser.</>
+                <>You are signed in as <strong className="text-text-primary">{role}</strong>. Admin data is hidden
+                until you sign in with a platform admin account.</>
               ) : (
                 <>Admin data needs a signed-in platform admin (support accounts are read-only).
                 Authorization is enforced by the API on every request, never by the browser.</>
@@ -103,7 +98,7 @@ export function AdminShell({ title, subtitle, children }: { title: string; subti
             {IS_DEMO ? (
               <button type="button" onClick={() => setRole("admin")}
                 className="mt-5 inline-flex min-h-11 items-center rounded-button bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover">
-                Switch to admin demo preview
+                Open admin console
               </button>
             ) : (
               <ButtonLink href={routes.signIn} className="mt-5">Sign in</ButtonLink>

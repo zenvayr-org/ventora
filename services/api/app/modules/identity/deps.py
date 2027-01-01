@@ -46,8 +46,12 @@ def current_principal(request: Request, db: Session = Depends(get_db)) -> Princi
 
 
 def require_csrf(request: Request, principal: Principal = Depends(current_principal)) -> Principal:
-    """Cookie-authenticated mutations: double-submit token + trusted origin."""
-    if principal.via == "cookie":
+    """Cookie-authenticated mutations: double-submit token + trusted origin.
+
+    Safe methods (GET/HEAD/OPTIONS) need authentication only — browsers
+    cannot attach the CSRF header to <img>/<a> requests (ticket QR/PDF).
+    """
+    if principal.via == "cookie" and request.method.upper() not in {"GET", "HEAD", "OPTIONS"}:
         s = get_settings()
         origin = request.headers.get("origin")
         if origin and origin not in s.origins:

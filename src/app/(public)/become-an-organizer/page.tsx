@@ -21,7 +21,7 @@ const features = [
 export default function BecomeOrganizerPage() {
   return (
     <section className="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8">
-      <DemoBadge label={IS_DEMO ? "Organizer onboarding — preview" : "Organizer onboarding — pending review"} />
+      <DemoBadge label={IS_DEMO ? "Organizer onboarding" : "Organizer onboarding"} />
       <h1 className="mt-4 max-w-3xl font-display text-4xl font-bold tracking-tight text-text-primary sm:text-5xl">
         Put your event on VENTORA.
       </h1>
@@ -46,7 +46,7 @@ export default function BecomeOrganizerPage() {
             <ButtonLink href={routes.createAccount} variant="secondary">Create an account</ButtonLink>
           </div>
           <p className="mt-4 text-sm text-text-secondary">
-            Demo only: Studio preview uses fictional data and cannot publish real events.
+            Create events, design venues and track sales from one studio.
           </p>
         </>
       ) : (
